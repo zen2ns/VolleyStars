@@ -12,7 +12,7 @@ const Tutorial = (() => {
   const set = (v) => { try { localStorage.setItem(KEY, v); } catch (e) {} };
 
   let active = false, steps = [], idx = 0, allow = [], ui = null, timer = null, shownKey = "";
-  const seen = new Set();          // match lessons already explained in full
+  let seen = new Set();            // match lessons already explained in full
   const visible = (id) => { const el = $(id); return !!el && !el.classList.contains("hidden"); };
   const onScreen = (id) => visible(id) && !document.querySelector(".overlay:not(.hidden)");
 
@@ -121,6 +121,9 @@ const Tutorial = (() => {
     if (active) return;
     active = true;
     set("started");
+    seen = new Set(); firstOn = {}; extrasOn = new Map();
+    shownKey = "";
+    timingRun = serveRun = 0; wasTiming = wasServe = false;
     build();
     steps = makeSteps();
     idx = 0;
@@ -139,8 +142,8 @@ const Tutorial = (() => {
   // ---------- the match coach ----------
   // Each decision on screen gets an id; a lesson's full text stays up for the whole decision
   // it was first shown on, then later ones get the short reminder.
-  const firstOn = {};              // lesson key -> decision id it was explained on
-  const extrasOn = new Map();      // decision id -> extra notes shown with it
+  let firstOn = {};                // lesson key -> decision id it was explained on
+  let extrasOn = new Map();        // decision id -> extra notes shown with it
   let timingRun = 0, serveRun = 0, wasTiming = false, wasServe = false;
   function matchView() {
     if (!M || M.mode !== "story") return null;
@@ -224,8 +227,12 @@ const Tutorial = (() => {
     return [
       { key: "welcome", dim: true, place: "center", wide: true,
         text: `<h2>Welcome to VolleyStars! 🏐</h2>Turn-based volleyball with creatures called <b>Stars</b>.
-          Let's set up your team and play your first match. It only takes a few minutes.`,
-        buttons: [{ label: "Let's go!", go: () => next() }] },
+          <p>Do you already know how to play? If not, a quick tutorial will set up your team and teach you
+          during your first match. It only takes a few minutes.</p>`,
+        buttons: [
+          { label: "I know how to play (skip)", secondary: true, go: () => finish() },
+          { label: "Teach me!", go: () => next() },
+        ] },
 
       { key: "cust", dim: true, target: "#menuCustomize", allow: ["#menuCustomize"],
         text: `First, let's make the team yours. Click <b>Customize</b>.`,
@@ -327,7 +334,7 @@ const Tutorial = (() => {
   }
   window.addEventListener("resize", () => { shownKey = ""; tick(); });
 
-  return { boot, tick, active: () => active };
+  return { boot, tick, start, active: () => active };
 })();
 
 Tutorial.boot();

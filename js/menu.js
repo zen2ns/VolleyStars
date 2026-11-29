@@ -38,7 +38,7 @@ function renderSettings() {
   $("setAnim").checked = s.anim !== false;
   $("resetMsg").textContent = "";
   $("giftMsg").textContent = "";
-  $("resetPath").textContent = "Reset story progress";
+  $("resetPath").textContent = "Reset account";
   resetArmed = false;
 }
 $("setSfx").addEventListener("input", (e) => { Settings.set("sfx", +e.target.value); $("setSfxVal").textContent = e.target.value + "%"; });
@@ -48,11 +48,13 @@ $("setPoints").addEventListener("change", (e) => { Settings.set("points", +e.tar
 $("setAnim").addEventListener("change", (e) => { Settings.set("anim", e.target.checked); Sound.play("click"); });
 let resetArmed = false;
 $("resetPath").addEventListener("click", () => {
-  if (!resetArmed) { resetArmed = true; $("resetPath").textContent = "Click again to confirm"; return; }
+  if (!resetArmed) { resetArmed = true; $("resetPath").textContent = "Erase everything? Click again"; return; }
+  // a fresh start: story, Stars, tokens, skins, team name, gift codes, and the welcome tutorial
   Story.reset();
   resetArmed = false;
-  $("resetPath").textContent = "Reset story progress";
-  $("resetMsg").textContent = "Story reset.";
+  $("resetPath").textContent = "Reset account";
+  try { localStorage.removeItem("volleystars-tutorial"); } catch (e) {}
+  if (typeof Tutorial !== "undefined") Tutorial.start(); else showScreen("menu");
 });
 
 // ---------- gift codes (one use each per story save) ----------
