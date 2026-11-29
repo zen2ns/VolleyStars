@@ -16,8 +16,10 @@ from PIL import Image
 from scipy import ndimage
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
-FRAMES = 24
-MS = 100           # per frame -> 2.4 s loop
+FRAMES = 48
+MS = 50            # per frame (20 fps) -> 2.4 s loop
+MOTION = 2.0       # overall strength of the breathing / sway / floating
+SMALL = 100        # drawings smaller than this get drawn at 2x so they can move in half-pixel steps
 TAU = 2 * math.pi
 
 # kind:  breathe  - feet stay planted, body rises/falls a little, top sways
@@ -30,11 +32,11 @@ TAU = 2 * math.pi
 RIGS = {
     "embake":      dict(kind="serpent", A=0.035, S=0.045, flame=[1]),
     "obsision":    dict(kind="pieces", A=0.03, S=0.012),
-    "carabix":     dict(kind="breathe", A=0.022, S=0.010),
+    "carabix":     dict(kind="breathe", A=0.024, S=0.02),
     "ripplet":     dict(kind="breathe", A=0.022, S=0.014),
     "drylion":     dict(kind="breathe", A=0.028, S=0.015),
     "felimelon":   dict(kind="breathe", A=0.03, S=0.022),
-    "moofle":      dict(kind="breathe", A=0.03, S=0.010),
+    "moofle":      dict(kind="breathe", A=0.03, S=0.02),
     "toxipine":    dict(kind="breathe", A=0.026, S=0.012),
     "snumpkin":    dict(kind="serpent", A=0.03, S=0.03),
     "desacti":     dict(kind="breathe", A=0.024, S=0.014),
@@ -42,16 +44,16 @@ RIGS = {
     "aquero":      dict(kind="float", A=0.035, S=0.012),
     "aquivern":    dict(kind="float", A=0.022, S=0.010),
     "bramblet":    dict(kind="breathe", A=0.022, S=0.010),
-    "bramblehorn": dict(kind="breathe", A=0.016, S=0.006),
+    "bramblehorn": dict(kind="breathe", A=0.02, S=0.008),
     "rokanock":    dict(kind="serpent", A=0.03, S=0.04),
-    "frillet":     dict(kind="breathe", A=0.035, S=0.015),
-    "malull":      dict(kind="breathe", A=0.045, S=0.0),
+    "frillet":     dict(kind="breathe", A=0.035, S=0.025),
+    "malull":      dict(kind="breathe", A=0.05, S=0.035, seam=0.0, sway_seam=0.0),
     "frostone":    dict(kind="breathe", A=0.03, S=0.015),
-    "cryolith":    dict(kind="pieces", A=0.035, S=0.012),
+    "cryolith":    dict(kind="pieces", A=0.045, S=0.016),
     "timbolt":     dict(kind="pieces", A=0.035, S=0.015, glow="bolt"),
-    "thundroak":   dict(kind="pieces", A=0.025, S=0.012, glow="bolt"),
+    "thundroak":   dict(kind="pieces", A=0.035, S=0.016, glow="bolt"),
     "stook":       dict(kind="breathe", A=0.04, S=0.02),
-    "arbur":       dict(kind="pieces", A=0.02, S=0.008, flame="red", flame_not_main=True, glow="red"),
+    "arbur":       dict(kind="pieces", A=0.03, S=0.012, flame="red", flame_not_main=True, glow="red"),
     "lochlo":      dict(kind="serpent", A=0.03, S=0.035),
     "zaplet":      dict(kind="breathe", A=0.032, S=0.02),
     "zigazolt":    dict(kind="breathe", A=0.026, S=0.016),
@@ -64,13 +66,15 @@ def smooth(v):
     v = np.clip(v, 0, 1)
     return v * v * (3 - 2 * v)
 
-def load_trimmed(path):
-    """Crop to the drawing exactly like the game's trimSprite (alpha > 20, 1px border)."""
+def load_trimmed(path, ss=1):
+    """Crop to the drawing exactly like the game's trimSprite (alpha > 20, 1px border), then scale by ss."""
     im = np.array(Image.open(os.path.join(ROOT, path)).convert("RGBA"))
     ys, xs = np.where(im[:, :, 3] > 20)
     x0, y0, x1, y1 = xs.min(), ys.min(), xs.max(), ys.max()
     out = np.zeros((y1 - y0 + 3, x1 - x0 + 3, 4), np.uint8)
     out[1:-1, 1:-1] = im[y0:y1 + 1, x0:x1 + 1]
+    if ss > 1:
+        out = np.repeat(np.repeat(out, ss, axis=0), ss, axis=1)
     return out, (int(x0), int(y0), int(x1), int(y1))
 
 def hsv(img):
@@ -112,11 +116,12 @@ def components(alpha):
     return out, len(big)
 
 class Rig:
-    def __init__(self, star, base_img):
+    def __init__(self, star, base_img, ss=1):
+        self.ss = ss
         cfg = RIGS.get(star, DEFAULT_RIG)   # new Stars get a gentle breathing idle until they get their own rig
         self.cfg = cfg
         H0, W0 = base_img.shape[:2]
-        self.pad = P = max(4, int(round(0.1 * max(H0, W0))))
+        self.pad = P = max(5 * ss, int(round(0.15 * max(H0, W0))))
         self.H, self.W = H0 + 2 * P, W0 + 2 * P
         canvas = self.place(base_img)
         alpha = canvas[:, :, 3] > 20
@@ -144,7 +149,7 @@ class Rig:
             lab, nf = ndimage.label(self.flame, structure=np.ones((3, 3)))
             ext = [max(np.ptp(np.where(lab == k)[0]), np.ptp(np.where(lab == k)[1])) for k in range(1, nf + 1)]
             ext = [e for e in ext if e >= 3] or [6]
-            self.flame_amp = max(1.2, 0.11 * float(np.median(ext)))
+            self.flame_amp = max(1.2 * ss, 0.13 * float(np.median(ext)))
             D = ndimage.distance_transform_edt(~(alpha & ~self.flame))
             ref = max(2.0, float(np.percentile(D[self.flame], 90)))
             self.flame_w = np.clip(D / ref, 0, 1) * 0.8 + 0.2
@@ -167,16 +172,17 @@ class Rig:
     def body_shift(self, y, t):
         """Row displacement (dx, dy) for the breathing/swaying body at canvas row y."""
         cfg, kind = self.cfg, self.cfg["kind"]
-        A, S = cfg["A"] * self.hgt, cfg["S"] * self.wid
+        A, S = MOTION * cfg["A"] * self.hgt, MOTION * cfg["S"] * self.wid
         h = smooth((self.bot - y) / self.hgt)          # 0 at the feet, 1 at the top
         up = (self.bot - y) / self.hgt
-        if kind == "serpent" and self.hgt < 70:
+        if kind == "serpent" and self.hgt / self.ss < 70:
             kind = "breathe"                            # small sprites: keep faces in one piece
         if kind == "breathe":
             # the upper body moves as one solid block; only a short "belly" zone flexes,
             # so eyes and faces never get split
-            hb = smooth((up - 0.28) / 0.2)
-            hs = smooth((up - 0.45) / 0.22)
+            seam = cfg.get("seam", 0.28)          # where the body flexes (fraction of height from the feet)
+            hb = smooth((up - seam) / 0.2)
+            hs = smooth((up - max(seam, cfg.get("sway_seam", 0.45))) / 0.22)
             dy = -A * hb * (1 - math.cos(t)) / 2
             dx = S * hs * math.sin(t - 0.6)
         elif kind == "serpent":
@@ -241,8 +247,8 @@ class Rig:
                     bdx[reg] = offs[pk][0]; bdy[reg] = offs[pk][1]
             else:
                 bdx, bdy = self.body_shift(int(self.flame_anchor[0]), t)
-            dx = bdx + amp * w * np.sin(2 * t + yy / 5.0)
-            dy = bdy - amp * 0.7 * w * (0.5 + 0.5 * np.sin(2 * t + xx / 6.0 + 1))
+            dx = bdx + amp * w * np.sin(2 * t + yy / (5.0 * self.ss))
+            dy = bdy - amp * 0.7 * w * (0.5 + 0.5 * np.sin(2 * t + xx / (6.0 * self.ss) + 1))
             sy = np.clip(np.round(yy - dy).astype(int), 0, self.H - 1)
             sx = np.clip(np.round(xx - dx).astype(int), 0, self.W - 1)
             warped = F[sy, sx]
@@ -252,7 +258,7 @@ class Rig:
         if self.glow.any():
             gmask = self.moved_mask(self.glow, t)
             yy = np.arange(self.H)[:, None]
-            k = (0.5 + 0.5 * np.sin(t * 2 - yy / 14.0)) ** 3 * 0.45
+            k = (0.5 + 0.5 * np.sin(t * 2 - yy / (14.0 * self.ss))) ** 3 * 0.45
             rgb = out[:, :, :3].astype(float)
             target = np.array([255, 245, 200], float)
             mixed = rgb + (target - rgb) * k[..., None]
@@ -260,7 +266,7 @@ class Rig:
         return out
 
     def piece_offsets(self, t):
-        A, S = self.cfg["A"] * self.hgt, self.cfg["S"] * self.wid
+        A, S = MOTION * self.cfg["A"] * self.hgt, MOTION * self.cfg["S"] * self.wid
         sizes = [(self.comp == k).sum() for k in range(self.ncomp)]
         main = int(np.argmax(sizes))
         offs = []
@@ -295,10 +301,12 @@ def skins_of(star, src):
 
 def build(star, src, meta):
     skins = skins_of(star, src)
-    base, bb = load_trimmed(skins[0])
-    rig = Rig(star, base)
+    native, _ = load_trimmed(skins[0])
+    ss = 2 if max(native.shape[:2]) < SMALL else 1
+    base, bb = load_trimmed(skins[0], ss)
+    rig = Rig(star, base, ss)
     for path in skins:
-        img, bb2 = load_trimmed(path)
+        img, bb2 = load_trimmed(path, ss)
         if img.shape != base.shape:
             print("  !! layout differs, skipping", path)
             continue
@@ -307,7 +315,12 @@ def build(star, src, meta):
         out = os.path.join("assets/anim", os.path.relpath(path, "assets"))
         os.makedirs(os.path.join(ROOT, os.path.dirname(out)), exist_ok=True)
         Image.fromarray(sheet).save(os.path.join(ROOT, out), optimize=True)
-        meta[path] = {"sheet": out, "n": FRAMES, "ms": MS, "w": int(base.shape[1]), "h": int(base.shape[0]), "pad": rig.pad}
+        # w/h/pad in the still picture's own pixels (the sheet may be drawn at 2x)
+        meta[path] = {"sheet": out, "n": FRAMES, "ms": MS, "w": int(native.shape[1]), "h": int(native.shape[0]), "pad": rig.pad / ss}
+        edge = sheet[:, :, 3] > 0
+        fw = sheet.shape[1] // FRAMES
+        clipped = any(edge[0].any() or edge[-1].any() or edge[:, k * fw].any() or edge[:, (k + 1) * fw - 1].any() for k in range(FRAMES))
+        if clipped: print("  ! touches frame edge:", path)
     return rig, skins
 
 if __name__ == "__main__":
