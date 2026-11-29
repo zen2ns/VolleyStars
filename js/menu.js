@@ -19,7 +19,7 @@ document.querySelectorAll(".back-btn[data-go]").forEach((b) =>
 
 // ---------- settings (saved in the browser) ----------
 const Settings = (() => {
-  let s = { sfx: 80, music: 60, points: 15 };
+  let s = { sfx: 80, music: 60, points: 15, anim: true };
   try { s = { ...s, ...JSON.parse(localStorage.getItem("volleystars-settings") || "{}") }; } catch (e) {}
   function apply() {
     CONFIG.pointsToWin = +s.points;
@@ -35,6 +35,7 @@ function renderSettings() {
   $("setSfx").value = s.sfx; $("setSfxVal").textContent = s.sfx + "%";
   $("setMusic").value = s.music; $("setMusicVal").textContent = s.music + "%";
   $("setPoints").value = String(s.points);
+  $("setAnim").checked = s.anim !== false;
   $("resetMsg").textContent = "";
   $("giftMsg").textContent = "";
   $("resetPath").textContent = "Reset story progress";
@@ -44,6 +45,7 @@ $("setSfx").addEventListener("input", (e) => { Settings.set("sfx", +e.target.val
 $("setSfx").addEventListener("change", () => Sound.play("perfect"));
 $("setMusic").addEventListener("input", (e) => { Settings.set("music", +e.target.value); $("setMusicVal").textContent = e.target.value + "%"; });
 $("setPoints").addEventListener("change", (e) => { Settings.set("points", +e.target.value); Sound.play("click"); });
+$("setAnim").addEventListener("change", (e) => { Settings.set("anim", e.target.checked); Sound.play("click"); });
 let resetArmed = false;
 $("resetPath").addEventListener("click", () => {
   if (!resetArmed) { resetArmed = true; $("resetPath").textContent = "Click again to confirm"; return; }

@@ -787,3 +787,18 @@ select { background: var(--panel-2); color: var(--text); border: 1px solid #ffff
 .shop-check { display: flex; align-items: center; gap: 0.35rem; color: var(--muted); font-size: 0.9rem; cursor: pointer; }
 .shop-check input { accent-color: var(--accent); width: 16px; height: 16px; }
 .shop-empty { grid-column: 1 / -1; padding: 2rem 0; }
+
+/* idle animations: the sheet sits over the still picture and steps through its frames */
+.crt .bob { position: relative; }
+.crt .anim { position: absolute; overflow: hidden; pointer-events: none; visibility: hidden; }
+.crt.animated .anim { visibility: visible; }
+.crt.animated .bob > img { visibility: hidden; }
+.crt .anim img { position: absolute; left: 0; top: 0; height: 100%; max-width: none; aspect-ratio: auto; object-fit: fill;
+  image-rendering: pixelated; animation-name: idleRun; animation-iteration-count: infinite; transform: none; }
+@keyframes idleRun { to { transform: translateX(-100%); } }
+.crt.flip .anim { transform: scaleX(-1); }
+.crt.animated .bob { animation: none; }
+.crt.animated.pick-block .bob { animation: blockPulse 0.8s ease-in-out infinite; }
+.crt.winded .anim img { filter: saturate(0.35) brightness(0.8); }
+.crt .jumper.ghosting .anim img { animation-play-state: paused; }
+.set-check { width: 22px; height: 22px; accent-color: var(--accent); justify-self: start; }

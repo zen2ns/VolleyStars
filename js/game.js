@@ -517,6 +517,7 @@ function buildCourt() {
       const bob = el.querySelector(".bob");
       bob.style.animationDuration = (2 + Math.random() * 1.2).toFixed(2) + "s";
       bob.style.animationDelay = (-Math.random() * 3).toFixed(2) + "s";
+      addIdleAnim(el, c);
       el.addEventListener("click", () => onCreatureClick(side, c));
       el.addEventListener("mouseenter", () => showBlockers(side, c));
       el.addEventListener("mouseleave", clearBlockers);
@@ -529,6 +530,32 @@ function buildCourt() {
   updateStatus();
   setBall(headPt(M.serving, 1));
   $("court").style.setProperty("--px", fxScale() + "px");
+}
+
+// Idle animation: a sprite sheet (made by tools/make_idle.py) laid exactly over the still picture.
+// The still stays as the fallback until the sheet has loaded. Each Star starts on a random frame.
+function addIdleAnim(el, c) {
+  const A = typeof IDLE_ANIM !== "undefined" && IDLE_ANIM[c.img];
+  if (!A || Settings.get().anim === false) return;
+  // the still picture is drawn "contain"-fit into a box 1 wide by 0.9 tall, bottom-aligned
+  const tw = A.w, th = A.h, s = Math.min(1 / tw, 0.9 / th);
+  const dw = tw * s, dh = th * s, p = A.pad * s;
+  const box = document.createElement("div");
+  box.className = "anim";
+  box.style.left = ((1 - dw) / 2 - p) * 100 + "%";
+  box.style.top = ((0.9 - dh - p) / 0.9) * 100 + "%";
+  box.style.width = (dw + 2 * p) * 100 + "%";
+  box.style.height = ((dh + 2 * p) / 0.9) * 100 + "%";
+  const img = new Image();
+  img.alt = "";
+  img.style.width = A.n * 100 + "%";
+  img.style.animationDuration = (A.n * A.ms) / 1000 + "s";
+  img.style.animationTimingFunction = `steps(${A.n})`;
+  img.style.animationDelay = -(Math.floor(Math.random() * A.n) * A.ms) / 1000 + "s";
+  img.onload = () => el.classList.add("animated");
+  img.src = A.sheet;
+  box.appendChild(img);
+  el.querySelector(".bob").appendChild(box);
 }
 
 function placeAll() {
