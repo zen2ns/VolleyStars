@@ -16,10 +16,12 @@ from PIL import Image
 from scipy import ndimage
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
-FRAMES = 48
-MS = 50            # per frame (20 fps) -> 2.4 s loop
+FRAMES = 72
+COLS = 12          # sheets are a COLS x (FRAMES/COLS) grid (one long strip gets too wide for phones)
+MS = 2400 / FRAMES # 30 fps -> 2.4 s loop
+TARGET = 260       # each drawing is rendered about this many pixels across, so motion can move by
+                   # fractions of an original pixel (the game draws it smoothly scaled down)
 MOTION = 2.0       # overall strength of the breathing / sway / floating
-SMALL = 100        # drawings smaller than this get drawn at 2x so they can move in half-pixel steps
 TAU = 2 * math.pi
 
 # kind:  breathe  - feet stay planted, body rises/falls a little, top sways
@@ -302,7 +304,7 @@ def skins_of(star, src):
 def build(star, src, meta):
     skins = skins_of(star, src)
     native, _ = load_trimmed(skins[0])
-    ss = 2 if max(native.shape[:2]) < SMALL else 1
+    ss = int(min(4, max(1, round(TARGET / max(native.shape[:2])))))
     base, bb = load_trimmed(skins[0], ss)
     rig = Rig(star, base, ss)
     for path in skins:
@@ -311,7 +313,8 @@ def build(star, src, meta):
             print("  !! layout differs, skipping", path)
             continue
         frames = [rig.frame(img, n) for n in range(FRAMES)]
-        sheet = np.concatenate(frames, axis=1)
+        rows = [np.concatenate(frames[r * COLS:(r + 1) * COLS], axis=1) for r in range(FRAMES // COLS)]
+        sheet = np.concatenate(rows, axis=0)
         out = os.path.join("assets/anim", os.path.relpath(path, "assets"))
         os.makedirs(os.path.join(ROOT, os.path.dirname(out)), exist_ok=True)
         Image.fromarray(sheet).save(os.path.join(ROOT, out), optimize=True)
@@ -319,10 +322,8 @@ def build(star, src, meta):
         # ?v= changes whenever the sheet changes, so browsers never mix an old sheet with new settings
         import hashlib
         ver = hashlib.md5(sheet.tobytes()).hexdigest()[:8]
-        meta[path] = {"sheet": out + "?v=" + ver, "n": FRAMES, "ms": MS, "w": int(native.shape[1]), "h": int(native.shape[0]), "pad": rig.pad / ss}
-        edge = sheet[:, :, 3] > 0
-        fw = sheet.shape[1] // FRAMES
-        clipped = any(edge[0].any() or edge[-1].any() or edge[:, k * fw].any() or edge[:, (k + 1) * fw - 1].any() for k in range(FRAMES))
+        meta[path] = {"sheet": out + "?v=" + ver, "n": FRAMES, "cols": COLS, "ms": round(MS, 3), "w": int(native.shape[1]), "h": int(native.shape[0]), "pad": rig.pad / ss}
+        clipped = any((f[0, :, 3] > 0).any() or (f[-1, :, 3] > 0).any() or (f[:, 0, 3] > 0).any() or (f[:, -1, 3] > 0).any() for f in frames)
         if clipped: print("  ! touches frame edge:", path)
     return rig, skins
 

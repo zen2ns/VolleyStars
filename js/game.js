@@ -546,22 +546,31 @@ function addIdleAnim(el, c) {
   box.style.top = ((0.9 - dh - p) / 0.9) * 100 + "%";
   box.style.width = (dw + 2 * p) * 100 + "%";
   box.style.height = ((dh + 2 * p) / 0.9) * 100 + "%";
+  // the sheet is a grid of frames (cols across). The outer layer steps down a row at a time over the
+  // whole loop; the picture inside steps across the columns once per row.
+  const cols = A.cols || A.n, rows = Math.ceil(A.n / cols);
+  const loop = A.n * A.ms, start = -(Math.floor(Math.random() * A.n) * A.ms) / 1000 + "s";
+  const grid = document.createElement("div");
+  grid.className = "anim-grid";
+  grid.style.width = cols * 100 + "%";
+  grid.style.height = rows * 100 + "%";
+  grid.style.animationDuration = loop / 1000 + "s";
+  grid.style.animationTimingFunction = `steps(${rows})`;
+  grid.style.animationDelay = start;
   const img = new Image();
   img.alt = "";
+  img.style.animationDuration = loop / rows / 1000 + "s";
+  img.style.animationTimingFunction = `steps(${cols})`;
+  img.style.animationDelay = start;
   img.onload = () => {
-    // count the frames from the picture itself (frames are (w+2pad) x (h+2pad)), so a cached
-    // older sheet or settings file can never show squeezed or doubled frames
+    // only play if the picture really has this grid (guards against a mismatched cached file)
     const ratio = (A.w + 2 * A.pad) / (A.h + 2 * A.pad);
-    const n = Math.max(1, Math.round(img.naturalWidth / (img.naturalHeight * ratio)));
-    const loop = A.n * A.ms; // keep the loop length
-    img.style.width = n * 100 + "%";
-    img.style.animationDuration = loop / 1000 + "s";
-    img.style.animationTimingFunction = `steps(${n})`;
-    img.style.animationDelay = -(Math.random() * loop) / 1000 + "s";
-    el.classList.add("animated");
+    const fit = (img.naturalWidth / cols) / (img.naturalHeight / rows);
+    if (Math.abs(fit - ratio) / ratio < 0.05) el.classList.add("animated");
   };
   img.src = A.sheet;
-  box.appendChild(img);
+  grid.appendChild(img);
+  box.appendChild(grid);
   el.querySelector(".bob").appendChild(box);
 }
 
