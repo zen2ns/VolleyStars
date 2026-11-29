@@ -316,7 +316,10 @@ def build(star, src, meta):
         os.makedirs(os.path.join(ROOT, os.path.dirname(out)), exist_ok=True)
         Image.fromarray(sheet).save(os.path.join(ROOT, out), optimize=True)
         # w/h/pad in the still picture's own pixels (the sheet may be drawn at 2x)
-        meta[path] = {"sheet": out, "n": FRAMES, "ms": MS, "w": int(native.shape[1]), "h": int(native.shape[0]), "pad": rig.pad / ss}
+        # ?v= changes whenever the sheet changes, so browsers never mix an old sheet with new settings
+        import hashlib
+        ver = hashlib.md5(sheet.tobytes()).hexdigest()[:8]
+        meta[path] = {"sheet": out + "?v=" + ver, "n": FRAMES, "ms": MS, "w": int(native.shape[1]), "h": int(native.shape[0]), "pad": rig.pad / ss}
         edge = sheet[:, :, 3] > 0
         fw = sheet.shape[1] // FRAMES
         clipped = any(edge[0].any() or edge[-1].any() or edge[:, k * fw].any() or edge[:, (k + 1) * fw - 1].any() for k in range(FRAMES))
