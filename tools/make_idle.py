@@ -58,6 +58,8 @@ RIGS = {
     "rexlet":      dict(kind="breathe", A=0.03, S=0.015),
 }
 
+DEFAULT_RIG = dict(kind="breathe", A=0.028, S=0.014)
+
 def smooth(v):
     v = np.clip(v, 0, 1)
     return v * v * (3 - 2 * v)
@@ -111,7 +113,7 @@ def components(alpha):
 
 class Rig:
     def __init__(self, star, base_img):
-        cfg = RIGS[star]
+        cfg = RIGS.get(star, DEFAULT_RIG)   # new Stars get a gentle breathing idle until they get their own rig
         self.cfg = cfg
         H0, W0 = base_img.shape[:2]
         self.pad = P = max(4, int(round(0.1 * max(H0, W0))))
@@ -312,7 +314,7 @@ if __name__ == "__main__":
     src = open(os.path.join(ROOT, "js/creatures.js")).read()
     meta_path = os.path.join(ROOT, "tools/idle_meta.json")
     meta = json.load(open(meta_path)) if os.path.exists(meta_path) else {}
-    stars = sys.argv[1:] or list(RIGS)
+    stars = sys.argv[1:] or re.findall(r'\n    id: "(\w+)", name:', src)
     for s in stars:
         build(s, src, meta)
         print("done", s)
