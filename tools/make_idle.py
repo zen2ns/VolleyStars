@@ -51,7 +51,7 @@ RIGS = {
     "frillet":     dict(kind="breathe", A=0.035, S=0.025),
     "malull":      dict(kind="breathe", A=0.05, S=0.035, seam=0.0, sway_seam=0.0),
     "frostone":    dict(kind="breathe", A=0.03, S=0.015),
-    "cryolith":    dict(kind="pieces", A=0.045, S=0.016),
+    "cryolith":    dict(kind="pieces", A=0.045, S=0.016, fixed_bottom=2),
     "timbolt":     dict(kind="pieces", A=0.035, S=0.015, glow="bolt"),
     "thundroak":   dict(kind="pieces", A=0.035, S=0.016, glow="bolt"),
     "stook":       dict(kind="breathe", A=0.04, S=0.02),
@@ -164,6 +164,14 @@ class Rig:
         for k in range(self.ncomp):
             py, px = np.where(self.comp == k)
             self.piece_phase.append(0.9 * (py.mean() - self.top) / self.hgt * TAU / 2 + 0.6 * (px.mean() - self.left) / self.wid)
+        # "feet": the N pieces that reach lowest (ignoring specks) stay planted
+        self.fixed = set()
+        nf = cfg.get("fixed_bottom", 0)
+        if nf:
+            sizes = [(self.comp == k).sum() for k in range(self.ncomp)]
+            big = [k for k in range(self.ncomp) if sizes[k] >= 0.01 * alpha.sum()]
+            low = sorted(big, key=lambda k: -np.where(self.comp == k)[0].max())
+            self.fixed = set(low[:nf])
 
     def place(self, img):
         c = np.zeros((self.H, self.W, 4), np.uint8)
@@ -273,6 +281,9 @@ class Rig:
         main = int(np.argmax(sizes))
         offs = []
         for k in range(self.ncomp):
+            if k in self.fixed:
+                offs.append((0, 0))
+                continue
             ph = self.piece_phase[k]
             big = k == main
             oy = int(round(-(A * (0.55 if big else 1.0)) * (1 - math.cos(t - ph)) / 2))

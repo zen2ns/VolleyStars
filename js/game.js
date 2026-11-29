@@ -353,7 +353,9 @@ let M = null;
 let matchToken = 0;
 class Abort extends Error {}
 function checkAlive(token) { if (token !== matchToken) throw new Abort(); }
-async function wait(ms) { const t = matchToken; await sleep(ms); checkAlive(t); }
+// Online, a screen that has fallen behind the other plays its animations faster to catch up
+const pace = () => (M && M.online && typeof Online !== "undefined" && Online.behind() ? 0.55 : 1);
+async function wait(ms) { const t = matchToken; await sleep(ms * pace()); checkAlive(t); }
 
 const teamOf = (side) => M[side];
 const posOf = (team, c) => Rules.POSITIONS.find((p) => team.at[p] === c);
@@ -546,22 +548,15 @@ function addIdleAnim(el, c) {
   box.style.top = ((0.9 - dh - p) / 0.9) * 100 + "%";
   box.style.width = (dw + 2 * p) * 100 + "%";
   box.style.height = ((dh + 2 * p) / 0.9) * 100 + "%";
-  // the sheet is a grid of frames (cols across). The outer layer steps down a row at a time over the
-  // whole loop; the picture inside steps across the columns once per row.
+  // the sheet is a grid of frames (cols across). One shared clock (IdleClock) picks the frame and
+  // moves the grid so row and column always change together.
   const cols = A.cols || A.n, rows = Math.ceil(A.n / cols);
-  const loop = A.n * A.ms, start = -(Math.floor(Math.random() * A.n) * A.ms) / 1000 + "s";
   const grid = document.createElement("div");
   grid.className = "anim-grid";
   grid.style.width = cols * 100 + "%";
   grid.style.height = rows * 100 + "%";
-  grid.style.animationDuration = loop / 1000 + "s";
-  grid.style.animationTimingFunction = `steps(${rows})`;
-  grid.style.animationDelay = start;
   const img = new Image();
   img.alt = "";
-  img.style.animationDuration = loop / rows / 1000 + "s";
-  img.style.animationTimingFunction = `steps(${cols})`;
-  img.style.animationDelay = start;
   img.onload = () => {
     // only play if the picture really has this grid (guards against a mismatched cached file)
     const ratio = (A.w + 2 * A.pad) / (A.h + 2 * A.pad);
@@ -572,7 +567,36 @@ function addIdleAnim(el, c) {
   grid.appendChild(img);
   box.appendChild(grid);
   el.querySelector(".bob").appendChild(box);
+  IdleClock.add(grid, el.querySelector(".jumper"), A.n, cols, rows, A.ms);
 }
+
+// One requestAnimationFrame loop drives every idle animation. Each Star keeps its own play time,
+// which stops while its jumper is frozen by the time-stop windup.
+const IdleClock = (() => {
+  const items = new Set();
+  let last = 0, running = false;
+  function tick(now) {
+    const dt = last ? Math.min(now - last, 100) : 0;
+    last = now;
+    for (const it of items) {
+      if (!it.grid.isConnected) { items.delete(it); continue; }
+      if (!(it.jumper && it.jumper.classList.contains("ghosting"))) it.t += dt;
+      const f = Math.floor(it.t / it.ms) % it.n;
+      if (f === it.f) continue;
+      it.f = f;
+      const c = f % it.cols, r = Math.floor(f / it.cols);
+      it.grid.style.transform = `translate3d(${(-c * 100) / it.cols}%, ${(-r * 100) / it.rows}%, 0)`;
+    }
+    if (items.size) requestAnimationFrame(tick);
+    else { running = false; last = 0; }
+  }
+  return {
+    add(grid, jumper, n, cols, rows, ms) {
+      items.add({ grid, jumper, n, cols, rows, ms, t: Math.floor(Math.random() * n) * ms, f: -1 });
+      if (!running) { running = true; requestAnimationFrame(tick); }
+    },
+  };
+})();
 
 function placeAll() {
   ["player", "cpu"].forEach((side) => {
@@ -854,6 +878,7 @@ function flyBall(to, ms, arc, { wobble = 0, trail = null } = {}) {
   const from = { ...M.ball };
   const ballEl = $("ball");
   ballEl.dataset.flying = "1"; // the ball only spins while it's in the air
+  ms *= pace();
   return new Promise((resolve, reject) => {
     const start = performance.now();
     let frame = 0;

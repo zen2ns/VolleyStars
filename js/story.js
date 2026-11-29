@@ -15,8 +15,8 @@ const STORY_DRAFT = {
 // Star Tokens (spent in the Shop on recolors). Region index r is 0-4.
 // A first win pays 20 + 10 x (region number); replays pay a fifth of that; Champions pay 3x.
 const STAR_TOKENS = {
-  firstWin: (r) => 20 + 10 * (r + 1),
-  replayShare: 0.2,
+  firstWin: (r) => 100 + 50 * (r + 1),
+  replayShare: 0.4,
   championMult: 3,
   // recolor prices by the Star's rank
   price: { D: 120, C: 180, B: 240, A: 360, S: 480 },

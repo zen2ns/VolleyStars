@@ -635,7 +635,7 @@ select { background: var(--panel-2); color: var(--text); border: 1px solid #ffff
 @keyframes hanghigh { 0% { transform: translateY(0); } 100% { transform: translateY(-95%) scale(1.06); } }
 .crt .jumper.crouch-deep { animation: crouchdeep 0.7s ease-out forwards; }
 @keyframes crouchdeep { 0% { transform: none; } 30% { transform: translateY(10%) scale(1.16, 0.78); } 60% { transform: translateY(10%) scale(1.18, 0.76) translateX(-1%); } 80% { transform: translateY(10%) scale(1.18, 0.76) translateX(1%); } 100% { transform: translateY(11%) scale(1.2, 0.74); } }
-.crt .jumper.ghosting img, .crt .jumper.ghosting .bob { filter: drop-shadow(-9px 0 0 #ff4dd2aa) drop-shadow(9px 0 0 #4dfff0aa) drop-shadow(0 -6px 0 #ffffff66); animation: ghostflick 0.12s steps(2) infinite; }
+.crt .jumper.ghosting .bob { filter: drop-shadow(-9px 0 0 #ff4dd2aa) drop-shadow(9px 0 0 #4dfff0aa) drop-shadow(0 -6px 0 #ffffff66); animation: ghostflick 0.12s steps(2) infinite; }
 @keyframes ghostflick { 50% { opacity: 0.75; } }
 #slowmo.timestop { background: radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), transparent 0 7%, #fff1 14%); backdrop-filter: grayscale(1) contrast(1.15); }
 /* normal spike windups */
@@ -793,14 +793,11 @@ select { background: var(--panel-2); color: var(--text); border: 1px solid #ffff
 .crt .anim { position: absolute; overflow: hidden; pointer-events: none; visibility: hidden; }
 .crt.animated .anim { visibility: visible; }
 .crt.animated .bob > img { visibility: hidden; }
-.crt .anim-grid { position: absolute; left: 0; top: 0; animation-name: idleRows; animation-iteration-count: infinite; will-change: transform; }
+.crt .anim-grid { position: absolute; left: 0; top: 0; will-change: transform; }
 .crt .anim img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; object-fit: fill;
-  animation-name: idleCols; animation-iteration-count: infinite; transform: none; will-change: transform; }
-@keyframes idleRows { to { transform: translateY(-100%); } }
-@keyframes idleCols { to { transform: translateX(-100%); } }
+  animation: none; transform: none; }
 .crt.flip .anim { transform: scaleX(-1); }
 .crt.animated .bob { animation: none; }
 .crt.animated.pick-block .bob { animation: blockPulse 0.8s ease-in-out infinite; }
 .crt.winded .anim img { filter: saturate(0.35) brightness(0.8); }
-.crt .jumper.ghosting .anim img, .crt .jumper.ghosting .anim-grid { animation-play-state: paused; }
 .set-check { width: 22px; height: 22px; accent-color: var(--accent); justify-self: start; }

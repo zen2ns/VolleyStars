@@ -12,7 +12,7 @@
 // =====================================================================
 
 const Online = (() => {
-  const PROTOCOL = 2;                       // bump when messages change, so old and new versions don't mix
+  const PROTOCOL = 3;                       // bump when messages change, so old and new versions don't mix
   const PREFIX = "volleystars-v1-";
   const LOCAL = new URLSearchParams(location.search).get("net") === "local";
   const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I mix-ups
@@ -38,6 +38,8 @@ const Online = (() => {
   // match messages
   let inbox = [], waiter = null;
   let rallyBox = [], rallyWaiter = null;
+  // lag control: how far the other screen has got, and the guest's own after-rally pictures
+  let theirRally = 0, mySnaps = new Map(), hostSnaps = new Map(), fixNeeded = false;
   let timer = null;
 
   // ---------- helpers ----------
@@ -201,7 +203,8 @@ const Online = (() => {
         return;
       case "go": if (!isHost()) startMatch(m); return;
       case "d": inbox.push(m.d); flushInbox(); return;
-      case "rally": rallyBox.push(m); flushRally(); return;
+      case "rally": onRally(m); return;
+      case "rp": theirRally = Math.max(theirRally, m.n | 0); return;
       case "quit": oppLeft(`${opp ? opp.name : "Your opponent"} left the match.`); return;
       case "rematch": rematch.them = true; checkRematch(); return;
       case "bye": oppLeft(`${opp ? opp.name : "Your opponent"} left the game.`); return;
@@ -281,6 +284,7 @@ const Online = (() => {
     phase = "match";
     inbox = []; rallyBox = [];
     waiter = null; rallyWaiter = null;
+    resetSync();
     startOnlineMatch({
       mine: myTeam, theirs: oppTeam, seed: m.seed >>> 0, points: settings.points,
       iServe: isHost() ? m.homeServes : !m.homeServes, home: isHost(),
@@ -349,23 +353,48 @@ const Online = (() => {
     Rules.setRngState(s.rng);
     placeAll(); updateScore(); updateStatus(); updateUltHUD();
   }
-  function flushRally() {
-    if (rallyWaiter && rallyBox.length) { const w = rallyWaiter; rallyWaiter = null; w(rallyBox.shift()); }
+  function resetSync() { theirRally = 0; mySnaps = new Map(); hostSnaps = new Map(); fixNeeded = false; }
+  // True when this screen is behind the other one: they have already made a move we haven't
+  // shown yet, or already finished the rally we're still playing. The game then plays faster.
+  function behind() {
+    return phase === "match" && !!M && (inbox.length > 0 || theirRally > (M.rally || 0));
   }
-  // After every rally: the host sends its snapshot; the guest compares and corrects itself if needed
+  // Guest: the host's picture of the match after rally n
+  function onRally(m) {
+    theirRally = Math.max(theirRally, m.n | 0);
+    if (rallyWaiter) { if (m.n === M.rally) { const w = rallyWaiter; rallyWaiter = null; w(m); } return; }
+    hostSnaps.set(m.n, m.snap);
+    compare(m.n);
+  }
+  function compare(n) {
+    if (!hostSnaps.has(n) || !mySnaps.has(n)) return;
+    if (JSON.stringify(hostSnaps.get(n)) !== mySnaps.get(n)) {
+      console.warn("VolleyStars online: out of step after rally", n, "- fixing at the next rally");
+      fixNeeded = true;
+    }
+    hostSnaps.delete(n); mySnaps.delete(n);
+  }
+  // After every rally. The host sends its picture of the match. The guest doesn't stop to wait for
+  // it: it keeps its own picture and compares when the host's arrives. Only if they ever differ
+  // does the guest wait at the end of a rally and take the host's picture.
   function rallySync(token) {
     if (isHost()) { send({ t: "rally", n: M.rally, snap: snapshot() }); return Promise.resolve(); }
+    send({ t: "rp", n: M.rally });
+    if (!fixNeeded) {
+      mySnaps.set(M.rally, JSON.stringify(snapshot()));
+      compare(M.rally);
+      return Promise.resolve();
+    }
     return new Promise((resolve) => {
-      rallyWaiter = (m) => {
+      const take = (snap) => {
         if (token !== matchToken || !M) return resolve();
-        const mine = JSON.stringify(snapshot());
-        if (JSON.stringify(m.snap) !== mine) {
-          console.warn("VolleyStars online: resynced after rally", M.rally);
-          applySnapshot(m.snap);
-        }
+        applySnapshot(snap);
+        fixNeeded = false;
+        mySnaps = new Map(); hostSnaps = new Map();
         resolve();
       };
-      flushRally();
+      if (hostSnaps.has(M.rally)) take(hostSnaps.get(M.rally));
+      else rallyWaiter = (m) => take(m.snap);
     });
   }
   function outOfSync() {
@@ -466,6 +495,7 @@ const Online = (() => {
     role = null; code = null; opp = null; phase = "idle"; oppGone = false;
     myTeam = oppTeam = null;
     inbox = []; rallyBox = []; waiter = rallyWaiter = null;
+    resetSync();
     Draft.stop();
   }
   // Leave the room. quiet = stay on the Online screen (used after errors)
@@ -652,7 +682,7 @@ const Online = (() => {
 
   return {
     renderOnline, host, join, leave, ready, forfeit,
-    sendDecision, nextDecision, rallySync, startTimer, stopTimer, matchOver,
+    sendDecision, nextDecision, rallySync, behind, startTimer, stopTimer, matchOver,
     opponent: () => opp || { name: "Opponent", logo: "ball", color: "#c92a3a" },
     oppReady: () => !!oppTeam,
     draftSummary,

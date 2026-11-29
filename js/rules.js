@@ -17,6 +17,7 @@ const CONFIG = {
   backRowSpikeMult: 0.75,   // spiking from the back row is weaker (but harder to block)
   backRowSetAdjust: -6,     // setting from the back row is a bit worse
   windedMult: 0.8,          // a spiker who spiked recently hits weaker
+  wind: { hardCombo: 2, hardPower: 85, bigCombo: 4, bigPower: 110 }, // what counts as a tiring spike
 
   // Momentum: one shared tug-of-war meter per rally (-6 CPU ... +6 you).
   // Good touches swing it your way; every level on your side makes your spikes this much stronger.
@@ -521,6 +522,16 @@ Rules.spikeOutChance = (atk, fromPos, inQ, aimRisk, timing) => {
   return 0.01 + (100 - Rules.eff(atk, c, "ctrl")) * 0.001 + (100 - inQ) * 0.0008 + aimRisk + CONFIG.timing[timing].out;
 };
 
+// How long a spike leaves the spiker winded. Easy spikes (little combo, little power) cost
+// nothing; a hard hit off a combo ball winds for this rally's end, a huge one through the next.
+Rules.windFrom = (c, power, combo = 0, nuke = false) => {
+  if (c.passive.id === "magmaVeins") return 0;
+  const W = CONFIG.wind;
+  if (nuke || combo >= W.bigCombo || power >= W.bigPower) return 2;
+  if (combo >= W.hardCombo || power >= W.hardPower) return 1;
+  return 0;
+};
+
 // Spike! timing = "perfect" | "good" | "ok" | "poor" | "miss"
 // special = "fireball" | "shadowStrike" | null
 Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0) => {
@@ -544,7 +555,7 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0) =>
   atk.buffs.tidal = false;
   atk.buffs.slipBoost = false;
   c.spikes++;
-  c.winded = c.passive.id === "magmaVeins" ? 0 : 2; // weaker through the end of the next rally
+  c.winded = Rules.windFrom(c, power, combo, atk.nuke); // only big swings tire a spiker out
 
   const a = Rules.aim(atk.side, fromPos, def.side, targetPos);
   // a PERFECT on the timing bar never goes out
