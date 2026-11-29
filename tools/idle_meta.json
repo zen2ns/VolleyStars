@@ -59,7 +59,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 11.666666666666666,
-"sheet": "assets/anim/creatures/cryolith.png?v=ae8895d8",
+"sheet": "assets/anim/creatures/cryolith.png?v=5ac3a0b3",
 "w": 74
 },
 "assets/creatures/desacti.png": {
@@ -320,7 +320,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 11.666666666666666,
-"sheet": "assets/anim/creatures/recolors/cryolith_inferno.png?v=76da09b6",
+"sheet": "assets/anim/creatures/recolors/cryolith_inferno.png?v=e0837a28",
 "w": 74
 },
 "assets/creatures/recolors/cryolith_rose.png": {
@@ -329,7 +329,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 11.666666666666666,
-"sheet": "assets/anim/creatures/recolors/cryolith_rose.png?v=218247d0",
+"sheet": "assets/anim/creatures/recolors/cryolith_rose.png?v=cff8751c",
 "w": 74
 },
 "assets/creatures/recolors/cryolith_toxic.png": {
@@ -338,7 +338,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 11.666666666666666,
-"sheet": "assets/anim/creatures/recolors/cryolith_toxic.png?v=acbb886f",
+"sheet": "assets/anim/creatures/recolors/cryolith_toxic.png?v=c4fbec67",
 "w": 74
 },
 "assets/creatures/recolors/desacti_deepsea.png": {

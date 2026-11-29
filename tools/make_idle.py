@@ -105,6 +105,37 @@ def split_touching(comp, ncomp, it):
             if not moved: break
     return out, n
 
+def follow_art(comp, orig, canvas):
+    """Make a split follow the drawing: each patch of colour between outlines moves with the piece
+    that holds most of it, and each outline pixel with the nearest coloured patch."""
+    out = comp.copy()
+    lum = canvas[:, :, :3].astype(int).sum(2) / 3
+    for o in np.unique(orig[orig >= 0]):
+        m = orig == o
+        pieces = np.unique(comp[m])
+        if len(pieces) < 2: continue
+        fill = m & (lum >= 30)
+        lab, nl = ndimage.label(fill)  # 4-connected, so outlines separate patches
+        for f in range(1, nl + 1):
+            pm = lab == f
+            out[pm] = np.bincount(comp[pm]).argmax()
+        line = m & ~fill
+        if fill.any() and line.any():
+            _, (iy, ix) = ndimage.distance_transform_edt(~fill, return_indices=True)
+            out[line] = out[iy, ix][line]
+        # any loose speck joins the piece it touches most
+        for i in pieces:
+            lab, nl = ndimage.label(out == i, structure=np.ones((3, 3)))
+            if nl < 2: continue
+            big = np.argmax(np.bincount(lab.ravel())[1:]) + 1
+            for f in range(1, nl + 1):
+                if f == big: continue
+                frag = lab == f
+                ring = ndimage.binary_dilation(frag, structure=np.ones((3, 3))) & ~frag & m
+                owners = out[ring]; owners = owners[(owners >= 0) & (owners != i)]
+                if owners.size: out[frag] = np.bincount(owners).argmax()
+    return out
+
 def load_trimmed(path, ss=1):
     """Crop to the drawing exactly like the game's trimSprite (alpha > 20, 1px border), then scale by ss."""
     im = np.array(Image.open(os.path.join(ROOT, path)).convert("RGBA"))
@@ -171,8 +202,10 @@ class Rig:
         self.wid = max(1, self.right - self.left)
         self.comp, self.ncomp = components(alpha)
         if cfg.get("split"):
+            orig = self.comp.copy()
             for it in (cfg["split"] if isinstance(cfg["split"], list) else [cfg["split"]]):
                 self.comp, self.ncomp = split_touching(self.comp, self.ncomp, it)
+            self.comp = follow_art(self.comp, orig, canvas)
         fl = cfg.get("flame")
         if isinstance(fl, list):
             self.flame = np.isin(self.comp, fl)
