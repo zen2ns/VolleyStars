@@ -83,8 +83,26 @@ def split_touching(comp, ncomp, it):
         seeds = np.isin(lab, keep)
         _, (iy, ix) = ndimage.distance_transform_edt(~seeds, return_indices=True)
         near = lab[iy, ix]
+        ids = []
         for j in keep:
-            out[m & (near == j)] = n; n += 1
+            out[m & (near == j)] = n; ids.append(n); n += 1
+        # tidy the cut: any loose bit of a new piece (a sliver of outline left on the wrong
+        # side) goes to the piece it touches most, so nothing floats off on its own
+        for _ in range(4):
+            moved = False
+            for i in ids:
+                lab, nl = ndimage.label(out == i, structure=np.ones((3, 3)))
+                if nl < 2: continue
+                big = np.argmax(np.bincount(lab.ravel())[1:]) + 1
+                for f in range(1, nl + 1):
+                    if f == big: continue
+                    frag = lab == f
+                    ring = ndimage.binary_dilation(frag, structure=np.ones((3, 3))) & ~frag
+                    owners = out[ring & m & (out != i)]
+                    owners = owners[owners >= 0]
+                    if owners.size:
+                        out[frag] = np.bincount(owners).argmax(); moved = True
+            if not moved: break
     return out, n
 
 def load_trimmed(path, ss=1):
