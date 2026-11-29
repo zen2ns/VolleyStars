@@ -780,3 +780,10 @@ select { background: var(--panel-2); color: var(--text); border: 1px solid #ffff
 .draft-mini { background: var(--panel-2); border-radius: 10px; height: 82px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.7rem; }
 .draft-mini img { height: 52px; width: 52px; object-fit: contain; image-rendering: pixelated; }
 .draft-mini.empty { border: 2px dashed #3a4560; background: none; }
+
+.shop-tools { display: flex; gap: 0.7rem; align-items: center; flex-wrap: wrap; margin-top: 0.5rem; }
+.shop-tools .text-input { flex: 1; min-width: 200px; }
+.shop-select { background: var(--panel-2); color: var(--text); border: 2px solid #3a4560; border-radius: 10px; padding: 0.5rem 0.6rem; font: inherit; }
+.shop-check { display: flex; align-items: center; gap: 0.35rem; color: var(--muted); font-size: 0.9rem; cursor: pointer; }
+.shop-check input { accent-color: var(--accent); width: 16px; height: 16px; }
+.shop-empty { grid-column: 1 / -1; padding: 2rem 0; }

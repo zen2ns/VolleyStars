@@ -137,6 +137,19 @@
       <h1>Shop</h1>
       <span class="tokens-here"></span>
     </div>
+    <div class="shop-tools">
+      <input id="shopSearch" class="text-input" placeholder="Search Stars or skins…" autocomplete="off" spellcheck="false">
+      <select id="shopSort" class="shop-select">
+        <option value="name">Star name (A–Z)</option>
+        <option value="rankHigh">Rank (S first)</option>
+        <option value="rankLow">Rank (D first)</option>
+        <option value="priceLow">Price (low to high)</option>
+        <option value="priceHigh">Price (high to low)</option>
+        <option value="skin">Skin name (A–Z)</option>
+      </select>
+      <label class="shop-check"><input id="shopAfford" type="checkbox"> Can afford</label>
+      <label class="shop-check"><input id="shopHideOwned" type="checkbox"> Hide owned</label>
+    </div>
     <div id="shopGrid" class="shop-grid"></div>
     <p id="shopNote" class="muted center small"></p>
   </section>

@@ -27,9 +27,26 @@ function renderShop() {
   const withSkins = CREATURES.filter((c) => (c.recolors || []).length);
   const available = withSkins.filter((c) => owned[c.id] > 0);
   const lockedCount = withSkins.length - available.length;
-  available.forEach((c) => c.recolors.forEach((r) => {
-    const have = Story.ownsSkin(c.id, r.id);
-    const price = STAR_TOKENS.price[c.rank];
+  // search, filters and sorting
+  const q = $("shopSearch").value.trim().toLowerCase();
+  const sort = $("shopSort").value;
+  const RANK = "SABCD";
+  let items = available.flatMap((c) => c.recolors.map((r) => ({ c, r, price: STAR_TOKENS.price[c.rank], have: Story.ownsSkin(c.id, r.id) })));
+  if (q) items = items.filter(({ c, r }) => c.name.toLowerCase().includes(q) || r.name.toLowerCase().includes(q));
+  if ($("shopHideOwned").checked) items = items.filter((it) => !it.have);
+  if ($("shopAfford").checked) items = items.filter((it) => !it.have && Story.tokens() >= it.price);
+  const byName = (a, b) => a.c.name.localeCompare(b.c.name) || a.r.name.localeCompare(b.r.name);
+  const cmp = {
+    name: byName,
+    rankHigh: (a, b) => RANK.indexOf(a.c.rank) - RANK.indexOf(b.c.rank) || byName(a, b),
+    rankLow: (a, b) => RANK.indexOf(b.c.rank) - RANK.indexOf(a.c.rank) || byName(a, b),
+    priceLow: (a, b) => a.price - b.price || byName(a, b),
+    priceHigh: (a, b) => b.price - a.price || byName(a, b),
+    skin: (a, b) => a.r.name.localeCompare(b.r.name) || byName(a, b),
+  }[sort] || byName;
+  items.sort(cmp);
+  if (available.length && !items.length) grid.innerHTML = '<p class="muted center shop-empty">No recolors match. Try a different search or filter.</p>';
+  items.forEach(({ c, r, price, have }) => {
     const afford = Story.tokens() >= price;
     const card = document.createElement("div");
     card.className = "shop-card" + (have ? " owned" : "");
@@ -53,11 +70,14 @@ function renderShop() {
       });
     }
     grid.appendChild(card);
-  }));
+  });
   $("shopNote").textContent = !available.length
     ? "Recruit Stars in Story mode to unlock their recolors here."
     : lockedCount > 0 ? `${lockedCount} more Star${lockedCount === 1 ? "" : "s"} with recolors to discover in Story mode.` : "Every recolor is unlocked!";
 }
+
+["shopSearch", "shopSort", "shopAfford", "shopHideOwned"].forEach((id) =>
+  $(id).addEventListener(id === "shopSearch" ? "input" : "change", renderShop));
 
 // ---------- Locker Room ----------
 function renderLocker() {
