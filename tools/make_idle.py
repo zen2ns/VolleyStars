@@ -51,7 +51,7 @@ RIGS = {
     "frillet":     dict(kind="breathe", A=0.035, S=0.025),
     "malull":      dict(kind="breathe", A=0.05, S=0.035, seam=0.0, sway_seam=0.0),
     "frostone":    dict(kind="breathe", A=0.03, S=0.015),
-    "cryolith":    dict(kind="pieces", A=0.045, S=0.016, fixed_bottom=2, split=1),
+    "cryolith":    dict(kind="pieces", A=0.045, S=0.016, fixed_bottom=2, split=[1, 11]),
     "timbolt":     dict(kind="pieces", A=0.035, S=0.015, glow="bolt"),
     "thundroak":   dict(kind="pieces", A=0.035, S=0.016, glow="bolt"),
     "stook":       dict(kind="breathe", A=0.04, S=0.02),
@@ -153,7 +153,8 @@ class Rig:
         self.wid = max(1, self.right - self.left)
         self.comp, self.ncomp = components(alpha)
         if cfg.get("split"):
-            self.comp, self.ncomp = split_touching(self.comp, self.ncomp, cfg["split"])
+            for it in (cfg["split"] if isinstance(cfg["split"], list) else [cfg["split"]]):
+                self.comp, self.ncomp = split_touching(self.comp, self.ncomp, it)
         fl = cfg.get("flame")
         if isinstance(fl, list):
             self.flame = np.isin(self.comp, fl)
