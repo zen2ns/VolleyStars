@@ -9,6 +9,8 @@ const CONFIG = {
   teamSize: 6,
   errorBelow: 10,           // a ball quality under this is an error (shank / bad set)
   receiveBase: 54,          // higher = everyone digs more
+  spikeDigBonus: 6,         // extra dig quality against spikes (so rallies go back and forth)
+  aceRelief: 12,            // each ace in a row makes the next serve easier to pass: +12, +36, +84 ... quality
 
   classBonus: 1.15,         // doing your class's job
   classPenalty: 0.82,       // receiving / setting without that class
@@ -24,7 +26,8 @@ const CONFIG = {
 
   // Blocking: the defending team picks ONE front-row blocker (or none) before each spike.
   // A blocker guards its whole row: spikes aimed into that row are very likely blocked.
-  blockBase: 0.42,          // head-on block chance for an average blocker vs an average spike
+  blockBase: 0.47,          // head-on block chance for an average blocker vs an average spike
+  blockPowerWeight: 0.75,   // how much spike power pushes through a block
   blockNeighborRow: 0.15,   // how much of that chance carries to the row next door
   leapRow: 0.55,            // Drylion's Leaping Block: share of the chance it keeps on other rows
   noBlockDigBonus: 1.15,    // "No block": everyone stays back and digs better
@@ -55,8 +58,8 @@ const CONFIG = {
 
   // Timing bar results (spikes and hard serves)
   timing: {
-    perfect: { power: 1.2,  out: 0,    serveOut: 0,    combo: 2, label: "PERFECT!" }, // a perfect never goes out
-    good:    { power: 1.1,  out: 0,    serveOut: 0.06, combo: 1, label: "Good hit" },
+    perfect: { power: 1.14, out: 0,    serveOut: 0,    combo: 2, label: "PERFECT!" }, // a perfect never goes out
+    good:    { power: 1.06, out: 0,    serveOut: 0.06, combo: 1, label: "Good hit" },
     ok:      { power: 1.0,  out: 0.02, serveOut: 0.14, combo: 0, label: "Okay hit" },
     poor:    { power: 0.85, out: 0.10, serveOut: 0.35, combo: 0, label: "Mistimed" },
     miss:    { power: 0.7,  out: 0.25, serveOut: 0.6,  combo: 0, label: "Whiffed!" },
@@ -142,7 +145,7 @@ Rules.makeInstance = (base, lookIndex = 0) => ({
   recovering: false,// blocked and is getting back into position: can't play the next possession
 });
 
-Rules.makeTeam = (side, at, mult, ult = "nuclear") => ({ side, at, mult, buffs: {}, nineLivesUsed: false, ult, ultCharge: 0, blockerPos: null });
+Rules.makeTeam = (side, at, mult, ult = "nuclear") => ({ side, at, mult, buffs: {}, nineLivesUsed: false, ult, ultCharge: 0, blockerPos: null, aceStreak: 0 });
 Rules.clearRecovering = (team) => Rules.POSITIONS.forEach((p) => { team.at[p].recovering = false; });
 // Who can play a ball aimed at pos? Recovering blockers can't; the nearest free teammate dives.
 Rules.availablePos = (team, pos) => {
@@ -325,7 +328,15 @@ function receiveSkill(team, pos, kind) {
 // Receiving a ball from the other side. kind = "serve" | "spike" | "free".
 // Spikes are dug with Defense; serves and free balls are read with Perception.
 // aimMult < 1 means the ball was aimed somewhere awkward.
+// After each ace in a row, the receiving team reads the next serve much better (doubles each time)
+const aceRelief = (team, kind) => (kind === "serve" ? CONFIG.aceRelief * (2 ** (team.aceStreak || 0) - 1) : 0);
+const extraDig = (kind) => (kind === "spike" ? CONFIG.spikeDigBonus : 0);
 Rules.receive = (team, pos, power, kind, aimMult = 1) => {
+  const r = receiveBall(team, pos, power, kind, aimMult);
+  if (kind === "serve") team.aceStreak = r.error ? (team.aceStreak || 0) + 1 : 0;
+  return r;
+};
+function receiveBall(team, pos, power, kind, aimMult) {
   team.lastSet = null; // a new possession
   const c = team.at[pos];
   const passives = [];
@@ -345,7 +356,9 @@ Rules.receive = (team, pos, power, kind, aimMult = 1) => {
   if (c.passive.id === "slippery" && kind !== "spike") passives.push("Slippery");
   if (r.rooted) passives.push("Rooted");
   if (STEADY.includes(c.passive.id)) passives.push(c.passive.name);
-  let quality = CONFIG.receiveBase + (r.skill * aimMult - power) + Rules.rand(-r.spread, r.spread);
+  const relief = aceRelief(team, kind);
+  if (relief) passives.push("Reading the serve!");
+  let quality = CONFIG.receiveBase + extraDig(kind) + relief + (r.skill * aimMult - power) + Rules.rand(-r.spread, r.spread);
   if (c.passive.id === "hardHead" && kind !== "spike" && quality < 25) { quality = 25; passives.push("Hard Head"); }
   if (quality < CONFIG.errorBelow) {
     const feliPos = Rules.POSITIONS.find((p) => team.at[p].passive.id === "nineLives");
@@ -366,7 +379,7 @@ Rules.shankChance = (team, pos, power, kind, aimMult = 1) => {
     const c = team.at[p];
     if (kind === "spike" && c.active.id === "deepRoots" && team.buffs.deepRoots) return 0;
     const r = receiveSkill(team, p, kind);
-    const mean = CONFIG.receiveBase + r.skill * aim - power;
+    const mean = CONFIG.receiveBase + extraDig(kind) + aceRelief(team, kind) + r.skill * aim - power;
     return Rules.clamp((CONFIG.errorBelow - mean + r.spread) / (2 * r.spread), 0, 1);
   };
   const base = one(pos, aimMult);
@@ -487,7 +500,7 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power) => {
     if (!weight) return;
     // blocking: Defense matters most, then Perception (reading the hitter), a little Strength
     const blockSkill = Rules.eff(def, b, "def") * 0.5 + Rules.eff(def, b, "per") * 0.35 + Rules.eff(def, b, "str") * 0.15;
-    let chance = Rules.clamp(CONFIG.blockBase + (blockSkill - power * 0.85) * 0.006, 0.22, 0.65);
+    let chance = Rules.clamp(CONFIG.blockBase + (blockSkill - power * CONFIG.blockPowerWeight) * 0.006, 0.25, 0.72);
     if (b.passive.id === "ironShell") chance *= 1.2;
     if (b.passive.id === "fortified" || b.passive.id === "frozenWall") chance *= 1.4;
     if (b.passive.id === "hardHorns") chance *= 1.25;
@@ -498,7 +511,7 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power) => {
     if (fortress) chance = Math.max(chance * 1.25, 0.55);
     if (atk.nuke) chance *= 0.5;
     if (atk.buffs.undertow) chance *= 0.5; // Lochlo's Undertow Set
-    out.push({ pos: bp, chance: Math.min(fortress ? 0.85 : 0.8, chance * weight), leap });
+    out.push({ pos: bp, chance: Math.min(fortress ? 0.85 : 0.74, chance * weight), leap });
   });
   return out;
 };

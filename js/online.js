@@ -12,7 +12,7 @@
 // =====================================================================
 
 const Online = (() => {
-  const PROTOCOL = 1;                       // bump when messages change, so old and new versions don't mix
+  const PROTOCOL = 2;                       // bump when messages change, so old and new versions don't mix
   const PREFIX = "volleystars-v1-";
   const LOCAL = new URLSearchParams(location.search).get("net") === "local";
   const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I mix-ups
@@ -21,8 +21,8 @@ const Online = (() => {
   const RULES = {
     any: { name: "Any Stars", text: "Both players build a team from every Star, like Free Play." },
     story: { name: "Story collection", text: "Each player can only use Stars (and ultimates) they've collected in Story mode." },
-    triple: { name: "Triple draft", text: "6 rounds: each player picks 1 of 3 Stars of the same rank. Both players get their own choices." },
-    regular: { name: "Regular draft", text: "6 rounds: one player picks 1 of 2 Stars and the other gets the leftover. You take turns picking." },
+    triple: { name: "Triple draft", text: "6 rounds: each player picks 1 of 3 random Stars (any rank, C the most common). Both players get their own choices." },
+    regular: { name: "Regular draft", text: "6 rounds: one player picks 1 of 2 random Stars and the other gets the leftover. You take turns picking." },
   };
 
   let peer = null, conn = null, chan = null;
@@ -204,7 +204,7 @@ const Online = (() => {
       case "rally": rallyBox.push(m); flushRally(); return;
       case "quit": oppLeft(`${opp ? opp.name : "Your opponent"} left the match.`); return;
       case "rematch": rematch.them = true; checkRematch(); return;
-      case "bye": lost(); return;
+      case "bye": oppLeft(`${opp ? opp.name : "Your opponent"} left the game.`); return;
       default: return;
     }
   }
@@ -315,7 +315,7 @@ const Online = (() => {
         at[p] = c.uid;
         inst[c.uid] = [c.cooldown, c.winded, c.spikes, c.read, c.poison, c.burn, c.chill, c.recovering ? 1 : 0];
       });
-      return { at, inst, ult: T.ultCharge, nl: T.nineLivesUsed ? 1 : 0 };
+      return { at, inst, ult: T.ultCharge, nl: T.nineLivesUsed ? 1 : 0, ace: T.aceStreak || 0 };
     };
     return {
       score: [M.score[side(true)], M.score[side(false)]],
@@ -339,6 +339,7 @@ const Online = (() => {
       });
       T.ultCharge = t.ult;
       T.nineLivesUsed = !!t.nl;
+      T.aceStreak = t.ace || 0;
     };
     load(M[side(true)], s.h);
     load(M[side(false)], s.a);
@@ -436,18 +437,18 @@ const Online = (() => {
     stopMatch();
     leave();
   }
+  // The other player left or dropped: whatever you were doing, you're sent back to the Online screen
   function oppLeft(text) {
-    if (oppGone) return;
+    if (oppGone || phase === "idle") return;
     oppGone = true;
-    if (phase === "match") {
-      stopTimer();
-      stopMatch();
-      phase = "over";
-      endScreen("You win! 🏐", text + " You win by forfeit.");
-      return;
-    }
-    if (phase === "over") { $("endScore").textContent = text; $("playAgain").disabled = true; return; }
-    if (phase !== "idle") { leave(true); say(text, true); }
+    const wasMatch = phase === "match";
+    stopMatch();
+    reset();
+    if (builder.mode === "online") builder.mode = "free";
+    backToStart();
+    showScreen("online");
+    say(wasMatch ? `${text} You win by forfeit.` : text, true);
+    Sound.play("whistle");
   }
   function lost() {
     if (phase === "idle") return;
@@ -517,21 +518,25 @@ const Online = (() => {
   const Draft = (() => {
     let d = null;      // { type, pattern, offers, round, mine: [], theirs: [], myPick: {}, oppPick: {} }
     let dTimer = null;
-    const RANK_ORDER = "SABCD";
-    const pool = (rank) => CREATURES.filter((c) => c.rank === rank).map((c) => c.id);
-    // n different Stars of a rank (topped up from the next rank down if that rank is small)
-    function drawOptions(rank, n) {
+    // Draft odds by rank: lower ranks show up more often, C the most
+    const RANK_WEIGHT = { S: 5, A: 12, B: 22, C: 35, D: 26 };
+    function randomStar(exclude) {
+      const ranks = Object.keys(RANK_WEIGHT).filter((r) => CREATURES.some((c) => c.rank === r && !exclude.includes(c.id)));
+      let roll = Math.random() * ranks.reduce((s, r) => s + RANK_WEIGHT[r], 0);
+      let rank = ranks[ranks.length - 1];
+      for (const r of ranks) { roll -= RANK_WEIGHT[r]; if (roll < 0) { rank = r; break; } }
+      const pool = CREATURES.filter((c) => c.rank === rank && !exclude.includes(c.id));
+      return pool[Math.floor(Math.random() * pool.length)].id;
+    }
+    function drawOptions(n) {
       const out = [];
-      for (let i = RANK_ORDER.indexOf(rank); i < RANK_ORDER.length && out.length < n; i++) {
-        const left = pool(RANK_ORDER[i]).filter((id) => !out.includes(id));
-        while (left.length && out.length < n) out.push(left.splice(Math.floor(Math.random() * left.length), 1)[0]);
-      }
+      while (out.length < n) out.push(randomStar(out));
       return out;
     }
     function generate(type) {
-      const pattern = ["S", "A", "B", "B", "C", "D"].sort(() => Math.random() - 0.5);
-      if (type === "triple") return { type, pattern, offers: { h: pattern.map((r) => drawOptions(r, 3)), a: pattern.map((r) => drawOptions(r, 3)) } };
-      return { type, pattern, offers: pattern.map((r) => drawOptions(r, 2)) };
+      const rounds = [0, 1, 2, 3, 4, 5];
+      if (type === "triple") return { type, offers: { h: rounds.map(() => drawOptions(3)), a: rounds.map(() => drawOptions(3)) } };
+      return { type, offers: rounds.map(() => drawOptions(2)) };
     }
     const myKey = () => (isHost() ? "h" : "a");
     // regular draft: home picks rounds 1, 3, 5; away picks 2, 4, 6
@@ -619,7 +624,7 @@ const Online = (() => {
       const done = d.round >= 6;
       const r = Math.min(d.round, 5);
       $("odraftTitle").textContent = `${RULES[d.type].name}`;
-      $("odraftRound").textContent = done ? "Draft complete!" : `Round ${d.round + 1} of 6 · Rank ${d.pattern[r]}`;
+      $("odraftRound").textContent = done ? "Draft complete!" : `Round ${d.round + 1} of 6`;
       const mine = iPick();
       let status;
       if (done) status = "Get ready to arrange your team…";
