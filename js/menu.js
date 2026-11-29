@@ -2,7 +2,7 @@
 //  VolleyStars main menu, the Path, and Settings.
 // =====================================================================
 
-const SCREENS = ["menu", "story", "settings", "builder", "match", "customize", "shop", "locker"];
+const SCREENS = ["menu", "story", "settings", "builder", "match", "customize", "shop", "locker", "online", "odraft"];
 function showScreen(id) {
   SCREENS.forEach((s) => $(s).classList.toggle("hidden", s !== id));
   tip.classList.add("hidden");
@@ -11,6 +11,7 @@ function showScreen(id) {
   if (id === "customize") renderCustomize();
   if (id === "shop") renderShop();
   if (id === "locker") renderLocker();
+  if (id === "online") Online.renderOnline();
   Parade.active(id === "menu");
 }
 document.querySelectorAll(".back-btn[data-go]").forEach((b) =>
@@ -79,7 +80,13 @@ $("menuSettings").addEventListener("click", () => { Sound.play("click"); showScr
 $("menuCustomize").addEventListener("click", () => { Sound.play("click"); showScreen("customize"); });
 $("goShop").addEventListener("click", () => { Sound.play("click"); showScreen("shop"); });
 $("goLocker").addEventListener("click", () => { Sound.play("click"); showScreen("locker"); });
-$("builderBack").addEventListener("click", () => { Sound.play("click"); showScreen(builder.mode === "story" ? "story" : "menu"); });
+$("builderBack").addEventListener("click", () => {
+  Sound.play("click");
+  if (builder.mode === "online") { if (confirm("Leave this online game?")) Online.leave(); return; }
+  showScreen(builder.mode === "story" ? "story" : "menu");
+});
+$("menuOnline").addEventListener("click", () => { Sound.play("click"); showScreen("online"); });
+$("onlineBack").addEventListener("click", () => { Sound.play("click"); Online.leave(); });
 
 // ---------- the parade: creatures run across the bottom of the menu ----------
 const Parade = (() => {

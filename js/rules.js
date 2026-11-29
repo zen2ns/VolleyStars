@@ -74,7 +74,25 @@ const CONFIG = {
 };
 
 const Rules = {};
-Rules.rand = (min, max) => min + Math.random() * (max - min);
+// Game dice. Offline this is Math.random; in an online match both players' browsers switch it to the
+// same seeded generator, so every roll comes out identical on both screens. (AI choices use their own
+// local randomness via AI.rand, so they never disturb the shared dice.)
+Rules.random = Math.random;
+Rules.seed = (seed) => {
+  let s = seed >>> 0;
+  Rules.rngState = () => s;
+  Rules.setRngState = (v) => { s = v >>> 0; };
+  Rules.random = () => { // mulberry32
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
+Rules.unseed = () => { Rules.random = Math.random; Rules.rngState = () => 0; };
+Rules.rngState = () => 0;
+Rules.rand = (min, max) => min + Rules.random() * (max - min);
 Rules.clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 Rules.POSITIONS = [1, 2, 3, 4, 5, 6];
 Rules.FRONT = [2, 3, 4];
@@ -231,7 +249,7 @@ Rules.autoCoverInfo = (team, pos, kind) => {
 };
 Rules.autoCover = (team, pos, kind) => {
   const b = Rules.autoCoverInfo(team, pos, kind);
-  return b && Math.random() < b.chance ? b.pos : null;
+  return b && Rules.random() < b.chance ? b.pos : null;
 };
 
 // Receiver abilities used right after digging a spike upgrade that dig on the spot.
@@ -275,7 +293,7 @@ Rules.serve = (team, type, timing = "ok") => {
   }
   const t = CONFIG.timing[timing];
   const outChance = timing === "perfect" ? 0 : t.serveOut + (100 - Rules.eff(team, s, "ctrl")) * 0.001; // perfect never goes out
-  if (Math.random() < outChance) return { fault: true };
+  if (Rules.random() < outChance) return { fault: true };
   return { power: (Rules.eff(team, s, "str") * 0.85 + Rules.rand(0, 15)) * t.power };
 };
 // Hard serves can only be aimed at the back row; floats can go anywhere
@@ -517,7 +535,7 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0) =>
 
   const a = Rules.aim(atk.side, fromPos, def.side, targetPos);
   // a PERFECT on the timing bar never goes out
-  if (timing !== "perfect" && Math.random() < Rules.spikeOutChance(atk, fromPos, inQ, a.risk, timing) * (atk.nuke ? 0.5 : 1)) {
+  if (timing !== "perfect" && Rules.random() < Rules.spikeOutChance(atk, fromPos, inQ, a.risk, timing) * (atk.nuke ? 0.5 : 1)) {
     return { out: true, power, aimMult: a.aimMult, passives };
   }
   const spooked = !!atk.buffs.spooked;
@@ -527,7 +545,7 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0) =>
     if (blocks.length && c.passive.id === "menacing") passives.push("Menacing");
     atk.buffs.thunder = false;
     for (const b of blocks) {
-      if (Math.random() < b.chance) {
+      if (Rules.random() < b.chance) {
         const bpid = def.at[b.pos].passive.id;
         const bp = bpid === "ironShell" ? ["Iron Shell"] : bpid === "fortified" ? ["Fortified"] : bpid === "frozenWall" ? ["Frozen Wall"] : bpid === "hardHorns" ? ["Hard Horns"] : [];
         atk.buffs.undertow = false; def.buffs.rattled = false;
@@ -558,20 +576,21 @@ Rules.killChance = (atk, fromPos, inQ, def, targetPos, combo, special) => {
 // Felimelon's Sneaky Seed: attack on the 2nd touch. Soft, but catches them off guard.
 Rules.sneaky = (atk, fromPos, combo = 0) => {
   const c = atk.at[fromPos];
-  if (Math.random() < 0.03) return { out: true };
+  if (Rules.random() < 0.03) return { out: true };
   return { power: (40 + Rules.eff(atk, c, "str") * 0.35 + Rules.rand(0, 10)) * (1 + CONFIG.comboPowerPerLevel * combo), aimMult: 0.75 };
 };
 
 // Free ball: a soft, easy-to-receive hit over the net.
 Rules.freeBall = (team, pos) => {
   const c = team.at[pos];
-  if (Math.random() < 0.02 + (100 - Rules.eff(team, c, "ctrl")) * 0.0005) return { out: true };
+  if (Rules.random() < 0.02 + (100 - Rules.eff(team, c, "ctrl")) * 0.0005) return { out: true };
   return { power: 25 + Rules.eff(team, c, "str") * 0.2 + Rules.rand(0, 10) };
 };
 
 // ---------- CPU brain ----------
 const AI = {};
 
+AI.rand = (min, max) => min + Math.random() * (max - min); // local only: never the shared game dice
 AI.randomPos = () => Rules.POSITIONS[Math.floor(Math.random() * 6)];
 
 // Serve / free ball target: the weakest passer
@@ -579,7 +598,7 @@ AI.easyTarget = (def, smart, power = 50, options = Rules.POSITIONS) => {
   if (Math.random() > smart) return options[Math.floor(Math.random() * options.length)];
   let best = options[0], bestScore = -Infinity;
   options.forEach((p) => {
-    const sc = Rules.shankChance(def, p, power, "serve") + Rules.rand(0, 0.05);
+    const sc = Rules.shankChance(def, p, power, "serve") + AI.rand(0, 0.05);
     if (sc > bestScore) { bestScore = sc; best = p; }
   });
   return best;
@@ -593,7 +612,7 @@ AI.spikeTarget = (atk, fromPos, inQ, def, smart, combo, special) => {
   let best = 1, bestScore = -Infinity;
   Rules.POSITIONS.forEach((p) => {
     const k = Rules.killChance(atk, fromPos, inQ, def, p, combo, special);
-    const sc = k.kill - k.out * 0.5 + Rules.rand(0, 0.04);
+    const sc = k.kill - k.out * 0.5 + AI.rand(0, 0.04);
     if (sc > bestScore) { bestScore = sc; best = p; }
   });
   return best;
@@ -716,7 +735,7 @@ AI.decide = (team, opp, holder, touch, inIsSet, inQ, combo, smart) => {
     spikers.forEach((p) => {
       const m = team.at[p];
       const sc = m.str + m.ctrl * 0.5 + (Rules.isFront(p) ? 12 : 0) - (m.winded > 0 ? 25 : 0)
-        - Rules.dist(team.side, holder, p) * 5 + Rules.rand(-4, 4);
+        - Rules.dist(team.side, holder, p) * 5 + AI.rand(-4, 4);
       if (sc > bestScore) { bestScore = sc; best = p; }
     });
   }

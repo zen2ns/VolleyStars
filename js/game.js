@@ -66,6 +66,7 @@ try {
 } catch (e) { /* no saved team */ }
 
 function saveTeam() {
+  if (builder.mode === "online") return; // online teams are picked fresh each match
   if (builder.mode === "story") { Story.saveTeam(builder.slots, builder.looks, builder.ult); return; }
   try {
     localStorage.setItem("volleystars-team-v2", JSON.stringify({
@@ -118,12 +119,14 @@ Promise.all(CREATURES.flatMap((c) => [...c.looks, ...(c.recolors || []).map((r) 
 const lookOf = (c) => spriteSrc(skinImg(c)); // the Locker Room skin (or default look)
 const placedPos = (id) => Rules.POSITIONS.find((p) => builder.slots[p] === id);
 const usedCount = (id) => Rules.POSITIONS.filter((p) => builder.slots[p] === id).length;
-const storyLimit = (id) => (builder.mode === "story" ? Story.owned(id) : Infinity);
+// How many copies of a Star you may place: Story = copies owned; online drafts/collection = your limits
+const storyLimit = (id) => (builder.mode === "story" ? Story.owned(id)
+  : builder.mode === "online" && builder.online.limits ? builder.online.limits[id] || 0 : Infinity);
 
 // Open the team builder for "free" play or a "story" battle ({ region, battle }).
 // Free play and story each remember their own last team.
 function enterBuilder(mode, opts = {}) {
-  if (builder.mode !== "story") builder._free = { slots: { ...builder.slots }, looks: { ...builder.looks }, ult: builder.ult };
+  if (builder.mode !== "story" && builder.mode !== "online") builder._free = { slots: { ...builder.slots }, looks: { ...builder.looks }, ult: builder.ult };
   builder.mode = mode;
   builder.selected = null;
   if (mode === "story") {
@@ -133,6 +136,14 @@ function enterBuilder(mode, opts = {}) {
     builder.slots = t.slots; builder.looks = t.looks; builder.ult = t.ult;
     // drop anything you no longer have enough copies of
     Rules.POSITIONS.forEach((p) => { const id = builder.slots[p]; if (id && usedCount(id) > Story.owned(id)) builder.slots[p] = null; });
+  } else if (mode === "online") {
+    // opts: { limits: {id: copies} | null, ults: [...], title, start: slots to begin from }
+    builder.online = { ...opts, ready: false };
+    builder.slots = {};
+    Rules.POSITIONS.forEach((p) => { builder.slots[p] = null; });
+    const start = opts.start || {};
+    Rules.POSITIONS.forEach((p) => { const id = start[p]; if (id && byId(id) && usedCount(id) < storyLimit(id)) builder.slots[p] = id; });
+    if (!opts.ults.includes(builder.ult)) builder.ult = opts.ults[0] || null;
   } else if (builder._free) {
     builder.slots = builder._free.slots; builder.looks = builder._free.looks; builder.ult = builder._free.ult || "nuclear";
   }
@@ -145,13 +156,14 @@ function renderRoster() {
   const roster = $("roster");
   roster.innerHTML = "";
   const order = "SABCD";
-  const list = builder.mode === "story" ? CREATURES.filter((c) => Story.owned(c.id) > 0) : CREATURES;
+  const limited = builder.mode === "story" || (builder.mode === "online" && builder.online.limits);
+  const list = limited ? CREATURES.filter((c) => storyLimit(c.id) > 0) : CREATURES;
   [...list].sort((a, b) => order.indexOf(a.rank) - order.indexOf(b.rank)).forEach((c) => {
     const card = document.createElement("div");
     const count = usedCount(c.id);
     card.className = "card" + (builder.selected === c.id ? " selected" : "");
     card.innerHTML = `
-      ${builder.mode === "story" ? `<span class="on-team${count >= Story.owned(c.id) ? " full" : ""}">${count} / ${Story.owned(c.id)}</span>`
+      ${limited ? `<span class="on-team${count >= storyLimit(c.id) ? " full" : ""}">${count} / ${storyLimit(c.id)}</span>`
         : count ? `<span class="on-team">×${count}</span>` : ""}
       <img src="${lookOf(c)}" alt="${c.name}"${sizeStyle(c)}>
       <div class="name">${rankHTML(c)} ${c.name}</div>
@@ -188,9 +200,12 @@ function renderBuilderGrid() {
     if (id) attachTooltip(cell, () => byId(builder.slots[p]));
     cell.addEventListener("click", () => {
       tip.classList.add("hidden");
+      if (builder.mode === "online" && builder.online.ready) return; // locked in
       if (builder.selected) {
         if (builder.slots[p] !== builder.selected && usedCount(builder.selected) >= storyLimit(builder.selected)) {
-          $("builderMsg").textContent = `You only have ${Story.owned(builder.selected)} ${byId(builder.selected).name}. Recruit more in Story battles!`;
+          $("builderMsg").textContent = builder.mode === "online"
+            ? `You only have ${storyLimit(builder.selected)} ${byId(builder.selected).name} for this match.`
+            : `You only have ${Story.owned(builder.selected)} ${byId(builder.selected).name}. Recruit more in Story battles!`;
           Sound.play("miss");
           return;
         }
@@ -211,7 +226,7 @@ function renderBuilderGrid() {
 function renderUltPick() {
   const box = $("ultPick");
   box.innerHTML = "";
-  let ids = Object.keys(CONFIG.ultimates);
+  let ids = builder.mode === "online" ? builder.online.ults : Object.keys(CONFIG.ultimates);
   if (builder.mode === "story") {
     ids = Story.ults();
     if (!ids.includes(builder.ult)) builder.ult = ids[0] || null;
@@ -224,7 +239,10 @@ function renderUltPick() {
     const b = document.createElement("button");
     b.className = "ult-card" + (builder.ult === id ? " on" : "");
     b.innerHTML = `<b>${u.name}</b><span>${u.text}</span>`;
-    b.addEventListener("click", () => { builder.ult = id; Sound.play("click"); renderBuilder(); });
+    b.addEventListener("click", () => {
+      if (builder.mode === "online" && builder.online.ready) return;
+      builder.ult = id; Sound.play("click"); renderBuilder();
+    });
     box.appendChild(b);
   });
 }
@@ -232,6 +250,7 @@ function renderUltPick() {
 // ---------- opponent (path checkpoint or random CPU team) ----------
 const DIFF_NAME = { easy: "Easy", normal: "Medium", hard: "Hard" };
 function setupOpponent() {
+  if (builder.mode === "online") return; // the opponent is a real player
   if (builder.mode === "story") {
     const reg = REGIONS[builder.region], bt = reg.battles[builder.battle];
     const sk = storySkill(builder.region, builder.battle);
@@ -251,6 +270,17 @@ function setupOpponent() {
   };
 }
 function renderOpponent() {
+  $("oppReroll").classList.toggle("hidden", builder.mode !== "free");
+  document.querySelector(".opp-panel .court-preview").classList.toggle("hidden", builder.mode === "online");
+  if (builder.mode === "online") {
+    // a real opponent: show who they are and whether they're ready (their team stays secret until the VS)
+    const o = Online.opponent() || { name: "Opponent", logo: "ball", color: "#c92a3a" };
+    $("oppName").innerHTML = `<div class="opp-id">${logoCard(o.logo, o.color, "big")}<span>${escapeHtml(o.name)}</span></div>`;
+    $("oppTag").textContent = Online.oppReady() ? "Ready! ✓" : "Building their team…";
+    $("oppGrid").innerHTML = "";
+    $("oppInfo").innerHTML = Online.draftSummary();
+    return;
+  }
   if (!builder.opp) setupOpponent();
   const o = builder.opp;
   $("oppName").textContent = o.name;
@@ -276,20 +306,21 @@ function renderOpponent() {
 function renderBuilder() {
   renderUltPick();
   renderOpponent();
-  const path = builder.mode === "story";
+  const path = builder.mode === "story", online = builder.mode === "online";
   $("builderTitle").textContent = path
     ? `${REGIONS[builder.region].name}: ${REGIONS[builder.region].battles[builder.battle].champion ? "🏆 Championship" : `Battle ${builder.battle + 1}`}`
-    : "Free Play";
-  $("diffLabel").classList.toggle("hidden", path);
-  $("oppReroll").classList.toggle("hidden", path);
-  $("startMatch").textContent = path ? "Challenge!" : "Start match";
-  $("randomTeam").classList.toggle("hidden", path);
+    : online ? builder.online.title : "Free Play";
+  $("diffLabel").classList.toggle("hidden", path || online);
+  $("startMatch").textContent = path ? "Challenge!" : online ? (builder.online.ready ? "Waiting for opponent…" : "Ready!") : "Start match";
+  $("randomTeam").classList.toggle("hidden", path || (online && (!!builder.online.limits || builder.online.ready)));
+  $("builder").classList.toggle("locked", online && builder.online.ready);
   const count = Rules.POSITIONS.filter((p) => builder.slots[p]).length;
   renderRoster();
   renderBuilderGrid();
-  const ok = count === CONFIG.teamSize;
+  const ok = count === CONFIG.teamSize && (!online || (!builder.online.ready && (!!builder.ult || !builder.online.ults.length)));
   $("startMatch").disabled = !ok;
-  $("builderMsg").textContent = ok
+  $("builderMsg").textContent = online && builder.online.ready ? "Locked in! Waiting for your opponent to ready up."
+    : count === CONFIG.teamSize
     ? `Team ready! ${byId(builder.slots[1]).name} serves first.`
     : `${count} / ${CONFIG.teamSize} placed.`;
   saveTeam();
@@ -303,7 +334,16 @@ $("randomTeam").addEventListener("click", () => {
 });
 $("difficulty").addEventListener("change", () => { saveTeam(); setupOpponent(); renderBuilder(); });
 $("oppReroll").addEventListener("click", () => { setupOpponent(); Sound.play("click"); renderBuilder(); });
-$("startMatch").addEventListener("click", startMatch);
+$("startMatch").addEventListener("click", () => {
+  if (builder.mode === "online") {
+    builder.online.ready = true;
+    Sound.play("ult");
+    Online.ready({ slots: { ...builder.slots }, ult: builder.ult });
+    renderBuilder();
+    return;
+  }
+  startMatch();
+});
 renderBuilder();
 
 // =====================================================================
@@ -317,8 +357,10 @@ async function wait(ms) { const t = matchToken; await sleep(ms); checkAlive(t); 
 
 const teamOf = (side) => M[side];
 const posOf = (team, c) => Rules.POSITIONS.find((p) => team.at[p] === c);
-const who = (side, c) => `<span class="${side === "player" ? "you" : "cpu"}">${side === "player" ? "Your" : "CPU's"} ${c.name}</span>`;
-const sideWord = (side) => (side === "player" ? "Your" : "CPU's");
+// What to call the other team: "CPU", or your online opponent's team name
+const oppName = () => (M && M.online && M.teams ? M.teams.cpu.name : "CPU");
+const who = (side, c) => `<span class="${side === "player" ? "you" : "cpu"}">${side === "player" ? "Your" : `${escapeHtml(oppName())}'s`} ${c.name}</span>`;
+const sideWord = (side) => (side === "player" ? "Your" : `${oppName()}'s`);
 
 function log(html) {
   const line = document.createElement("div");
@@ -348,7 +390,6 @@ function sizeOf(c) {
 const elOf = new Map(); // creature instance -> its element on court
 
 function startMatch() {
-  const diff = $("difficulty").value;
   const o = builder.opp;
   const cpuAt = {};
   Rules.POSITIONS.forEach((p) => { cpuAt[p] = Rules.makeInstance(byId(o.team[p]), o.looks[p] || 0); });
@@ -358,16 +399,47 @@ function startMatch() {
     at[p] = Rules.makeInstance(base, 0);
     at[p].img = skinImg(base);
   });
+  Rules.unseed();
+  beginMatch({
+    diff: $("difficulty").value, smart: o.smart, timingSkill: o.timing, mode: builder.mode, region: builder.region, battle: builder.battle,
+    at, cpuAt, ult: builder.ult, cpuUlt: o.ult, serving: Math.random() < 0.5 ? "player" : "cpu",
+  });
+}
+
+// Online: both players' browsers start the same match from the same seed. Each sees itself as "player".
+// cfg: { mine: {slots, imgs, ult}, theirs: {slots, imgs, ult}, seed, iServe, points, home }
+function startOnlineMatch(cfg) {
+  const inst = (side, t) => {
+    const at = {};
+    Rules.POSITIONS.forEach((p) => {
+      const base = byId(t.slots[p]);
+      at[p] = Rules.makeInstance(base, 0);
+      // only accept pictures that really belong to this Star (its look or one of its recolors)
+      const ok = [...base.looks, ...(base.recolors || []).map((r) => r.img)];
+      at[p].img = ok.includes(t.imgs && t.imgs[p]) ? t.imgs[p] : base.looks[0];
+      at[p].uid = ((side === "player") === cfg.home ? "h" : "a") + p; // same id on both screens
+    });
+    return at;
+  };
+  Rules.seed(cfg.seed);
+  beginMatch({
+    mode: "online", smart: 0.6, timingSkill: 0.6, at: inst("player", cfg.mine), cpuAt: inst("cpu", cfg.theirs),
+    ult: cfg.mine.ult, cpuUlt: cfg.theirs.ult, serving: cfg.iServe ? "player" : "cpu", points: cfg.points, home: cfg.home,
+  });
+}
+
+function beginMatch(cfg) {
   matchToken++;
   M = {
-    diff, smart: o.smart, timingSkill: o.timing, mode: builder.mode, region: builder.region, battle: builder.battle,
-    player: Rules.makeTeam("player", at, 1, builder.ult),
-    cpu: Rules.makeTeam("cpu", cpuAt, 1, o.ult),
+    diff: cfg.diff, smart: cfg.smart, timingSkill: cfg.timingSkill, mode: cfg.mode, region: cfg.region, battle: cfg.battle,
+    player: Rules.makeTeam("player", cfg.at, 1, cfg.ult),
+    cpu: Rules.makeTeam("cpu", cfg.cpuAt, 1, cfg.cpuUlt),
     score: { player: 0, cpu: 0 },
-    serving: Math.random() < 0.5 ? "player" : "cpu",
+    serving: cfg.serving,
     pending: null, armed: null, freeOn: false, ultArmed: false,
     mom: 0, poss: null, fx: new Set(),
     ball: { x: 50, y: 50, gy: 60 },
+    online: cfg.mode === "online", home: cfg.home, acts: [], rally: 0,
   };
   setupTeams();
   $("log").innerHTML = "";
@@ -383,11 +455,14 @@ function startMatch() {
     const champ = REGIONS[M.region].battles[M.battle].champion;
     M.pointsToWin = champ ? 7 : 3;
     M.winBy = champ ? 2 : 1;
+  } else if (M.online) {
+    M.pointsToWin = cfg.points;
+    M.winBy = cfg.points >= 7 ? 2 : 1;
   } else {
     M.pointsToWin = CONFIG.pointsToWin;
     M.winBy = CONFIG.winBy;
   }
-  log(`Match start! ${M.serving === "player" ? "You serve" : "CPU serves"} first. First to ${M.pointsToWin}.`);
+  log(`Match start! ${M.serving === "player" ? "You serve" : `${oppName()} serves`} first. First to ${M.pointsToWin}.`);
   matchLoop(matchToken);
 }
 
@@ -398,11 +473,12 @@ function mixHex(hex, to, t) { // blend a "#rrggbb" color toward another by t (0-
   return "#" + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, "0")).join("");
 }
 function setupTeams() {
-  const story = M.mode === "story";
-  const bt = story ? REGIONS[M.region].battles[M.battle] : null;
+  const story = M.mode === "story" || M.online; // online matches show both teams' identities too
+  const bt = M.mode === "story" ? REGIONS[M.region].battles[M.battle] : null;
   const me = Story.teamInfo();
+  const them = M.online ? Online.opponent() : bt && { name: bt.name, logo: bt.logo || "ball", color: bt.color || "#d93a3a" };
   M.teams = story
-    ? { player: { name: me.name, logo: me.logo, color: me.color }, cpu: { name: bt.name, logo: bt.logo || "ball", color: bt.color || "#d93a3a" } }
+    ? { player: { name: me.name, logo: me.logo, color: me.color }, cpu: { name: them.name, logo: them.logo, color: them.color } }
     : { player: { name: "YOU", color: "#1f63c9" }, cpu: { name: "CPU", color: "#c92a3a" } };
   const root = document.documentElement.style;
   ["player", "cpu"].forEach((side) => {
@@ -416,7 +492,9 @@ function setupTeams() {
     root.setProperty("--you-xl", "#bfe6ff"); root.setProperty("--cpu-xl", "#ffd0d4");
   }
   document.querySelector(".score-box.you .label").textContent = story ? me.name : "YOU";
-  document.querySelector(".score-box.cpu .label").textContent = story ? bt.name : "CPU";
+  document.querySelector(".score-box.cpu .label").textContent = story ? them.name : "CPU";
+  $("quitMatch").textContent = M.online ? "Leave match (forfeit)" : "Quit to team select";
+  document.querySelector(".m-label.cpu").textContent = M.online ? "THEM" : "CPU";
 }
 
 function buildCourt() {
@@ -526,7 +604,7 @@ const WORDS = {
 };
 function setStep(side, touch, word) {
   const [w, cls] = WORDS[word];
-  const whoTxt = side === "cpu" ? '<span class="who">CPU · </span>' : side === "player" && word === "serve" ? "YOUR " : "";
+  const whoTxt = side === "cpu" ? `<span class="who">${escapeHtml(oppName().toUpperCase())} · </span>` : side === "player" && word === "serve" ? "YOUR " : "";
   const touchTxt = touch ? `<span class="t">TOUCH ${touch}/3 · </span>` : "";
   $("step").innerHTML = `${whoTxt}${touchTxt}<span class="${cls}">${w}</span>`;
   $("step").classList.toggle("cpu-turn", side === "cpu");
@@ -1134,6 +1212,7 @@ $("ultBtn").addEventListener("click", () => {
   if (u === "nuclear") { M.ultArmed = !M.ultArmed; Sound.play("click"); refreshControls(); return; }
   if (!ultUsable()) return;
   Rules.useUlt(M.player);
+  recordAct({ k: "ult" });
   ultFx("player", u);
   const p = M.pending;
   if (u === "fortress" && p.blockChoice) { // the whole front row blocks: no need to pick
@@ -1147,7 +1226,7 @@ function ultFx(side, u) {
   updateStatus();
   Sound.play("ult");
   popAt(side === "player" ? 27 : 73, 18, CONFIG.ultimates[u].name + "!", "ult");
-  log(`<span class="abil">${side === "player" ? "You" : "CPU"} unleashed ${CONFIG.ultimates[u].name}!</span>`);
+  log(`<span class="abil">${side === "player" ? "You" : escapeHtml(oppName())} unleashed ${CONFIG.ultimates[u].name}!</span>`);
   flash(u === "fortress" ? "#7ab8ff" : u === "comboStar" ? "#ffe066" : "#ffffff");
   if (u === "fortress") {
     Sound.play("shield");
@@ -1210,6 +1289,7 @@ function onAbilityClick(c) {
   if (Rules.digBoostReady(M.player, pos, ctx)) {
     // used right after a dig: upgrades the pass this Star's team is holding right now
     const q = Rules.digBoost(M.player, pos, M.pending.quality);
+    recordAct({ k: "boost", pos });
     M.pending.quality = q;
     M.pending.justDug = false;
     M.digBoosted = q;
@@ -1222,9 +1302,24 @@ function onAbilityClick(c) {
     M.armed = { c, id: c.active.id };
   } else {
     Rules.useAbility(M.player, pos);
+    recordAct({ k: "abil", pos });
     abilityFx("player", M.player, pos);
   }
   refreshControls();
+}
+
+// ---------- online: abilities/ultimates used during a decision travel with that decision ----------
+function recordAct(a) { if (M && M.online) M.acts.push(a); }
+function takeActs() { const a = M.acts; M.acts = []; return a; }
+// Replays the other player's abilities in the same order they used them. Returns the (maybe boosted) pass quality.
+function applyActs(side, acts, q = 0, holder = null) {
+  const T = teamOf(side);
+  (acts || []).forEach((a) => {
+    if (a.k === "abil" && T.at[a.pos]) { Rules.useAbility(T, a.pos); abilityFx(side, T, a.pos); }
+    if (a.k === "boost" && T.at[a.pos]) { q = Rules.digBoost(T, a.pos, q); digBoostFx(side, a.pos, holder); }
+    if (a.k === "ult" && Rules.ultReady(T)) { Rules.useUlt(T); ultFx(side, T.ult); }
+  });
+  return q;
 }
 
 function digBoostFx(side, pos, holderPos) {
@@ -1239,9 +1334,28 @@ function digBoostFx(side, pos, holderPos) {
 }
 
 // ---------- player input ----------
+// Online matches give you 30 seconds per decision; when time runs out a sensible choice is made for you.
+function turnTimer(onTimeout) {
+  return M && M.online ? Online.startTimer(onTimeout) : () => {};
+}
+function defaultAction(o) {
+  if (o.serve) return { type: "serve", target: AI.easyTarget(M.cpu, 0.5, Rules.servePowerEstimate(M.player, o.serveType), Rules.serveTargets(o.serveType)) };
+  if (o.blockChoice) return { type: "block", target: AI.chooseBlocker(M.player, M.cpu, o.attacker, 0.5) };
+  const a = AI.decide(M.player, M.cpu, o.holderPos, o.touch, o.isSet, o.quality, levelFor("player"), 0.5);
+  delete a.ult;
+  return a;
+}
 function askPlayer(opts) {
   return new Promise((resolve) => {
-    M.pending = { ...opts, resolve };
+    const stop = turnTimer(() => {
+      const p = M && M.pending;
+      if (!p) return;
+      M.pending = null; M.armed = null; M.freeOn = false; M.ultArmed = false;
+      refreshControls();
+      log('<span class="muted">Time\'s up! A move was picked for you.</span>');
+      p.resolve(defaultAction(opts));
+    });
+    M.pending = { ...opts, resolve: (a) => { stop(); resolve(a); } };
     M.armed = null;
     M.freeOn = false;
     refreshControls();
@@ -1252,7 +1366,9 @@ function askServeType() {
   return new Promise((resolve) => {
     const box = $("servePick");
     box.classList.remove("hidden");
+    const stop = turnTimer(() => done("float"));
     const done = (t) => {
+      stop();
       box.classList.add("hidden");
       $("serveFloat").onclick = $("serveHard").onclick = null;
       resolve(t);
@@ -1453,6 +1569,7 @@ function runTiming(ctrl, slow = 1) {
       $("court").addEventListener("pointerdown", onHit);
       document.addEventListener("keydown", onKey);
     }, 120);
+    setTimeout(() => finish("miss"), period * 4 + 400); // animation frames pause in background tabs
     requestAnimationFrame(step);
   });
 }
@@ -1479,7 +1596,7 @@ async function versusIntro() {
 }
 
 async function intro() {
-  if (M.mode === "story") await versusIntro();
+  if (M.mode === "story" || M.online) await versusIntro();
   const el = $("intro");
   el.classList.remove("hidden");
   el.className = "intro";
@@ -1513,16 +1630,17 @@ async function matchLoop(token) {
       clearRallyFx();
       updateScore();
       updateStatus();
-      log(`<span class="point">Point ${winner === "player" ? "YOU" : "CPU"}: ${reason} (${M.score.player}–${M.score.cpu})</span>`);
+      log(`<span class="point">Point ${winner === "player" ? "YOU" : escapeHtml(oppName())}: ${reason} (${M.score.player}–${M.score.cpu})</span>`);
       Sound.play("whistle");
       setTimeout(() => Sound.play(winner === "player" ? "cheer" : "lose"), 250);
       updateUltHUD();
       const { player: a, cpu: b } = M.score;
       const over = (a >= M.pointsToWin || b >= M.pointsToWin) && Math.abs(a - b) >= M.winBy;
-      await showBanner(winner === "player" ? "POINT!" : "CPU POINT", reason + (sideOut && !over ? " · Side out, rotate!" : ""), winner !== "player");
+      await showBanner(winner === "player" ? "POINT!" : M.online ? "THEIR POINT" : "CPU POINT", reason + (sideOut && !over ? " · Side out, rotate!" : ""), winner !== "player");
       if (over) {
         if (a > b) Sound.play("win");
         if (M.mode === "story") { showStoryEnd(a > b); return; }
+        if (M.online) { Online.matchOver(a > b, a, b); return; }
         $("playAgain").textContent = "Back to team select";
         $("endSecond").textContent = "Main menu";
         endAction = { first: backToBuilder, second: () => { backToBuilder(); showScreen("menu"); } };
@@ -1536,6 +1654,8 @@ async function matchLoop(token) {
         placeAll();
         await wait(800);
       }
+      // online: the host's copy of the match is the reference; the guest checks it still matches
+      if (M.online) { M.rally++; await Online.rallySync(token); checkAlive(token); }
     }
   } catch (e) {
     if (!(e instanceof Abort)) throw e;
@@ -1554,8 +1674,8 @@ async function playRally() {
   setPossession(offSide);
   setBallFx([]);
 
-  // CPU may switch on defensive abilities at the start of a rally
-  AI.preRally(M.cpu, defSide === "cpu", M.smart).forEach((p) => abilityFx("cpu", M.cpu, p));
+  // CPU may switch on defensive abilities at the start of a rally (not online: that's a person)
+  if (!M.online) AI.preRally(M.cpu, defSide === "cpu", M.smart).forEach((p) => abilityFx("cpu", M.cpu, p));
 
   // ----- server walks behind the back line -----
   const sEl = elOf.get(server);
@@ -1572,6 +1692,11 @@ async function playRally() {
     target = (await askPlayer({ serve: true, serveType })).target;
     checkAlive(token);
     if (serveType === "hard") { timing = await runTiming(server.ctrl); checkAlive(token); }
+    if (M.online) Online.sendDecision({ k: "serve", serveType, target, timing, acts: takeActs() });
+  } else if (M.online) {
+    const d = await Online.nextDecision("serve", token);
+    applyActs(offSide, d.acts);
+    ({ serveType, target, timing } = d);
   } else {
     await wait(700);
     serveType = AI.serveType(M.smart);
@@ -1657,7 +1782,7 @@ async function playRally() {
         }
       }
       // CPU fires Combo Star at the start of a possession
-      if (side === "cpu" && Rules.ultReady(T) && T.ult === "comboStar" && Math.random() < 0.7) { Rules.useUlt(T); ultFx("cpu", "comboStar"); }
+      if (side === "cpu" && !M.online && Rules.ultReady(T) && T.ult === "comboStar" && Math.random() < 0.7) { Rules.useUlt(T); ultFx("cpu", "comboStar"); }
       const rc = T.at[incoming.pos];
       const r = Rules.receive(T, incoming.pos, incoming.power, incoming.kind, incoming.aim);
       T.buffs.allBack = false;
@@ -1761,9 +1886,17 @@ async function playRally() {
           setStep("cpu", touch, "spike");
           await wait(350);
           Sound.play("alert");
-          const choice = await askPlayer({ blockChoice: true, holderPos: null });
+          const choice = await askPlayer({ blockChoice: true, holderPos: null, attacker: holder });
           checkAlive(token);
           if (!O.buffs.fortress) O.blockerPos = choice.target;
+          if (M.online) Online.sendDecision({ k: "block", target: O.blockerPos, acts: takeActs() });
+        }
+      } else if (M.online) {
+        if (!O.buffs.fortress) {
+          setStep("cpu", 0, "block");
+          const d = await Online.nextDecision("block", token);
+          applyActs(other(side), d.acts);
+          if (!O.buffs.fortress) O.blockerPos = d.target;
         }
       } else {
         if (!O.buffs.fortress && Rules.ultReady(O) && O.ult === "fortress" && (levelFor(side) >= 2 || Math.random() < 0.4)) {
@@ -1785,9 +1918,21 @@ async function playRally() {
     let action;
     if (side === "player") {
       M.digBoosted = null;
-      action = await askPlayer({ holderPos: holder, touch, canSpike, quality: q, justDug });
+      action = await askPlayer({ holderPos: holder, touch, canSpike, quality: q, justDug, isSet });
       checkAlive(token);
       if (M.digBoosted != null) { q = M.digBoosted; M.digBoosted = null; }
+      if (action.type === "spike") {
+        // the timing bar comes right after picking the target (slower after Jolt Set / Thunder Set / Overcharge)
+        const jolt = !!(T.buffs.jolt || T.buffs.thunder || T.buffs.overcharge);
+        action.timing = await runTiming(hc.ctrl, jolt ? 2 : 1);
+        checkAlive(token);
+      }
+      if (M.online) Online.sendDecision({ k: "act", action, acts: takeActs() });
+    } else if (M.online) {
+      setStep("cpu", touch, canSpike ? "spike" : touch === 3 ? "free" : touch === 1 ? "bump" : "set");
+      const d = await Online.nextDecision("act", token);
+      q = applyActs(side, d.acts, q, holder);
+      action = d.action;
     } else {
       setStep("cpu", touch, canSpike ? "spike" : touch === 3 ? "free" : touch === 1 ? "bump" : "set");
       await wait(600);
@@ -1859,8 +2004,8 @@ async function playRally() {
     // ----- spike -----
     if (action.type === "spike") {
       const jolt = !!(T.buffs.jolt || T.buffs.thunder || T.buffs.overcharge); // Jolt Set / Thunder Set / Overcharge slow the timing bar
-      let timing = side === "player" ? await runTiming(hc.ctrl, jolt ? 2 : 1) : action.timing;
-      if (side === "cpu" && jolt) timing = { miss: "poor", poor: "ok", ok: "good", good: "perfect", perfect: "perfect" }[timing];
+      let timing = action.timing;
+      if (side === "cpu" && !M.online && jolt) timing = { miss: "poor", poor: "ok", ok: "good", good: "perfect", perfect: "perfect" }[timing];
       checkAlive(token);
       const t = CONFIG.timing[timing];
       pop(side, holder, t.label, timing === "perfect" ? "big" : timing === "poor" || timing === "miss" ? "bad" : "good");
@@ -2018,18 +2163,30 @@ async function playRally() {
   }
 }
 
-function backToBuilder() {
+// Stops the current match and clears the match screen
+function stopMatch() {
   matchToken++;
   if (M && M.pending) { const p = M.pending; M.pending = null; p.resolve({ type: "abort" }); }
   if (M && M.cancelServe) M.cancelServe();
   M = null;
-  ["timing", "banner", "servePick", "endOverlay", "match", "ultBtn", "blockAlert", "intro"].forEach((id) => $(id).classList.add("hidden"));
-  $("builder").classList.remove("hidden");
+  Rules.unseed();
+  ["timing", "banner", "servePick", "endOverlay", "match", "ultBtn", "blockAlert", "intro", "vsIntro", "turnTimer"].forEach((id) => $(id).classList.add("hidden"));
+  document.querySelectorAll(".abil-btn").forEach((b) => b.remove());
   tip.classList.add("hidden");
+}
+function backToBuilder() {
+  stopMatch();
+  $("builder").classList.remove("hidden");
   renderBuilder();
 }
 window.addEventListener("resize", () => { if (M) { $("court").style.setProperty("--px", fxScale() + "px"); updateFlames(); } });
 let endAction = { first: () => backToBuilder(), second: () => { backToBuilder(); showScreen("menu"); } };
-$("quitMatch").addEventListener("click", backToBuilder);
+$("quitMatch").addEventListener("click", () => {
+  if (M && M.online) {
+    if (confirm("Leave the match? You'll forfeit and your opponent wins.")) Online.forfeit();
+    return;
+  }
+  backToBuilder();
+});
 $("playAgain").addEventListener("click", () => endAction.first());
 $("endSecond").addEventListener("click", () => endAction.second());

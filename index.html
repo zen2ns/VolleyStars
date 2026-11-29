@@ -21,6 +21,7 @@
       <div class="menu-buttons">
         <button id="menuFree" class="menu-btn"><b>Free Play</b><span>Build any team, pick a difficulty</span></button>
         <button id="menuStory" class="menu-btn gold"><b>Story</b><span>Recruit Stars and conquer 5 regions</span></button>
+        <button id="menuOnline" class="menu-btn"><b>Online</b><span>Play a friend with a room code</span></button>
         <button id="menuCustomize" class="menu-btn"><b>Customize</b><span>Shop for recolors, set up your team</span></button>
         <button id="menuSettings" class="menu-btn"><b>Settings</b><span>Sound and game options</span></button>
       </div>
@@ -45,6 +46,77 @@
   </section>
 
   <!-- ================= SETTINGS ================= -->
+  <!-- ================= ONLINE ================= -->
+  <section id="online" class="screen hidden">
+    <div class="screen-head">
+      <button id="onlineBack" class="btn secondary back-btn">◂ Menu</button>
+      <h1>Online</h1>
+      <span></span>
+    </div>
+    <div class="online-wrap">
+      <div class="panel online-me-panel">
+        <div id="onlineMe" class="online-me"></div>
+        <div id="onlineName" class="online-name hidden">
+          <p class="small">Name your team before playing online:</p>
+          <div class="gift-row"><input id="onlineNameInput" class="text-input" maxlength="18" placeholder="Team name" autocomplete="off">
+            <button id="onlineNameSave" class="btn">Save</button></div>
+        </div>
+        <p id="onlineLocal" class="small muted hidden">Local test mode: connects tabs in this browser only.</p>
+      </div>
+
+      <div id="onlineStart" class="panel online-start">
+        <button id="hostBtn" class="btn primary big-btn">Host a game</button>
+        <div class="or">or join a friend's game</div>
+        <div class="gift-row">
+          <input id="joinCode" class="text-input code-input" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false">
+          <button id="joinBtn" class="btn">Join</button>
+        </div>
+        <p id="onlineMsg" class="small gift-msg"></p>
+      </div>
+
+      <div id="onlineLobby" class="panel online-lobby hidden">
+        <div class="room-code">Room code <b id="roomCode">····</b> <button id="copyCode" class="btn secondary small-btn">Copy</button></div>
+        <div class="lobby-vs">
+          <div id="lobbyMe" class="lobby-player"></div>
+          <span class="lobby-vs-word">VS</span>
+          <div id="lobbyOpp" class="lobby-player"></div>
+        </div>
+        <div class="lobby-settings">
+          <label>Teams
+            <select id="setRules">
+              <option value="any">Any Stars</option>
+              <option value="story">Story collection</option>
+              <option value="triple">Triple draft</option>
+              <option value="regular">Regular draft</option>
+            </select></label>
+          <label>Match length
+            <select id="setPts"><option value="3">First to 3</option><option value="7">First to 7</option><option value="11">First to 11</option><option value="15">First to 15</option></select></label>
+        </div>
+        <p id="rulesInfo" class="small muted center"></p>
+        <div class="lobby-buttons">
+          <button id="lobbyLeave" class="btn secondary">Leave</button>
+          <button id="lobbyStart" class="btn primary">Start</button>
+        </div>
+        <p id="lobbyMsg" class="small muted center"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="odraft" class="screen hidden">
+    <div class="screen-head">
+      <button id="odraftLeave" class="btn secondary back-btn">◂ Leave</button>
+      <h1 id="odraftTitle">Draft</h1>
+      <span id="odraftTimer" class="draft-timer"></span>
+    </div>
+    <div class="draft-round" id="odraftRound"></div>
+    <p id="odraftStatus" class="center draft-status"></p>
+    <div id="odraftOptions" class="draft-options"></div>
+    <div class="draft-teams">
+      <div class="panel"><h2>Your picks</h2><div id="odraftMine" class="draft-row"></div></div>
+      <div class="panel"><h2 id="odraftTheirsLabel">Their picks</h2><div id="odraftTheirs" class="draft-row"></div></div>
+    </div>
+  </section>
+
   <!-- ================= CUSTOMIZE ================= -->
   <section id="customize" class="screen hidden">
     <div class="screen-head">
@@ -183,6 +255,7 @@
       </div>
       <div class="hud-mid">
         <div id="step" class="step">GET READY</div>
+        <div id="turnTimer" class="turn-timer hidden"></div>
         <div id="blockAlert" class="block-alert hidden">
         <span class="ba-title">BLOCK!</span>
         <span class="ba-text">Click a glowing front-row Star, or</span>
@@ -304,6 +377,7 @@
   <script src="js/game.js"></script>
   <script src="js/storymode.js"></script>
   <script src="js/customize.js"></script>
+  <script src="js/online.js"></script>
   <script src="js/menu.js"></script>
 </body>
 </html>
