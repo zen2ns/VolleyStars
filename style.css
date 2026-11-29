@@ -801,3 +801,20 @@ select { background: var(--panel-2); color: var(--text); border: 1px solid #ffff
 .crt.animated.pick-block .bob { animation: blockPulse 0.8s ease-in-out infinite; }
 .crt.winded .anim img { filter: saturate(0.35) brightness(0.8); }
 .set-check { width: 22px; height: 22px; accent-color: var(--accent); justify-self: start; }
+
+/* ---------- first-time tutorial ---------- */
+.tut-dim { position: fixed; inset: 0; background: #000a; z-index: 90; pointer-events: none; }
+.tut-hole { position: fixed; z-index: 90; border-radius: 12px; pointer-events: none;
+  box-shadow: 0 0 0 9999px #000a, 0 0 0 3px var(--accent), 0 0 24px 6px #ffcc3388;
+  transition: left 0.2s, top 0.2s, width 0.2s, height 0.2s; animation: tutGlow 1.4s ease-in-out infinite; }
+@keyframes tutGlow { 50% { box-shadow: 0 0 0 9999px #000a, 0 0 0 4px #fff3a0, 0 0 34px 10px #ffcc33aa; } }
+.tut-bubble { position: fixed; z-index: 95; max-width: min(380px, 92vw); background: var(--panel); color: var(--text);
+  border: 3px solid var(--accent); border-radius: 14px; padding: 0.9rem 1.1rem; box-shadow: 0 8px 30px #000c; line-height: 1.4; }
+.tut-bubble.wide { max-width: min(560px, 94vw); }
+.tut-bubble h2 { color: var(--accent); margin: 0 0 0.4rem; }
+.tut-bubble.tut-pop { animation: tutPop 0.25s ease-out; }
+@keyframes tutPop { from { transform: scale(0.9); opacity: 0; } }
+.tut-btns { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.7rem; }
+.tut-extra { margin: 0.5rem 0 0; padding-top: 0.5rem; border-top: 1px solid #ffffff22; font-size: 0.92rem; }
+.tut-red { color: var(--opp); }
+.tut-green { color: var(--mate); }

@@ -25,6 +25,8 @@ const Story = (() => {
     codes: [],                            // gift codes already redeemed
   });
   let s = fresh();
+  let isNew = false; // no save at all yet: a brand-new player (the tutorial runs)
+  try { isNew = localStorage.getItem(KEY) === null; } catch (e) {}
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "null");
     if (saved && saved.v === 1) s = { ...fresh(), ...saved };
@@ -33,6 +35,7 @@ const Story = (() => {
   save();
 
   return {
+    isNew: () => isNew,
     owned: (id) => s.collection[id] || 0,
     collection: () => ({ ...s.collection }),
     add(id) { s.collection[id] = (s.collection[id] || 0) + 1; s.recruits++; save(); },

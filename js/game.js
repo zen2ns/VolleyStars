@@ -1441,6 +1441,7 @@ function askServeType() {
       $("serveFloat").onclick = $("serveHard").onclick = null;
       resolve(t);
     };
+    tutTick();
     $("serveFloat").onclick = () => done("float");
     $("serveHard").onclick = () => done("hard");
     M.cancelServe = () => done("float");
@@ -1454,8 +1455,11 @@ function clearAuras() {
   });
 }
 
+const tutTick = () => { if (typeof Tutorial !== "undefined") Tutorial.tick(); };
 function refreshControls() {
   if (!M) return;
+  tutTick();
+  setTimeout(tutTick, 0); // after the glow classes below are set
   const p = M.pending;
   clearAuras();
   renderAbilityButtons();
@@ -1603,6 +1607,7 @@ function runTiming(ctrl, slow = 1) {
     $("timingPerfect").style.left = center - perfect / 2 + "%";
     $("timingPerfect").style.width = perfect + "%";
     box.classList.remove("hidden");
+    tutTick();
     const start = performance.now();
     const period = 850 * slow; // ms for one sweep (Jolt Set doubles it)
     let pos = 0, done = false;
