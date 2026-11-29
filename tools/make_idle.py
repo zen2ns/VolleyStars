@@ -51,7 +51,7 @@ RIGS = {
     "frillet":     dict(kind="breathe", A=0.035, S=0.025),
     "malull":      dict(kind="breathe", A=0.05, S=0.035, seam=0.0, sway_seam=0.0),
     "frostone":    dict(kind="breathe", A=0.03, S=0.015),
-    "cryolith":    dict(kind="pieces", A=0.045, S=0.016, fixed_bottom=2),
+    "cryolith":    dict(kind="pieces", A=0.045, S=0.016, fixed_bottom=2, split=1),
     "timbolt":     dict(kind="pieces", A=0.035, S=0.015, glow="bolt"),
     "thundroak":   dict(kind="pieces", A=0.035, S=0.016, glow="bolt"),
     "stook":       dict(kind="breathe", A=0.04, S=0.02),
@@ -67,6 +67,25 @@ DEFAULT_RIG = dict(kind="breathe", A=0.028, S=0.014)
 def smooth(v):
     v = np.clip(v, 0, 1)
     return v * v * (3 - 2 * v)
+
+def split_touching(comp, ncomp, it):
+    """Pieces that only touch along a thin edge (shrinking by `it` pixels pulls them apart)
+    become separate pieces; every pixel goes to the nearest shrunken part."""
+    out = np.full(comp.shape, -1, int)
+    n = 0
+    for k in range(ncomp):
+        m = comp == k
+        lab, nl = ndimage.label(ndimage.binary_erosion(m, iterations=it), structure=np.ones((3, 3)))
+        sizes = np.bincount(lab.ravel())[1:] if nl else []
+        keep = [j + 1 for j, sz in enumerate(sizes) if sz >= 0.05 * m.sum()]
+        if len(keep) < 2:
+            out[m] = n; n += 1; continue
+        seeds = np.isin(lab, keep)
+        _, (iy, ix) = ndimage.distance_transform_edt(~seeds, return_indices=True)
+        near = lab[iy, ix]
+        for j in keep:
+            out[m & (near == j)] = n; n += 1
+    return out, n
 
 def load_trimmed(path, ss=1):
     """Crop to the drawing exactly like the game's trimSprite (alpha > 20, 1px border), then scale by ss."""
@@ -133,6 +152,8 @@ class Rig:
         self.hgt = max(1, self.bot - self.top)
         self.wid = max(1, self.right - self.left)
         self.comp, self.ncomp = components(alpha)
+        if cfg.get("split"):
+            self.comp, self.ncomp = split_touching(self.comp, self.ncomp, cfg["split"])
         fl = cfg.get("flame")
         if isinstance(fl, list):
             self.flame = np.isin(self.comp, fl)
