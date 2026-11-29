@@ -225,6 +225,7 @@ function championRewards(r, b, firstTime) {
 
 // little message that pops up at the bottom of the screen
 function toast(text) {
+  document.querySelectorAll(".toast").forEach((t) => t.remove()); // newest message replaces the last
   const el = document.createElement("div");
   el.className = "toast";
   el.textContent = text;

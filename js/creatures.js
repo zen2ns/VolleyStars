@@ -35,7 +35,8 @@ const RANKS = {
 
 const CREATURES = [
   {
-    id: "embake", name: "Embake", looks: ["assets/creatures/embake.png"], size: 0.55,
+    id: "embake", name: "Embake", looks: ["assets/creatures/embake.png"],
+    recolors: [{ id: "glacier", name: "Cold Snap", img: "assets/creatures/recolors/embake_glacier.png" }, { id: "toxic", name: "Toxic", img: "assets/creatures/recolors/embake_toxic.png" }, { id: "gilded", name: "Gilded", img: "assets/creatures/recolors/embake_gilded.png" }], size: 0.55,
     classes: ["spiker"],
     rank: "D",
     str: 70, ctrl: 59, def: 45, per: 47,
@@ -44,6 +45,7 @@ const CREATURES = [
   },
   {
     id: "obsision", name: "Obsision", looks: ["assets/creatures/obsision.png"],
+    recolors: [{ id: "toxic", name: "Toxic", img: "assets/creatures/recolors/obsision_toxic.png" }, { id: "inferno", name: "Inferno", img: "assets/creatures/recolors/obsision_inferno.png" }, { id: "phantom", name: "Specter", img: "assets/creatures/recolors/obsision_phantom.png" }],
     classes: ["spiker"],
     rank: "D",
     str: 73, ctrl: 60, def: 43, per: 43,
@@ -52,6 +54,7 @@ const CREATURES = [
   },
   {
     id: "carabix", name: "Carabix", looks: ["assets/creatures/carabix.png"],
+    recolors: [{ id: "gilded", name: "Golden Scarab", img: "assets/creatures/recolors/carabix_gilded.png" }, { id: "galaxy", name: "Galaxy", img: "assets/creatures/recolors/carabix_galaxy.png" }, { id: "inferno", name: "Inferno", img: "assets/creatures/recolors/carabix_inferno.png" }],
     classes: ["spiker"],
     rank: "C",
     str: 94, ctrl: 53, def: 46, per: 56,
@@ -59,7 +62,8 @@ const CREATURES = [
     active: { id: "hornWall", name: "Horn Wall", text: "For this rally, its block chance is huge (front row only)." },
   },
   {
-    id: "ripplet", name: "Ripplet", looks: ["assets/creatures/ripplet.png"], faces: "right",
+    id: "ripplet", name: "Ripplet", looks: ["assets/creatures/ripplet.png"],
+    recolors: [{ id: "candy", name: "Candy", img: "assets/creatures/recolors/ripplet_candy.png" }, { id: "midnight", name: "Nightmare", img: "assets/creatures/recolors/ripplet_midnight.png" }, { id: "prism", name: "Rainbow", img: "assets/creatures/recolors/ripplet_prism.png" }], faces: "right",
     classes: ["setter"],
     rank: "C",
     str: 48, ctrl: 81, def: 57, per: 62,
@@ -68,6 +72,7 @@ const CREATURES = [
   },
   {
     id: "drylion", name: "Drylion", looks: ["assets/creatures/drylion.png"],
+    recolors: [{ id: "gilded", name: "Gilded", img: "assets/creatures/recolors/drylion_gilded.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/drylion_glacier.png" }, { id: "midnight", name: "Midnight", img: "assets/creatures/recolors/drylion_midnight.png" }],
     classes: ["receiver"],
     rank: "C",
     str: 41, ctrl: 59, def: 77, per: 71,
@@ -76,6 +81,7 @@ const CREATURES = [
   },
   {
     id: "felimelon", name: "Felimelon", looks: ["assets/creatures/felimelon.png"],
+    recolors: [{ id: "sunset", name: "Sunset", img: "assets/creatures/recolors/felimelon_sunset.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/felimelon_glacier.png" }, { id: "phantom", name: "Phantom", img: "assets/creatures/recolors/felimelon_phantom.png" }],
     classes: ["setter"],
     rank: "C",
     str: 51, ctrl: 75, def: 58, per: 64,
@@ -84,7 +90,7 @@ const CREATURES = [
   },
   {
     id: "moofle", name: "Moofle", looks: ["assets/creatures/moofle_female.png"],
-    recolors: [{ id: "cocoa", name: "Cocoa", img: "assets/creatures/recolors/moofle_cocoa.png" }],
+    recolors: [{ id: "cocoa", name: "Cocoa", img: "assets/creatures/recolors/moofle_cocoa.png" }, { id: "candy", name: "Strawberry", img: "assets/creatures/recolors/moofle_candy.png" }, { id: "mint", name: "Mint Choc", img: "assets/creatures/recolors/moofle_mint.png" }],
     classes: ["receiver"],
     rank: "D",
     str: 51, ctrl: 48, def: 59, per: 62,
@@ -93,6 +99,7 @@ const CREATURES = [
   },
   {
     id: "toxipine", name: "Toxipine", looks: ["assets/creatures/toxipine.png"],
+    recolors: [{ id: "inferno", name: "Inferno", img: "assets/creatures/recolors/toxipine_inferno.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/toxipine_glacier.png" }, { id: "gilded", name: "Gilded", img: "assets/creatures/recolors/toxipine_gilded.png" }],
     classes: ["spiker"],
     rank: "D",
     str: 57, ctrl: 51, def: 64, per: 49,
@@ -101,6 +108,7 @@ const CREATURES = [
   },
   {
     id: "snumpkin", name: "Snumpkin", looks: ["assets/creatures/snumpkin.png"],
+    recolors: [{ id: "phantom", name: "Ghost Gourd", img: "assets/creatures/recolors/snumpkin_phantom.png" }, { id: "toxic", name: "Toxic", img: "assets/creatures/recolors/snumpkin_toxic.png" }, { id: "midnight", name: "Midnight", img: "assets/creatures/recolors/snumpkin_midnight.png" }],
     classes: ["setter"],
     rank: "D",
     str: 49, ctrl: 69, def: 46, per: 56,
@@ -109,7 +117,7 @@ const CREATURES = [
   },
   {
     id: "desacti", name: "Desacti", looks: ["assets/creatures/desacti.png"],
-    recolors: [{ id: "deepsea", name: "Deep Sea", img: "assets/creatures/recolors/desacti_deepsea.png" }],
+    recolors: [{ id: "deepsea", name: "Deep Sea", img: "assets/creatures/recolors/desacti_deepsea.png" }, { id: "sunset", name: "Sunset", img: "assets/creatures/recolors/desacti_sunset.png" }, { id: "phantom", name: "Phantom", img: "assets/creatures/recolors/desacti_phantom.png" }],
     classes: ["receiver"],
     rank: "B",
     str: 48, ctrl: 69, def: 82, per: 77,
@@ -118,7 +126,7 @@ const CREATURES = [
   },
   {
     id: "volcobra", name: "Volcobra", looks: ["assets/creatures/volcobra.png"],
-    recolors: [{ id: "jade", name: "Jade Flame", img: "assets/creatures/recolors/volcobra_jade.png" }],
+    recolors: [{ id: "jade", name: "Jade Flame", img: "assets/creatures/recolors/volcobra_jade.png" }, { id: "glacier", name: "Frostbite", img: "assets/creatures/recolors/volcobra_glacier.png" }, { id: "gilded", name: "Gilded", img: "assets/creatures/recolors/volcobra_gilded.png" }],
     rank: "S",
     classes: ["spiker"],
     str: 100, ctrl: 95, def: 84, per: 87,
@@ -127,7 +135,7 @@ const CREATURES = [
   },
   {
     id: "aquero", name: "Aquero", looks: ["assets/creatures/aquero.png"],
-    recolors: [{ id: "reef", name: "Reef", img: "assets/creatures/recolors/aquero_reef.png" }],
+    recolors: [{ id: "reef", name: "Reef", img: "assets/creatures/recolors/aquero_reef.png" }, { id: "inferno", name: "Inferno", img: "assets/creatures/recolors/aquero_inferno.png" }, { id: "gilded", name: "Gilded", img: "assets/creatures/recolors/aquero_gilded.png" }],
     rank: "C",
     classes: ["receiver"],
     str: 51, ctrl: 62, def: 68, per: 67,
@@ -136,7 +144,7 @@ const CREATURES = [
   },
   {
     id: "aquivern", name: "Aquivern", looks: ["assets/creatures/aquivern.png"],
-    recolors: [{ id: "kelp", name: "Kelp", img: "assets/creatures/recolors/aquivern_kelp.png" }], faces: "right",
+    recolors: [{ id: "kelp", name: "Kelp", img: "assets/creatures/recolors/aquivern_kelp.png" }, { id: "sunset", name: "Sunset", img: "assets/creatures/recolors/aquivern_sunset.png" }, { id: "midnight", name: "Midnight", img: "assets/creatures/recolors/aquivern_midnight.png" }], faces: "right",
     rank: "A",
     classes: ["receiver"],
     str: 69, ctrl: 83, def: 89, per: 83,
@@ -145,7 +153,7 @@ const CREATURES = [
   },
   {
     id: "bramblet", name: "Bramblet", looks: ["assets/creatures/bramblet.png"],
-    recolors: [{ id: "ember", name: "Ember", img: "assets/creatures/recolors/bramblet_ember.png" }], faces: "right",
+    recolors: [{ id: "ember", name: "Ember", img: "assets/creatures/recolors/bramblet_ember.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/bramblet_glacier.png" }, { id: "royal", name: "Royal", img: "assets/creatures/recolors/bramblet_royal.png" }], faces: "right",
     rank: "B",
     classes: ["receiver"],
     str: 66, ctrl: 62, def: 76, per: 72,
@@ -154,6 +162,7 @@ const CREATURES = [
   },
   {
     id: "bramblehorn", name: "Bramblehorn", looks: ["assets/creatures/bramblehorn.png"],
+    recolors: [{ id: "inferno", name: "Inferno", img: "assets/creatures/recolors/bramblehorn_inferno.png" }, { id: "phantom", name: "Phantom", img: "assets/creatures/recolors/bramblehorn_phantom.png" }, { id: "gilded", name: "Gilded", img: "assets/creatures/recolors/bramblehorn_gilded.png" }],
     rank: "S",
     classes: ["receiver"],
     str: 100, ctrl: 80, def: 100, per: 97,
@@ -162,7 +171,7 @@ const CREATURES = [
   },
   {
     id: "rokanock", name: "Rokanock", looks: ["assets/creatures/rokanock.png"],
-    recolors: [{ id: "shadow", name: "Shadow", img: "assets/creatures/recolors/rokanock_shadow.png" }], faces: "right",
+    recolors: [{ id: "shadow", name: "Shadow", img: "assets/creatures/recolors/rokanock_shadow.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/rokanock_glacier.png" }, { id: "toxic", name: "Toxic", img: "assets/creatures/recolors/rokanock_toxic.png" }], faces: "right",
     rank: "C",
     classes: ["spiker"],
     str: 76, ctrl: 62, def: 53, per: 58,
@@ -171,7 +180,7 @@ const CREATURES = [
   },
   {
     id: "frillet", name: "Frillet", looks: ["assets/creatures/frillet.png"],
-    recolors: [{ id: "bog", name: "Bog", img: "assets/creatures/recolors/frillet_bog.png" }],
+    recolors: [{ id: "bog", name: "Bog", img: "assets/creatures/recolors/frillet_bog.png" }, { id: "candy", name: "Candy", img: "assets/creatures/recolors/frillet_candy.png" }, { id: "gilded", name: "Gilded", img: "assets/creatures/recolors/frillet_gilded.png" }],
     rank: "D",
     classes: ["receiver"],
     str: 45, ctrl: 55, def: 61, per: 59,
@@ -180,7 +189,7 @@ const CREATURES = [
   },
   {
     id: "malull", name: "Malull", looks: ["assets/creatures/malull.png"],
-    recolors: [{ id: "bubblegum", name: "Bubblegum", img: "assets/creatures/recolors/malull_bubblegum.png" }], size: 0.5,
+    recolors: [{ id: "bubblegum", name: "Bubblegum", img: "assets/creatures/recolors/malull_bubblegum.png" }, { id: "inferno", name: "Hot Rock", img: "assets/creatures/recolors/malull_inferno.png" }, { id: "toxic", name: "Toxic", img: "assets/creatures/recolors/malull_toxic.png" }], size: 0.5,
     rank: "D",
     classes: ["receiver"],
     str: 44, ctrl: 50, def: 69, per: 58,
@@ -189,7 +198,7 @@ const CREATURES = [
   },
   {
     id: "frostone", name: "Frostone", looks: ["assets/creatures/frostone.png"],
-    recolors: [{ id: "rose", name: "Rose", img: "assets/creatures/recolors/frostone_rose.png" }],
+    recolors: [{ id: "rose", name: "Rose", img: "assets/creatures/recolors/frostone_rose.png" }, { id: "gilded", name: "Gilded", img: "assets/creatures/recolors/frostone_gilded.png" }, { id: "toxic", name: "Toxic", img: "assets/creatures/recolors/frostone_toxic.png" }],
     rank: "C",
     classes: ["receiver"],
     str: 51, ctrl: 55, def: 79, per: 64,
@@ -198,7 +207,7 @@ const CREATURES = [
   },
   {
     id: "cryolith", name: "Cryolith", looks: ["assets/creatures/cryolith.png"],
-    recolors: [{ id: "rose", name: "Rose Quartz", img: "assets/creatures/recolors/cryolith_rose.png" }], faces: "right",
+    recolors: [{ id: "rose", name: "Rose Quartz", img: "assets/creatures/recolors/cryolith_rose.png" }, { id: "inferno", name: "Magma Core", img: "assets/creatures/recolors/cryolith_inferno.png" }, { id: "toxic", name: "Toxic", img: "assets/creatures/recolors/cryolith_toxic.png" }], faces: "right",
     rank: "A",
     classes: ["receiver"],
     str: 69, ctrl: 69, def: 100, per: 85,
@@ -207,7 +216,7 @@ const CREATURES = [
   },
   {
     id: "timbolt", name: "Timbolt", looks: ["assets/creatures/timbolt.png"],
-    recolors: [{ id: "copper", name: "Copper", img: "assets/creatures/recolors/timbolt_copper.png" }],
+    recolors: [{ id: "copper", name: "Copper", img: "assets/creatures/recolors/timbolt_copper.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/timbolt_glacier.png" }, { id: "galaxy", name: "Galaxy", img: "assets/creatures/recolors/timbolt_galaxy.png" }],
     rank: "C",
     classes: ["setter"],
     str: 56, ctrl: 78, def: 53, per: 62,
@@ -216,7 +225,7 @@ const CREATURES = [
   },
   {
     id: "thundroak", name: "Thundroak", looks: ["assets/creatures/thundroak.png"],
-    recolors: [{ id: "violet", name: "Violet Storm", img: "assets/creatures/recolors/thundroak_violet.png" }],
+    recolors: [{ id: "violet", name: "Violet Storm", img: "assets/creatures/recolors/thundroak_violet.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/thundroak_glacier.png" }, { id: "prism", name: "Storm Prism", img: "assets/creatures/recolors/thundroak_prism.png" }],
     rank: "A",
     classes: ["setter"],
     str: 77, ctrl: 100, def: 69, per: 77,
@@ -225,7 +234,7 @@ const CREATURES = [
   },
   {
     id: "stook", name: "Stook", looks: ["assets/creatures/stook.png"],
-    recolors: [{ id: "aqua", name: "Aqua", img: "assets/creatures/recolors/stook_aqua.png" }], size: 0.8,
+    recolors: [{ id: "aqua", name: "Aqua", img: "assets/creatures/recolors/stook_aqua.png" }, { id: "royal", name: "Royal", img: "assets/creatures/recolors/stook_royal.png" }, { id: "inferno", name: "Little Devil", img: "assets/creatures/recolors/stook_inferno.png" }], size: 0.8,
     rank: "D",
     classes: ["setter"],
     str: 61, ctrl: 63, def: 44, per: 52,
@@ -234,7 +243,7 @@ const CREATURES = [
   },
   {
     id: "arbur", name: "Arbur", looks: ["assets/creatures/arbur.png"],
-    recolors: [{ id: "glacier", name: "Glacier", img: "assets/creatures/recolors/arbur_glacier.png" }],
+    recolors: [{ id: "glacier", name: "Glacier", img: "assets/creatures/recolors/arbur_glacier.png" }, { id: "inferno", name: "Meltdown", img: "assets/creatures/recolors/arbur_inferno.png" }, { id: "midnight", name: "Midnight", img: "assets/creatures/recolors/arbur_midnight.png" }],
     rank: "B",
     classes: ["setter"],
     str: 62, ctrl: 87, def: 59, per: 69,
@@ -243,7 +252,7 @@ const CREATURES = [
   },
   {
     id: "lochlo", name: "Lochlo", looks: ["assets/creatures/lochlo.png"],
-    recolors: [{ id: "lime", name: "Lime", img: "assets/creatures/recolors/lochlo_lime.png" }], size: 0.85, faces: "right",
+    recolors: [{ id: "lime", name: "Lime", img: "assets/creatures/recolors/lochlo_lime.png" }, { id: "inferno", name: "Inferno", img: "assets/creatures/recolors/lochlo_inferno.png" }, { id: "galaxy", name: "Starry Loch", img: "assets/creatures/recolors/lochlo_galaxy.png" }], size: 0.85, faces: "right",
     rank: "D",
     classes: ["setter"],
     str: 50, ctrl: 69, def: 47, per: 55,
@@ -252,7 +261,7 @@ const CREATURES = [
   },
   {
     id: "zaplet", name: "Zaplet", looks: ["assets/creatures/zaplet.png"],
-    recolors: [{ id: "ember", name: "Ember", img: "assets/creatures/recolors/zaplet_ember.png" }], size: 0.78,
+    recolors: [{ id: "ember", name: "Ember", img: "assets/creatures/recolors/zaplet_ember.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/zaplet_glacier.png" }, { id: "prism", name: "Prism", img: "assets/creatures/recolors/zaplet_prism.png" }], size: 0.78,
     rank: "D",
     classes: ["receiver"],
     str: 44, ctrl: 52, def: 66, per: 61,
@@ -261,7 +270,7 @@ const CREATURES = [
   },
   {
     id: "zigazolt", name: "Zigazolt", looks: ["assets/creatures/zigazolt.png"],
-    recolors: [{ id: "ember", name: "Ember", img: "assets/creatures/recolors/zigazolt_ember.png" }], size: 1.3, faces: "right",
+    recolors: [{ id: "ember", name: "Ember", img: "assets/creatures/recolors/zigazolt_ember.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/zigazolt_glacier.png" }, { id: "toxic", name: "Toxic", img: "assets/creatures/recolors/zigazolt_toxic.png" }], size: 1.3, faces: "right",
     rank: "B",
     classes: ["receiver"],
     str: 55, ctrl: 63, def: 86, per: 72,
@@ -270,7 +279,7 @@ const CREATURES = [
   },
   {
     id: "rexlet", name: "Rexlet", looks: ["assets/creatures/rexlet.png"],
-    recolors: [{ id: "grape", name: "Grape", img: "assets/creatures/recolors/rexlet_grape.png" }], size: 0.85,
+    recolors: [{ id: "grape", name: "Grape", img: "assets/creatures/recolors/rexlet_grape.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/rexlet_glacier.png" }, { id: "inferno", name: "Inferno", img: "assets/creatures/recolors/rexlet_inferno.png" }], size: 0.85,
     rank: "D",
     classes: ["spiker"],
     str: 74, ctrl: 55, def: 47, per: 45,

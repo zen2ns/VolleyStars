@@ -1,0 +1,383 @@
+{
+ "volcobra": [
+  {
+   "id": "glacier",
+   "name": "Frostbite",
+   "img": "assets/creatures/recolors/volcobra_glacier.png"
+  },
+  {
+   "id": "gilded",
+   "name": "Gilded",
+   "img": "assets/creatures/recolors/volcobra_gilded.png"
+  }
+ ],
+ "bramblehorn": [
+  {
+   "id": "inferno",
+   "name": "Inferno",
+   "img": "assets/creatures/recolors/bramblehorn_inferno.png"
+  },
+  {
+   "id": "phantom",
+   "name": "Phantom",
+   "img": "assets/creatures/recolors/bramblehorn_phantom.png"
+  },
+  {
+   "id": "gilded",
+   "name": "Gilded",
+   "img": "assets/creatures/recolors/bramblehorn_gilded.png"
+  }
+ ],
+ "aquivern": [
+  {
+   "id": "sunset",
+   "name": "Sunset",
+   "img": "assets/creatures/recolors/aquivern_sunset.png"
+  },
+  {
+   "id": "midnight",
+   "name": "Midnight",
+   "img": "assets/creatures/recolors/aquivern_midnight.png"
+  }
+ ],
+ "cryolith": [
+  {
+   "id": "inferno",
+   "name": "Magma Core",
+   "img": "assets/creatures/recolors/cryolith_inferno.png"
+  },
+  {
+   "id": "toxic",
+   "name": "Toxic",
+   "img": "assets/creatures/recolors/cryolith_toxic.png"
+  }
+ ],
+ "thundroak": [
+  {
+   "id": "glacier",
+   "name": "Glacier",
+   "img": "assets/creatures/recolors/thundroak_glacier.png"
+  },
+  {
+   "id": "prism",
+   "name": "Storm Prism",
+   "img": "assets/creatures/recolors/thundroak_prism.png"
+  }
+ ],
+ "desacti": [
+  {
+   "id": "sunset",
+   "name": "Sunset",
+   "img": "assets/creatures/recolors/desacti_sunset.png"
+  },
+  {
+   "id": "phantom",
+   "name": "Phantom",
+   "img": "assets/creatures/recolors/desacti_phantom.png"
+  }
+ ],
+ "bramblet": [
+  {
+   "id": "glacier",
+   "name": "Glacier",
+   "img": "assets/creatures/recolors/bramblet_glacier.png"
+  },
+  {
+   "id": "royal",
+   "name": "Royal",
+   "img": "assets/creatures/recolors/bramblet_royal.png"
+  }
+ ],
+ "arbur": [
+  {
+   "id": "inferno",
+   "name": "Meltdown",
+   "img": "assets/creatures/recolors/arbur_inferno.png"
+  },
+  {
+   "id": "midnight",
+   "name": "Midnight",
+   "img": "assets/creatures/recolors/arbur_midnight.png"
+  }
+ ],
+ "zigazolt": [
+  {
+   "id": "glacier",
+   "name": "Glacier",
+   "img": "assets/creatures/recolors/zigazolt_glacier.png"
+  },
+  {
+   "id": "toxic",
+   "name": "Toxic",
+   "img": "assets/creatures/recolors/zigazolt_toxic.png"
+  }
+ ],
+ "carabix": [
+  {
+   "id": "gilded",
+   "name": "Golden Scarab",
+   "img": "assets/creatures/recolors/carabix_gilded.png"
+  },
+  {
+   "id": "galaxy",
+   "name": "Galaxy",
+   "img": "assets/creatures/recolors/carabix_galaxy.png"
+  },
+  {
+   "id": "inferno",
+   "name": "Inferno",
+   "img": "assets/creatures/recolors/carabix_inferno.png"
+  }
+ ],
+ "ripplet": [
+  {
+   "id": "candy",
+   "name": "Candy",
+   "img": "assets/creatures/recolors/ripplet_candy.png"
+  },
+  {
+   "id": "midnight",
+   "name": "Nightmare",
+   "img": "assets/creatures/recolors/ripplet_midnight.png"
+  },
+  {
+   "id": "prism",
+   "name": "Rainbow",
+   "img": "assets/creatures/recolors/ripplet_prism.png"
+  }
+ ],
+ "drylion": [
+  {
+   "id": "gilded",
+   "name": "Gilded",
+   "img": "assets/creatures/recolors/drylion_gilded.png"
+  },
+  {
+   "id": "glacier",
+   "name": "Glacier",
+   "img": "assets/creatures/recolors/drylion_glacier.png"
+  },
+  {
+   "id": "midnight",
+   "name": "Midnight",
+   "img": "assets/creatures/recolors/drylion_midnight.png"
+  }
+ ],
+ "felimelon": [
+  {
+   "id": "sunset",
+   "name": "Sunset",
+   "img": "assets/creatures/recolors/felimelon_sunset.png"
+  },
+  {
+   "id": "glacier",
+   "name": "Glacier",
+   "img": "assets/creatures/recolors/felimelon_glacier.png"
+  },
+  {
+   "id": "phantom",
+   "name": "Phantom",
+   "img": "assets/creatures/recolors/felimelon_phantom.png"
+  }
+ ],
+ "aquero": [
+  {
+   "id": "inferno",
+   "name": "Inferno",
+   "img": "assets/creatures/recolors/aquero_inferno.png"
+  },
+  {
+   "id": "gilded",
+   "name": "Gilded",
+   "img": "assets/creatures/recolors/aquero_gilded.png"
+  }
+ ],
+ "rokanock": [
+  {
+   "id": "glacier",
+   "name": "Glacier",
+   "img": "assets/creatures/recolors/rokanock_glacier.png"
+  },
+  {
+   "id": "toxic",
+   "name": "Toxic",
+   "img": "assets/creatures/recolors/rokanock_toxic.png"
+  }
+ ],
+ "frostone": [
+  {
+   "id": "gilded",
+   "name": "Gilded",
+   "img": "assets/creatures/recolors/frostone_gilded.png"
+  },
+  {
+   "id": "toxic",
+   "name": "Toxic",
+   "img": "assets/creatures/recolors/frostone_toxic.png"
+  }
+ ],
+ "timbolt": [
+  {
+   "id": "glacier",
+   "name": "Glacier",
+   "img": "assets/creatures/recolors/timbolt_glacier.png"
+  },
+  {
+   "id": "galaxy",
+   "name": "Galaxy",
+   "img": "assets/creatures/recolors/timbolt_galaxy.png"
+  }
+ ],
+ "embake": [
+  {
+   "id": "glacier",
+   "name": "Cold Snap",
+   "img": "assets/creatures/recolors/embake_glacier.png"
+  },
+  {
+   "id": "toxic",
+   "name": "Toxic",
+   "img": "assets/creatures/recolors/embake_toxic.png"
+  },
+  {
+   "id": "gilded",
+   "name": "Gilded",
+   "img": "assets/creatures/recolors/embake_gilded.png"
+  }
+ ],
+ "obsision": [
+  {
+   "id": "toxic",
+   "name": "Toxic",
+   "img": "assets/creatures/recolors/obsision_toxic.png"
+  },
+  {
+   "id": "inferno",
+   "name": "Inferno",
+   "img": "assets/creatures/recolors/obsision_inferno.png"
+  },
+  {
+   "id": "phantom",
+   "name": "Specter",
+   "img": "assets/creatures/recolors/obsision_phantom.png"
+  }
+ ],
+ "moofle": [
+  {
+   "id": "candy",
+   "name": "Strawberry",
+   "img": "assets/creatures/recolors/moofle_candy.png"
+  },
+  {
+   "id": "mint",
+   "name": "Mint Choc",
+   "img": "assets/creatures/recolors/moofle_mint.png"
+  }
+ ],
+ "toxipine": [
+  {
+   "id": "inferno",
+   "name": "Inferno",
+   "img": "assets/creatures/recolors/toxipine_inferno.png"
+  },
+  {
+   "id": "glacier",
+   "name": "Glacier",
+   "img": "assets/creatures/recolors/toxipine_glacier.png"
+  },
+  {
+   "id": "gilded",
+   "name": "Gilded",
+   "img": "assets/creatures/recolors/toxipine_gilded.png"
+  }
+ ],
+ "snumpkin": [
+  {
+   "id": "phantom",
+   "name": "Ghost Gourd",
+   "img": "assets/creatures/recolors/snumpkin_phantom.png"
+  },
+  {
+   "id": "toxic",
+   "name": "Toxic",
+   "img": "assets/creatures/recolors/snumpkin_toxic.png"
+  },
+  {
+   "id": "midnight",
+   "name": "Midnight",
+   "img": "assets/creatures/recolors/snumpkin_midnight.png"
+  }
+ ],
+ "frillet": [
+  {
+   "id": "candy",
+   "name": "Candy",
+   "img": "assets/creatures/recolors/frillet_candy.png"
+  },
+  {
+   "id": "gilded",
+   "name": "Gilded",
+   "img": "assets/creatures/recolors/frillet_gilded.png"
+  }
+ ],
+ "malull": [
+  {
+   "id": "inferno",
+   "name": "Hot Rock",
+   "img": "assets/creatures/recolors/malull_inferno.png"
+  },
+  {
+   "id": "toxic",
+   "name": "Toxic",
+   "img": "assets/creatures/recolors/malull_toxic.png"
+  }
+ ],
+ "stook": [
+  {
+   "id": "royal",
+   "name": "Royal",
+   "img": "assets/creatures/recolors/stook_royal.png"
+  },
+  {
+   "id": "inferno",
+   "name": "Little Devil",
+   "img": "assets/creatures/recolors/stook_inferno.png"
+  }
+ ],
+ "lochlo": [
+  {
+   "id": "inferno",
+   "name": "Inferno",
+   "img": "assets/creatures/recolors/lochlo_inferno.png"
+  },
+  {
+   "id": "galaxy",
+   "name": "Starry Loch",
+   "img": "assets/creatures/recolors/lochlo_galaxy.png"
+  }
+ ],
+ "zaplet": [
+  {
+   "id": "glacier",
+   "name": "Glacier",
+   "img": "assets/creatures/recolors/zaplet_glacier.png"
+  },
+  {
+   "id": "prism",
+   "name": "Prism",
+   "img": "assets/creatures/recolors/zaplet_prism.png"
+  }
+ ],
+ "rexlet": [
+  {
+   "id": "glacier",
+   "name": "Glacier",
+   "img": "assets/creatures/recolors/rexlet_glacier.png"
+  },
+  {
+   "id": "inferno",
+   "name": "Inferno",
+   "img": "assets/creatures/recolors/rexlet_inferno.png"
+  }
+ ]
+}
