@@ -620,11 +620,11 @@ function updateStatus() {
       el.classList.toggle("winded", c.winded > 0);
       el.querySelector(".tag").classList.toggle("ready", c.cooldown === 0);
       el.classList.toggle("hornwall", c.active.id === "hornWall" && !!T.buffs.hornWall);
-      el.classList.toggle("roots", c.active.id === "deepRoots" && !!T.buffs.deepRoots);
+      el.classList.toggle("roots", c.active.id === "thornWall" && !!T.buffs.thornWall);
       el.classList.toggle("stampede", !!T.buffs.stampede);
       el.classList.toggle("poisoned", c.poison > 0);
       // a little pixel flame over the head shows buffs and poison (green glow only ever means "pass here")
-      const buffOn = (["deepRoots", "cactusCover", "leapBlock", "hornWall", "greatWall", "bubblePass", "slipstream", "splashGuard",
+      const buffOn = (["thornWall", "cactusCover", "leapBlock", "hornWall", "greatWall", "bubblePass", "slipstream", "splashGuard",
         "highTide", "coldSnap", "snowdrift", "glacier"].includes(c.active.id) && !!T.buffs[c.active.id]);
       const buffFlame = { hornWall: "flame_gold", greatWall: "flame_gold", bubblePass: "flame_tidal", slipstream: "flame_tidal", splashGuard: "flame_tidal",
         highTide: "flame_tidal", coldSnap: "flame_ice", snowdrift: "flame_ice", glacier: "flame_ice" }[c.active.id] || "flame_seed";
@@ -632,7 +632,7 @@ function updateStatus() {
       setBadge(el, badge);
       el.classList.toggle("recovering", !!c.recovering);
       el.classList.toggle("fortress", !!T.buffs.fortress && Rules.isFront(p));
-      el.classList.toggle("roots", (c.active.id === "deepRoots" && !!T.buffs.deepRoots) || (c.active.id === "cactusCover" && !!T.buffs.cactusCover));
+      el.classList.toggle("roots", (c.active.id === "thornWall" && !!T.buffs.thornWall) || (c.active.id === "cactusCover" && !!T.buffs.cactusCover));
     });
   });
 }
@@ -971,7 +971,10 @@ function abilityFx(side, team, pos) {
       break;
     }
     case "hornWall": playSprite("puff_gold", f.x, f.y - 8); addShield(side, pos); break;
-    case "deepRoots": playSprite("puff_seed", f.x, f.y - 4); ripple(f.x, f.y, "#5fd35f", 12); break;
+    case "thornWall":
+      playSprite("puff_seed", f.x, f.y - 4); ripple(f.x, f.y, "#5fd35f", 12);
+      Rules.FRONT.forEach((bp) => { const ff = feet(side, bp); ripple(ff.x, ff.y, "#3fae4f", 9); }); // vines reach the front row
+      break;
     case "coldSnap": case "snowdrift":
       playSprite("puff_ice", h.x, h.y + 4); ripple(f.x, f.y, "#4fc3ff", 12); break;
     case "glacier":
@@ -1816,9 +1819,8 @@ async function playRally() {
       M.poss = side;
       const coverer = Rules.coverPos(T, incoming.pos, incoming.kind);
       if (coverer !== incoming.pos) {
-        // Cactus Cover: Desacti dives in front of a teammate; Bramble Snare: Bramblet's vines grab it
-        const snare = T.at[coverer].active.id === "deepRoots";
-        if (!snare) pop(side, coverer, "Cactus Cover!", "ability"); // the Snare's own pop comes with the dig
+        // Cactus Cover: Desacti dives in front of a teammate
+        pop(side, coverer, "Cactus Cover!", "ability");
         if (!incoming.flight) await flyBall(headPt(side, coverer), 220, 4);
         playSprite("puff_seed", feet(side, coverer).x, feet(side, coverer).y - 6);
         incoming.pos = coverer;
@@ -1899,7 +1901,6 @@ async function playRally() {
         holder = incoming.pos;
         if (r.ability) {
           pop(side, holder, r.ability, "ability");
-          if (rc.active.id === "deepRoots") swing(side, 2, holder);
           const f = feet(side, holder);
           playSprite("puff_seed", f.x, f.y - 6);
           ripple(f.x, f.y, "#5fd35f", 12);

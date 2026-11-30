@@ -31,11 +31,12 @@ const CONFIG = {
 
   // Blocking: the defending team picks ONE front-row blocker (or none) before each spike.
   // A blocker guards its whole row: spikes aimed into that row are very likely blocked.
-  blockBase: 0.445,          // head-on block chance for an average blocker vs an average spike
+  blockBase: 0.68,           // head-on block chance for an average blocker vs an average spike: aim around blocks!
   blockPowerWeight: 0.8,    // how much spike power pushes through a block
-  blockMin: 0.235, blockMax: 0.685, blockCap: 0.77, // limits on one blocker's chance
+  blockMin: 0.45, blockMax: 0.85, blockCap: 0.87, // limits on one blocker's chance
   blockNeighborRow: 0.15,   // how much of that chance carries to the row next door
   leapRow: 0.55,            // Drylion's Leaping Block: share of the chance it keeps on other rows
+  thornWall: { block: 1.3, slow: 0.85 }, // Bramblet: blocker x1.3, a spike that gets past is 15% weaker
   noBlockDigBonus: 1.15,    // "No block": everyone stays back and digs better
   recoverCoverMult: 0.85,
 
@@ -204,7 +205,7 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "tidalSet":     return holding && ctx.touch === 2;
     case "sneakySeed":   return holding && ctx.touch === 2;
     case "hornWall":     return Rules.isFront(pos) && !team.buffs.hornWall;
-    case "deepRoots":    return !team.buffs.deepRoots;
+    case "thornWall":    return !team.buffs.thornWall;
     case "stampede":     return !team.buffs.stampede;
     case "cactusCover":  return !team.buffs.cactusCover;
     case "leapBlock":    return Rules.isFront(pos) && !team.buffs.leapBlock;
@@ -219,7 +220,7 @@ Rules.abilityReady = (team, pos, ctx) => {
   }
   return false;
 };
-Rules.BUFF_ABILITIES = ["hornWall", "deepRoots", "stampede", "cactusCover", "leapBlock", "greatWall", "bubblePass", "slipstream", "splashGuard",
+Rules.BUFF_ABILITIES = ["hornWall", "thornWall", "stampede", "cactusCover", "leapBlock", "greatWall", "bubblePass", "slipstream", "splashGuard",
   "highTide", "coldSnap", "snowdrift", "glacier"];
 const STEADY = ["steadyHooves", "frillyFins"];
 
@@ -233,14 +234,7 @@ Rules.splashGuard = (team, pos, power) => {
 };
 
 // Cactus Cover: a spike aimed at a teammate next to Desacti gets dug by Desacti instead
-// Bramblet's Bramble Snare: the next spike at any teammate is snagged by Bramblet
-Rules.snarePos = (team) => {
-  if (!team.buffs.deepRoots) return null;
-  const b = Rules.POSITIONS.find((p) => team.at[p].active.id === "deepRoots" && !team.at[p].recovering);
-  return b || null;
-};
 Rules.coverPos = (team, pos, kind) => {
-  if (kind === "spike") { const s = Rules.snarePos(team); if (s) return s; }
   if (kind !== "spike" || !team.buffs.cactusCover) return pos;
   const d = Rules.POSITIONS.find((p) => team.at[p].active.id === "cactusCover");
   return d && d !== pos && Rules.dist(team.side, d, pos) === 1 ? d : pos;
@@ -289,7 +283,7 @@ Rules.digBoost = (team, pos, q) => {
   const c = team.at[pos];
   const nq = Rules.clamp(Rules.DIG_BOOST[c.active.id].q(q), 0, 100);
   c.cooldown = ABILITY_COOLDOWN;
-  if (c.active.id !== "deepRoots") team.buffs[c.active.id] = true; // Rooted Stance is spent on this dig
+  team.buffs[c.active.id] = true;
   return Math.max(q, nq);
 };
 Rules.useAbility = (team, pos) => {
@@ -361,10 +355,6 @@ function receiveBall(team, pos, power, kind, aimMult) {
   team.lastSet = null; // a new possession
   const c = team.at[pos];
   const passives = [];
-  if (kind === "spike" && c.active.id === "deepRoots" && team.buffs.deepRoots) {
-    team.buffs.deepRoots = false;
-    return { quality: 95, ability: c.active.name + "!", passives };
-  }
   if (c.active.id === "bubblePass" && team.buffs.bubblePass) {
     team.buffs.bubblePass = false;
     return { quality: 92, ability: "Bubble Pass!", passives };
@@ -398,7 +388,6 @@ Rules.shankChance = (team, pos, power, kind, aimMult = 1) => {
   if (team.at[pos].recovering) { pos = Rules.availablePos(team, pos); aimMult *= CONFIG.recoverCoverMult; }
   const one = (p, aim) => {
     const c = team.at[p];
-    if (kind === "spike" && Rules.snarePos(team)) return 0; // Bramble Snare will catch it perfectly
     const r = receiveSkill(team, p, kind);
     const mean = CONFIG.receiveBase + extraDig(kind) + aceRelief(team, kind) + r.skill * aim - power;
     return Rules.clamp((CONFIG.errorBelow - mean + r.spread) / (2 * r.spread), 0, 1);
@@ -529,13 +518,14 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power) => {
     if (b.passive.id === "fortified" || b.passive.id === "frozenWall") chance *= 1.4;
     if (b.passive.id === "hardHorns") chance *= 1.25;
     if (b.active.id === "hornWall" && def.buffs.hornWall) chance *= 1.35;
+    if (def.buffs.thornWall) chance *= CONFIG.thornWall.block; // Bramblet's vines back up whoever blocks
     if (spiker.passive.id === "menacing") chance *= 0.65;
     if (!Rules.isFront(fromPos)) chance *= 0.8;
     chance *= Rules.isFront(targetPos) ? 1.1 : 0.9;
     if (fortress) chance = Math.max(chance * 1.25, 0.55);
     if (atk.nuke) chance *= 0.5;
     if (atk.buffs.undertow) chance *= 0.5; // Lochlo's Undertow Set
-    out.push({ pos: bp, chance: Math.min(fortress ? 0.85 : CONFIG.blockCap, chance * weight), leap });
+    out.push({ pos: bp, chance: Math.min(fortress ? 0.9 : CONFIG.blockCap, chance * weight), leap });
   });
   return out;
 };
@@ -595,10 +585,13 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0) =>
       if (Rules.random() < b.chance) {
         const bpid = def.at[b.pos].passive.id;
         const bp = bpid === "ironShell" ? ["Iron Shell"] : bpid === "fortified" ? ["Fortified"] : bpid === "frozenWall" ? ["Frozen Wall"] : bpid === "hardHorns" ? ["Hard Horns"] : [];
+        if (def.buffs.thornWall) bp.push("Thorn Wall");
         atk.buffs.undertow = false; def.buffs.rattled = false;
         return { blocked: true, blockerPos: b.pos, power, passives, blockerPassives: bp, chillAttacker: chillAttacker || bpid === "frozenWall", chillBlocker: frostfire };
       }
     }
+    // got past the block: Bramblet's thorns still slow it down
+    if (blocks.length && def.buffs.thornWall) { power *= CONFIG.thornWall.slow; passives.push("Thorn Wall"); }
   }
   atk.buffs.spooked = false;
   if (spooked) passives.push("Blockers spooked!");
@@ -716,7 +709,7 @@ AI.preRally = (team, receivingServe, smart) => {
     const id = c.active.id;
     if (id === "hornWall" && Math.random() < smart * 0.7) used.push(p);
     if (id === "stampede" && receivingServe && Math.random() < smart * 0.6) used.push(p);
-    if (id === "deepRoots" && Math.random() < smart * 0.5) used.push(p);
+    if (id === "thornWall" && !receivingServe && Math.random() < smart * 0.6) used.push(p);
     if (id === "cactusCover" && !receivingServe && Math.random() < smart * 0.6) used.push(p);
     if (id === "leapBlock" && Math.random() < smart * 0.6) used.push(p);
     if (id === "greatWall" && !receivingServe && Math.random() < smart * 0.7) used.push(p);

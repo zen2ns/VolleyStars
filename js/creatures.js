@@ -158,7 +158,7 @@ const CREATURES = [
     classes: ["receiver"],
     str: 66, ctrl: 62, def: 76, per: 72,
     passive: { id: "thickHide", name: "Thick Hide", text: "Can't be Poisoned or Burned." },
-    active: { id: "deepRoots", name: "Bramble Snare", text: "For this rally, Bramblet's vines snag the next spike hit at any teammate: Bramblet digs it perfectly and swings momentum +2." },
+    active: { id: "thornWall", name: "Thorn Wall", text: "For this rally, Bramblet's vines back up your block from anywhere: your blocker is 30% stronger, and a spike that gets past the block is slowed by the thorns (15% weaker)." },
   },
   {
     id: "bramblehorn", name: "Bramblehorn", looks: ["assets/creatures/bramblehorn.png"],
