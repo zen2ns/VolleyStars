@@ -180,3 +180,18 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 24px; background: v
 .logo-pick.on, .skin-opt.on { box-shadow: none; }
 /* tooltip text */
 .tooltip { padding: 4px 8px; }
+
+/* =====================================================================
+   Courts
+   ===================================================================== */
+.floor.custom { background-color: transparent; background-size: 100% 100%; background-repeat: no-repeat; image-rendering: pixelated; }
+.floor.custom .lines { display: none; } /* the court art has its own lines */
+.court-thumb { display: inline-block; width: 46px; height: 23px; vertical-align: middle; background-size: 100% 100%; image-rendering: pixelated;
+  border: 3px solid #05070c; box-shadow: 2px 2px 0 #0008; }
+.court-thumb.classic { background: repeating-linear-gradient(90deg, #00000014 0 3px, transparent 3px 6px), #d49a58; }
+.court-thumb.big { width: 196px; height: 96px; margin: 2px auto 4px; display: block; }
+.court-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.8rem; }
+.court-card { text-align: center; }
+.shop-tabs { display: flex; justify-content: center; gap: 10px; margin: 0 0 12px; }
+.opp-court { margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+#courtLabel select { margin-left: 4px; }

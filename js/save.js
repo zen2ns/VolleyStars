@@ -23,6 +23,8 @@ const Story = (() => {
     teamLogo: "star",
     teamColor: "#2f6fdd",
     codes: [],                            // gift codes already redeemed
+    courtsOwned: [],                      // bought courts (Classic is always yours)
+    court: "classic",                     // court picked for Free Play
   });
   let s = fresh();
   let isNew = false; // no save at all yet: a brand-new player (the tutorial runs)
@@ -56,6 +58,13 @@ const Story = (() => {
       if ((s.tokens || 0) < price || Story.ownsSkin(cid, rid)) return false;
       s.tokens -= price; s.skinsOwned.push(cid + ":" + rid); s.skins[cid] = rid; save(); return true;
     },
+    ownsCourt: (id) => id === "classic" || (s.courtsOwned || []).includes(id),
+    buyCourt(id, price) {
+      if ((s.tokens || 0) < price || Story.ownsCourt(id)) return false;
+      s.tokens -= price; s.courtsOwned = [...(s.courtsOwned || []), id]; s.court = id; save(); return true;
+    },
+    court: () => (Story.ownsCourt(s.court) ? s.court : "classic"),
+    setCourt(id) { if (Story.ownsCourt(id)) { s.court = id; save(); } },
     redeemed: (code) => (s.codes || []).includes(code),
     redeem(code, tokens) { s.codes = [...(s.codes || []), code]; s.tokens = (s.tokens || 0) + tokens; save(); },
     // ----- Locker Room -----

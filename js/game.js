@@ -300,8 +300,18 @@ function renderOpponent() {
     grid.appendChild(cell);
   });
   const skill = o.smart >= 0.6 ? "Hard" : o.smart >= 0.2 ? "Medium" : "Easy";
-  $("oppInfo").innerHTML = `Ultimate: <b>${o.ult ? CONFIG.ultimates[o.ult].name : "None"}</b> · CPU skill: <b>${skill}</b>`;
+  const courtId = builder.mode === "story" ? storyCourt(builder.region, builder.battle) : Story.court();
+  $("oppInfo").innerHTML = `Ultimate: <b>${o.ult ? CONFIG.ultimates[o.ult].name : "None"}</b> · CPU skill: <b>${skill}</b>` +
+    `<div class="opp-court">${courtThumb(courtId)} Court: <b>${courtById(courtId).name}</b></div>`;
 }
+
+// Free Play: pick any court you own (more in the Shop)
+function renderCourtPick() {
+  const sel = $("courtPick");
+  sel.innerHTML = COURTS.filter((c) => Story.ownsCourt(c.id)).map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
+  sel.value = Story.court();
+}
+$("courtPick").addEventListener("change", () => { Story.setCourt($("courtPick").value); renderOpponent(); });
 
 function renderBuilder() {
   renderUltPick();
@@ -311,6 +321,8 @@ function renderBuilder() {
     ? `${REGIONS[builder.region].name}: ${REGIONS[builder.region].battles[builder.battle].champion ? "🏆 Championship" : `Battle ${builder.battle + 1}`}`
     : online ? builder.online.title : "Free Play";
   $("diffLabel").classList.toggle("hidden", path || online);
+  $("courtLabel").classList.toggle("hidden", path || online);
+  if (!path && !online) renderCourtPick();
   $("startMatch").textContent = path ? "Challenge!" : online ? (builder.online.ready ? "Waiting for opponent…" : "Ready!") : "Start match";
   $("randomTeam").classList.toggle("hidden", path || (online && (!!builder.online.limits || builder.online.ready)));
   $("builder").classList.toggle("locked", online && builder.online.ready);
@@ -405,6 +417,7 @@ function startMatch() {
   beginMatch({
     diff: $("difficulty").value, smart: o.smart, timingSkill: o.timing, mode: builder.mode, region: builder.region, battle: builder.battle,
     at, cpuAt, ult: builder.ult, cpuUlt: o.ult, serving: Math.random() < 0.5 ? "player" : "cpu",
+    court: builder.mode === "story" ? storyCourt(builder.region, builder.battle) : Story.court(),
   });
 }
 
@@ -427,6 +440,7 @@ function startOnlineMatch(cfg) {
   beginMatch({
     mode: "online", smart: 0.6, timingSkill: 0.6, at: inst("player", cfg.mine), cpuAt: inst("cpu", cfg.theirs),
     ult: cfg.mine.ult, cpuUlt: cfg.theirs.ult, serving: cfg.iServe ? "player" : "cpu", points: cfg.points, home: cfg.home,
+    court: cfg.court,
   });
 }
 
@@ -448,6 +462,7 @@ function beginMatch(cfg) {
   $("builder").classList.add("hidden");
   $("match").classList.remove("hidden");
   buildCourt();
+  applyCourt(cfg.court || "classic");
   updateScore();
   buildFlames();
   setMomentum(0);

@@ -12,7 +12,7 @@
 // =====================================================================
 
 const Online = (() => {
-  const PROTOCOL = 10;                       // bump when messages change, so old and new versions don't mix
+  const PROTOCOL = 11;                       // bump when messages change, so old and new versions don't mix
   const PREFIX = "volleystars-v1-";
   const LOCAL = new URLSearchParams(location.search).get("net") === "local";
   const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I mix-ups
@@ -29,7 +29,8 @@ const Online = (() => {
   let role = null;           // "host" | "guest"
   let code = null;
   let opp = null;            // the other player's identity { name, logo, color }
-  let settings = { rules: "any", points: 7 };
+  let settings = { rules: "any", points: 7, court: "classic" };
+  const okCourt = (id) => (COURTS.some((c) => c.id === id) ? id : "classic");
   let phase = "idle";        // idle | waiting | lobby | draft | build | match | over
   let myTeam = null, oppTeam = null;
   let rematch = { me: false, them: false };
@@ -191,7 +192,7 @@ const Online = (() => {
         return;
       case "version": say("Your opponent is on a different version of the game. Both of you should refresh the page.", true); return;
       case "settings":
-        settings = { rules: RULES[m.rules] ? m.rules : "any", points: [3, 7, 11, 15].includes(m.points) ? m.points : 7 };
+        settings = { rules: RULES[m.rules] ? m.rules : "any", points: [3, 7, 11, 15].includes(m.points) ? m.points : 7, court: okCourt(m.court) };
         renderLobby();
         return;
       case "begin": beginTeams(m); return;
@@ -228,7 +229,11 @@ const Online = (() => {
       : `<div class="lobby-empty">Waiting for a friend to join…<br><span class="muted small">Send them the room code above.</span></div>`;
     $("setRules").value = settings.rules;
     $("setPts").value = String(settings.points);
-    $("setRules").disabled = $("setPts").disabled = !isHost();
+    // the host picks from the courts they own; the guest just sees the host's pick
+    const courts = isHost() ? COURTS.filter((c) => Story.ownsCourt(c.id)) : [courtById(settings.court)];
+    $("setCourt").innerHTML = courts.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
+    $("setCourt").value = settings.court;
+    $("setRules").disabled = $("setPts").disabled = $("setCourt").disabled = !isHost();
     $("rulesInfo").textContent = RULES[settings.rules].text;
     $("lobbyStart").classList.toggle("hidden", !isHost());
     $("lobbyStart").disabled = !opp;
@@ -236,7 +241,7 @@ const Online = (() => {
   }
   function changeSettings() {
     if (!isHost()) return;
-    settings = { rules: $("setRules").value, points: Number($("setPts").value) };
+    settings = { rules: $("setRules").value, points: Number($("setPts").value), court: okCourt($("setCourt").value) };
     send({ t: "settings", ...settings });
     renderLobby();
   }
@@ -245,13 +250,13 @@ const Online = (() => {
   // The host decides everything random about the team phase (draft offers) and sends it along.
   function startTeams() {
     if (!isHost() || !opp) return;
-    const m = { t: "begin", rules: settings.rules, points: settings.points };
+    const m = { t: "begin", rules: settings.rules, points: settings.points, court: settings.court };
     if (settings.rules === "triple" || settings.rules === "regular") m.draft = Draft.generate(settings.rules);
     send(m);
     beginTeams(m);
   }
   function beginTeams(m) {
-    settings = { rules: m.rules, points: m.points };
+    settings = { rules: m.rules, points: m.points, court: okCourt(m.court) };
     myTeam = null; oppTeam = null;
     rematch = { me: false, them: false };
     if (m.draft) { phase = "draft"; Draft.start(m.draft); return; }
@@ -286,7 +291,7 @@ const Online = (() => {
     waiter = null; rallyWaiter = null;
     resetSync();
     startOnlineMatch({
-      mine: myTeam, theirs: oppTeam, seed: m.seed >>> 0, points: settings.points,
+      mine: myTeam, theirs: oppTeam, seed: m.seed >>> 0, points: settings.points, court: settings.court,
       iServe: isHost() ? m.homeServes : !m.homeServes, home: isHost(),
     });
   }
@@ -538,6 +543,7 @@ const Online = (() => {
   });
   $("setRules").addEventListener("change", changeSettings);
   $("setPts").addEventListener("change", changeSettings);
+  $("setCourt").addEventListener("change", changeSettings);
   $("lobbyStart").addEventListener("click", () => { Sound.play("click"); startTeams(); });
   $("lobbyLeave").addEventListener("click", () => { Sound.play("click"); leave(true); say(""); });
   $("copyCode").addEventListener("click", () => {
@@ -676,7 +682,7 @@ const Online = (() => {
   // what the opponent panel in the team builder shows about the draft
   function draftSummary() {
     const p = Draft.last;
-    if (!p || settings.rules === "any" || settings.rules === "story") return `<span class="muted">${RULES[settings.rules].name} · First to ${settings.points}</span>`;
+    if (!p || settings.rules === "any" || settings.rules === "story") return `<span class="muted">${RULES[settings.rules].name} · First to ${settings.points} · ${courtById(settings.court).name}</span>`;
     return `<div class="muted small">They drafted:</div><div class="opp-drafted">${p.theirs.map((id) => byId(id).name).join(", ")}</div>`;
   }
 

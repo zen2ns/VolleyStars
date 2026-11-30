@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VolleyStars</title>
   <link rel="icon" href="assets/volleyball.png">
-  <link rel="stylesheet" href="style.css?v=202611301608">
-  <link rel="stylesheet" href="pixel.css?v=202611301608">
+  <link rel="stylesheet" href="style.css?v=202611301705">
+  <link rel="stylesheet" href="pixel.css?v=202611301705">
 </head>
 <body>
   <!-- ================= MAIN MENU ================= -->
@@ -92,6 +92,8 @@
             </select></label>
           <label>Match length
             <select id="setPts"><option value="3">First to 3</option><option value="7">First to 7</option><option value="11">First to 11</option><option value="15">First to 15</option></select></label>
+          <label>Court
+            <select id="setCourt"></select></label>
         </div>
         <p id="rulesInfo" class="small muted center"></p>
         <div class="lobby-buttons">
@@ -138,6 +140,10 @@
       <h1>Shop</h1>
       <span class="tokens-here"></span>
     </div>
+    <div class="shop-tabs">
+      <button id="shopTabSkins" class="btn toggle on">Recolors</button>
+      <button id="shopTabCourts" class="btn toggle">Courts</button>
+    </div>
     <div class="shop-tools">
       <input id="shopSearch" class="text-input" placeholder="Search Stars or skins…" autocomplete="off" spellcheck="false">
       <select id="shopSort" class="shop-select">
@@ -152,6 +158,7 @@
       <label class="shop-check"><input id="shopHideOwned" type="checkbox"> Hide owned</label>
     </div>
     <div id="shopGrid" class="shop-grid"></div>
+    <div id="courtGrid" class="court-grid hidden"></div>
     <p id="shopNote" class="muted center small"></p>
   </section>
 
@@ -241,6 +248,9 @@
               <option value="normal" selected>Medium</option>
               <option value="hard">Hard</option>
             </select>
+          </label>
+          <label id="courtLabel">Court
+            <select id="courtPick"></select>
           </label>
           <button id="randomTeam" class="btn secondary">Random team</button>
           <button id="startMatch" class="btn primary" disabled>Start match</button>
@@ -386,17 +396,18 @@
   <div id="tooltip" class="tooltip hidden"></div>
   <button id="fsBtn" class="fs-btn hidden" title="Fullscreen (F11)" aria-label="Fullscreen"></button>
 
-  <script src="js/sound.js?v=202611301608"></script>
-  <script src="js/creatures.js?v=202611301608"></script>
-  <script src="js/story.js?v=202611301608"></script>
-  <script src="js/save.js?v=202611301608"></script>
-  <script src="js/rules.js?v=202611301608"></script>
-  <script src="js/idle.js?v=202611301608"></script>
-  <script src="js/game.js?v=202611301608"></script>
-  <script src="js/storymode.js?v=202611301608"></script>
-  <script src="js/customize.js?v=202611301608"></script>
-  <script src="js/online.js?v=202611301608"></script>
-  <script src="js/menu.js?v=202611301608"></script>
-  <script src="js/tutorial.js?v=202611301608"></script>
+  <script src="js/sound.js?v=202611301705"></script>
+  <script src="js/creatures.js?v=202611301705"></script>
+  <script src="js/story.js?v=202611301705"></script>
+  <script src="js/courts.js?v=202611301705"></script>
+  <script src="js/save.js?v=202611301705"></script>
+  <script src="js/rules.js?v=202611301705"></script>
+  <script src="js/idle.js?v=202611301705"></script>
+  <script src="js/game.js?v=202611301705"></script>
+  <script src="js/storymode.js?v=202611301705"></script>
+  <script src="js/customize.js?v=202611301705"></script>
+  <script src="js/online.js?v=202611301705"></script>
+  <script src="js/menu.js?v=202611301705"></script>
+  <script src="js/tutorial.js?v=202611301705"></script>
 </body>
 </html>
