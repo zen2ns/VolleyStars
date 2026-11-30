@@ -9,6 +9,10 @@ const CONFIG = {
   teamSize: 6,
   errorBelow: 10,           // a ball quality under this is an error (shank / bad set)
   receiveBase: 54,          // higher = everyone digs more
+  // A dug spike still shakes the team that dug it, for the rest of that possession:
+  // level 1 for any spike, 2 for a solid one, 3 for a big one. Their set and their counter-spike suffer.
+  shake: { shaky: 75, rocked: 105, setLoss: [0, 8, 12, 18], spikeMult: [1, 0.96, 0.94, 0.9], outAdd: [0, 0.045, 0.065, 0.1],
+    words: ["", "A bit shaky", "Shaky!", "Rocked!"] },
   spikeDigBonus: 3,         // extra dig quality against spikes (so rallies go back and forth)
   aceRelief: 12,            // each ace in a row makes the next serve easier to pass: +12, +36, +84 ... quality
 
@@ -333,8 +337,17 @@ function receiveSkill(team, pos, kind) {
 // After each ace in a row, the receiving team reads the next serve much better (doubles each time)
 const aceRelief = (team, kind) => (kind === "serve" ? CONFIG.aceRelief * (2 ** (team.aceStreak || 0) - 1) : 0);
 const extraDig = (kind) => (kind === "spike" ? CONFIG.spikeDigBonus : 0);
-Rules.receive = (team, pos, power, kind, aimMult = 1) => {
+Rules.shakeLevel = (power, attacker) => {
+  const S = CONFIG.shake;
+  let lvl = power >= S.rocked ? 3 : power >= S.shaky ? 2 : 1;
+  if (attacker && attacker.passive.id === "tremor") lvl = Math.min(3, lvl + 1);
+  return lvl;
+};
+Rules.receive = (team, pos, power, kind, aimMult = 1, attacker = null) => {
   const r = receiveBall(team, pos, power, kind, aimMult);
+  // digging a spike (without an ability doing it perfectly) leaves the team shaken this possession
+  team.buffs.shaken = kind === "spike" && !r.error && !r.ability ? Rules.shakeLevel(power, attacker) : 0;
+  r.shaken = team.buffs.shaken;
   if (kind === "serve") team.aceStreak = r.error ? (team.aceStreak || 0) + 1 : 0;
   return r;
 };
@@ -428,6 +441,8 @@ Rules.set = (team, from, to, inQ, tidal = false, lantern = false, special = null
     else q += CONFIG.backRowSetAdjust;
   }
   if (c.passive.id === "tidePool" && team.buffs.dug) { q += 12; passives.push("Tide Pool"); }
+  const sh = team.buffs.shaken || 0;
+  if (sh) { q -= CONFIG.shake.setLoss[sh]; passives.push(CONFIG.shake.words[sh]); }
   q += Rules.rand(-10, 10);
   return { quality: Rules.clamp(q, 0, 100), error: q < CONFIG.errorBelow, passives };
 };
@@ -479,6 +494,7 @@ Rules.spikeBasePower = (atk, fromPos, inQ, combo, special) => {
   if (atk.buffs.tidal) power *= 1.15;
   if (c.passive.id === "heatingUp") power *= 1 + Math.min(0.2, 0.02 * c.spikes);
   power *= 1 + CONFIG.comboPowerPerLevel * combo;
+  power *= CONFIG.shake.spikeMult[atk.buffs.shaken || 0]; // still shaky from digging their spike
   return power;
 };
 
@@ -520,7 +536,8 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power) => {
 
 Rules.spikeOutChance = (atk, fromPos, inQ, aimRisk, timing) => {
   const c = atk.at[fromPos];
-  return 0.01 + (100 - Rules.eff(atk, c, "ctrl")) * 0.001 + (100 - inQ) * 0.0008 + aimRisk + CONFIG.timing[timing].out;
+  return 0.01 + (100 - Rules.eff(atk, c, "ctrl")) * 0.001 + (100 - inQ) * 0.0008 + aimRisk + CONFIG.timing[timing].out
+    + CONFIG.shake.outAdd[atk.buffs.shaken || 0]; // a shaken team sprays its counter more often
 };
 
 // How long a spike leaves the spiker winded. Easy spikes (little combo, little power) cost

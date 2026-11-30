@@ -1857,7 +1857,7 @@ async function playRally() {
       // CPU fires Combo Star at the start of a possession
       if (side === "cpu" && !M.online && Rules.ultReady(T) && T.ult === "comboStar" && Math.random() < 0.7) { Rules.useUlt(T); ultFx("cpu", "comboStar"); }
       const rc = T.at[incoming.pos];
-      const r = Rules.receive(T, incoming.pos, incoming.power, incoming.kind, incoming.aim);
+      const r = Rules.receive(T, incoming.pos, incoming.power, incoming.kind, incoming.aim, incoming.attacker || null);
       T.buffs.allBack = false;
       // a spike is still in the air: it either meets the receiver or smashes into the floor
       if (incoming.flight) await landSpike(side, incoming.pos, incoming.flight, r.error);
@@ -1918,9 +1918,11 @@ async function playRally() {
           const g = headPt(side, holder);
           playSprite("puff_ice", g.x, g.y + 8);
         }
-        if (incoming.kind === "spike" && incoming.attacker && incoming.attacker.passive.id === "tremor") {
-          r.quality = Math.max(0, r.quality - 12);
-          pop(incoming.attackerSide, posOf(teamOf(incoming.attackerSide), incoming.attacker), "Tremor", "passive");
+        if (r.shaken) {
+          // the spike still rattled them: their set and counter-spike are weaker this possession
+          pop(side, holder, CONFIG.shake.words[r.shaken], r.shaken >= 2 ? "bad" : "");
+          if (r.shaken >= 3) courtShake("s");
+          if (incoming.attacker && incoming.attacker.passive.id === "tremor") pop(incoming.attackerSide, posOf(teamOf(incoming.attackerSide), incoming.attacker), "Tremor", "passive");
         }
         if (rc.passive.id === "prickly" && incoming.kind === "spike" && incoming.attacker) {
           const stuck = Rules.afflict(incoming.attacker, "poison");

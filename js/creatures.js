@@ -283,7 +283,7 @@ const CREATURES = [
     rank: "D",
     classes: ["spiker"],
     str: 74, ctrl: 55, def: 47, per: 45,
-    passive: { id: "tremor", name: "Tremor", text: "When one of its spikes gets dug, the pass comes out shaky." },
+    passive: { id: "tremor", name: "Tremor", text: "Its spikes shake up whoever digs them one level more (weaker set and counter-spike)." },
     active: { id: "groundPound", name: "Ground Pound", text: "A +30% spike that rattles the whole other team: they all dig worse against it." },
   },
 ];
