@@ -580,7 +580,7 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0) =>
     return { out: true, power, aimMult: a.aimMult, passives };
   }
   const spooked = !!atk.buffs.spooked;
-  if (special !== "shadowStrike" && special !== "eruption") {
+  if (special !== "shadowStrike") {
     const blocks = Rules.blockChances(atk, fromPos, def, targetPos, power);
     atk.buffs.spooked = false;
     if (blocks.length && c.passive.id === "menacing") passives.push("Menacing");
@@ -606,7 +606,7 @@ Rules.killChance = (atk, fromPos, inQ, def, targetPos, combo, special) => {
   const power = Rules.spikeBasePower(atk, fromPos, inQ, combo, special) * 1.1 + 6;
   const a = Rules.aim(atk.side, fromPos, def.side, targetPos);
   const out = Rules.spikeOutChance(atk, fromPos, inQ, a.risk, "good");
-  const blocks = special === "shadowStrike" || special === "eruption" ? [] : Rules.blockChances(atk, fromPos, def, targetPos, power);
+  const blocks = special === "shadowStrike" ? [] : Rules.blockChances(atk, fromPos, def, targetPos, power);
   const notBlocked = blocks.reduce((s, b) => s * (1 - b.chance), 1);
   return {
     kill: (1 - out) * notBlocked * Rules.shankChance(def, targetPos, power, "spike", a.aimMult),
