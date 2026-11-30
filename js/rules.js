@@ -9,7 +9,7 @@ const CONFIG = {
   teamSize: 6,
   errorBelow: 10,           // a ball quality under this is an error (shank / bad set)
   receiveBase: 54,          // higher = everyone digs more
-  spikeDigBonus: 6,         // extra dig quality against spikes (so rallies go back and forth)
+  spikeDigBonus: 3,         // extra dig quality against spikes (so rallies go back and forth)
   aceRelief: 12,            // each ace in a row makes the next serve easier to pass: +12, +36, +84 ... quality
 
   classBonus: 1.15,         // doing your class's job
@@ -27,8 +27,9 @@ const CONFIG = {
 
   // Blocking: the defending team picks ONE front-row blocker (or none) before each spike.
   // A blocker guards its whole row: spikes aimed into that row are very likely blocked.
-  blockBase: 0.47,          // head-on block chance for an average blocker vs an average spike
-  blockPowerWeight: 0.75,   // how much spike power pushes through a block
+  blockBase: 0.445,          // head-on block chance for an average blocker vs an average spike
+  blockPowerWeight: 0.8,    // how much spike power pushes through a block
+  blockMin: 0.235, blockMax: 0.685, blockCap: 0.77, // limits on one blocker's chance
   blockNeighborRow: 0.15,   // how much of that chance carries to the row next door
   leapRow: 0.55,            // Drylion's Leaping Block: share of the chance it keeps on other rows
   noBlockDigBonus: 1.15,    // "No block": everyone stays back and digs better
@@ -59,8 +60,8 @@ const CONFIG = {
 
   // Timing bar results (spikes and hard serves)
   timing: {
-    perfect: { power: 1.14, out: 0,    serveOut: 0,    combo: 2, label: "PERFECT!" }, // a perfect never goes out
-    good:    { power: 1.06, out: 0,    serveOut: 0.06, combo: 1, label: "Good hit" },
+    perfect: { power: 1.17, out: 0,    serveOut: 0,    combo: 2, label: "PERFECT!" }, // a perfect never goes out
+    good:    { power: 1.08, out: 0,    serveOut: 0.06, combo: 1, label: "Good hit" },
     ok:      { power: 1.0,  out: 0.02, serveOut: 0.14, combo: 0, label: "Okay hit" },
     poor:    { power: 0.85, out: 0.10, serveOut: 0.35, combo: 0, label: "Mistimed" },
     miss:    { power: 0.7,  out: 0.25, serveOut: 0.6,  combo: 0, label: "Whiffed!" },
@@ -126,7 +127,7 @@ Rules.has = (c, cls) => c.classes.includes(cls);
 // Poison / Burn a creature (Thick Hide is immune). Returns true if it stuck.
 Rules.afflict = (c, kind, rallies = 3) => {
   if (c.passive.id === "thickHide" && kind !== "chill") return false;
-  c[kind] = rallies;
+  c[kind] = Math.max(c[kind] || 0, rallies); // a shorter one never cuts a longer one short
   return true;
 };
 Rules.isAfflicted = (c) => c.poison > 0 || c.burn > 0;
@@ -501,7 +502,7 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power) => {
     if (!weight) return;
     // blocking: Defense matters most, then Perception (reading the hitter), a little Strength
     const blockSkill = Rules.eff(def, b, "def") * 0.5 + Rules.eff(def, b, "per") * 0.35 + Rules.eff(def, b, "str") * 0.15;
-    let chance = Rules.clamp(CONFIG.blockBase + (blockSkill - power * CONFIG.blockPowerWeight) * 0.006, 0.25, 0.72);
+    let chance = Rules.clamp(CONFIG.blockBase + (blockSkill - power * CONFIG.blockPowerWeight) * 0.006, CONFIG.blockMin, CONFIG.blockMax);
     if (b.passive.id === "ironShell") chance *= 1.2;
     if (b.passive.id === "fortified" || b.passive.id === "frozenWall") chance *= 1.4;
     if (b.passive.id === "hardHorns") chance *= 1.25;
@@ -512,7 +513,7 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power) => {
     if (fortress) chance = Math.max(chance * 1.25, 0.55);
     if (atk.nuke) chance *= 0.5;
     if (atk.buffs.undertow) chance *= 0.5; // Lochlo's Undertow Set
-    out.push({ pos: bp, chance: Math.min(fortress ? 0.85 : 0.74, chance * weight), leap });
+    out.push({ pos: bp, chance: Math.min(fortress ? 0.85 : CONFIG.blockCap, chance * weight), leap });
   });
   return out;
 };
@@ -525,7 +526,6 @@ Rules.spikeOutChance = (atk, fromPos, inQ, aimRisk, timing) => {
 // How long a spike leaves the spiker winded. Easy spikes (little combo, little power) cost
 // nothing; a hard hit off a combo ball winds for this rally's end, a huge one through the next.
 Rules.windFrom = (c, power, combo = 0, nuke = false) => {
-  if (c.passive.id === "magmaVeins") return 0;
   const W = CONFIG.wind;
   if (nuke || combo >= W.bigCombo || power >= W.bigPower) return 2;
   if (combo >= W.hardCombo || power >= W.hardPower) return 1;
@@ -580,7 +580,8 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0) =>
   atk.buffs.spooked = false;
   if (spooked) passives.push("Blockers spooked!");
   atk.buffs.thunder = false; atk.buffs.undertow = false;
-  return { power, aimMult: a.aimMult, passives, poison: special === "venomSpike", burn: special === "eruption" || special === "magmaSpit" || frostfire, chillAttacker, setBy };
+  return { power, aimMult: a.aimMult, passives, poison: special === "venomSpike", burn: special === "eruption" || special === "magmaSpit" || frostfire || c.passive.id === "searingSpikes",
+    burnRallies: special === "eruption" || special === "magmaSpit" || frostfire ? 3 : 2, chillAttacker, setBy };
 };
 
 // Estimated chance a spike at targetPos wins the point (for the red target glow)

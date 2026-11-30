@@ -130,7 +130,7 @@ const CREATURES = [
     rank: "S",
     classes: ["spiker"],
     str: 100, ctrl: 95, def: 84, per: 87,
-    passive: { id: "magmaVeins", name: "Magma Veins", text: "Never gets winded, and every spike it hits swings momentum +1." },
+    passive: { id: "searingSpikes", name: "Searing Spikes", text: "The Star each of its spikes is aimed at gets Burned (passes and digs worse) for this rally and the next." },
     active: { id: "eruption", name: "Eruption", text: "A lava spike with massive power that can't be blocked. Whoever digs it is Burned (passes and digs worse) for this rally and the next two." },
   },
   {

@@ -2177,14 +2177,13 @@ async function playRally() {
         const kind = res.burn ? "burn" : "poison";
         const word = res.burn ? "Burned!" : "Poisoned!";
         const vp = headPt(other(side), action.target);
-        if (Rules.afflict(victim, kind)) { // this rally + the next two
+        if (Rules.afflict(victim, kind, res.burnRallies || 3)) { // this rally + the next two (Searing Spikes: + the next one)
           pop(other(side), action.target, word, "ability");
           playSprite(res.burn ? "puff_fire" : "puff_toxic", vp.x, vp.y + 8);
           log(`<span class="abil">${who(other(side), victim)} is ${word}</span>`);
         } else pop(other(side), action.target, "Thick Hide", "passive");
         updateStatus();
       } };
-      if (hc.passive.id === "magmaVeins") swing(side, 1, holder, "Magma Veins");
       if (res.chillAttacker && Rules.afflict(hc, "chill")) {
         const hp = headPt(side, holder);
         pop(side, holder, "Chilled!", "ability");
