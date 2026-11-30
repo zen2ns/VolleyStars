@@ -139,5 +139,29 @@ const Parade = (() => {
   };
 })();
 
+// ---------- fullscreen button (bottom-right corner, every screen) ----------
+(() => {
+  const btn = $("fsBtn"), root = document.documentElement;
+  const can = root.requestFullscreen || root.webkitRequestFullscreen;
+  if (!can || document.fullscreenEnabled === false) return; // e.g. iPhone Safari: no fullscreen for pages
+  const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const ICON_ON = '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+  const ICON_OFF = '<svg viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>';
+  const draw = () => {
+    btn.innerHTML = isFull() ? ICON_OFF : ICON_ON;
+    btn.title = isFull() ? "Exit fullscreen" : "Fullscreen";
+  };
+  btn.addEventListener("click", () => {
+    Sound.play("click");
+    if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+    btn.blur();
+  });
+  document.addEventListener("fullscreenchange", draw);
+  document.addEventListener("webkitfullscreenchange", draw);
+  draw();
+  btn.classList.remove("hidden");
+})();
+
 // start on the main menu
 showScreen("menu");

@@ -39,6 +39,7 @@ const Tutorial = (() => {
   function allowed(t) {
     if (!(t instanceof Element)) return false;
     if (ui && ui.bubble.contains(t)) return true;
+    if (t.closest("#fsBtn")) return true; // fullscreen always works
     return allow.some((sel) => t.closest(sel));
   }
   function guard(e) {
