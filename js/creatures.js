@@ -172,9 +172,9 @@ const CREATURES = [
   {
     id: "rokanock", name: "Rokanock", looks: ["assets/creatures/rokanock.png"],
     recolors: [{ id: "shadow", name: "Shadow", img: "assets/creatures/recolors/rokanock_shadow.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/rokanock_glacier.png" }, { id: "toxic", name: "Toxic", img: "assets/creatures/recolors/rokanock_toxic.png" }], faces: "right",
-    rank: "C",
+    rank: "B",
     classes: ["spiker"],
-    str: 76, ctrl: 62, def: 53, per: 58,
+    str: 84, ctrl: 70, def: 58, per: 62,
     passive: { id: "kindling", name: "Kindling", text: "Its spikes are 10% stronger while momentum is on your side." },
     active: { id: "magmaSpit", name: "Magma Spit", text: "A scorching spike: whoever it's aimed at is Burned for this rally and the next two." },
   },
