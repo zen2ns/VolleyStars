@@ -941,7 +941,15 @@ function popAt(x, y, text, kind = "") {
   $("court").appendChild(el);
   setTimeout(() => el.remove(), 1300);
 }
-function popPassives(side, pos, list) { (list || []).forEach((t) => pop(side, pos, t, "passive")); }
+// Passive labels show once per possession: a Star that receives and then passes doesn't say
+// "Steady Hooves" twice, and the shaky level shows on the dig, not again on the set.
+function popPassives(side, pos, list) {
+  (list || []).forEach((t) => {
+    const key = CONFIG.shake.words.includes(t) ? "shake" : side + pos + t;
+    if (M && M.popSeen) { if (M.popSeen.has(key)) return; M.popSeen.add(key); }
+    pop(side, pos, t, "passive");
+  });
+}
 
 async function showBanner(title, sub, lose) {
   const b = $("banner");
@@ -1832,6 +1840,7 @@ async function playRally() {
 
     if (incoming.fromOpp) {
       M.poss = side;
+      M.popSeen = new Set(); // a new possession: its labels can show again
       const coverer = Rules.coverPos(T, incoming.pos, incoming.kind);
       if (coverer !== incoming.pos) {
         // Cactus Cover: Desacti dives in front of a teammate
@@ -1920,7 +1929,7 @@ async function playRally() {
           playSprite("puff_seed", f.x, f.y - 6);
           ripple(f.x, f.y, "#5fd35f", 12);
         } else {
-          const [w, k] = r.quality >= 80 ? ["Perfect pass!", "good"] : r.quality >= 55 ? ["Nice dig!", "good"] : r.quality >= 30 ? ["Okay", ""] : ["Shaky…", "bad"];
+          const [w, k] = r.quality >= 80 ? ["Perfect pass!", "good"] : r.quality >= 55 ? ["Nice dig!", "good"] : r.quality >= 30 ? ["Okay", ""] : ["Rough dig", "bad"];
           pop(side, holder, w, k);
         }
         popPassives(side, holder, r.passives);
@@ -1939,6 +1948,7 @@ async function playRally() {
         if (r.shaken) {
           // the spike still rattled them: their set and counter-spike are weaker this possession
           pop(side, holder, CONFIG.shake.words[r.shaken], r.shaken >= 2 ? "bad" : "");
+          M.popSeen.add("shake");
           if (r.shaken >= 3) courtShake("s");
           if (incoming.attacker && incoming.attacker.passive.id === "tremor") pop(incoming.attackerSide, posOf(teamOf(incoming.attackerSide), incoming.attacker), "Tremor", "passive");
         }
