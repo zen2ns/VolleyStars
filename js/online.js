@@ -12,7 +12,7 @@
 // =====================================================================
 
 const Online = (() => {
-  const PROTOCOL = 7;                       // bump when messages change, so old and new versions don't mix
+  const PROTOCOL = 8;                       // bump when messages change, so old and new versions don't mix
   const PREFIX = "volleystars-v1-";
   const LOCAL = new URLSearchParams(location.search).get("net") === "local";
   const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I mix-ups

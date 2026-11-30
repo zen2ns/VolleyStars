@@ -1816,8 +1816,9 @@ async function playRally() {
       M.poss = side;
       const coverer = Rules.coverPos(T, incoming.pos, incoming.kind);
       if (coverer !== incoming.pos) {
-        // Cactus Cover: Desacti dives in front of a teammate
-        pop(side, coverer, "Cactus Cover!", "ability");
+        // Cactus Cover: Desacti dives in front of a teammate; Bramble Snare: Bramblet's vines grab it
+        const snare = T.at[coverer].active.id === "deepRoots";
+        if (!snare) pop(side, coverer, "Cactus Cover!", "ability"); // the Snare's own pop comes with the dig
         if (!incoming.flight) await flyBall(headPt(side, coverer), 220, 4);
         playSprite("puff_seed", feet(side, coverer).x, feet(side, coverer).y - 6);
         incoming.pos = coverer;
@@ -1898,6 +1899,7 @@ async function playRally() {
         holder = incoming.pos;
         if (r.ability) {
           pop(side, holder, r.ability, "ability");
+          if (rc.active.id === "deepRoots") swing(side, 2, holder);
           const f = feet(side, holder);
           playSprite("puff_seed", f.x, f.y - 6);
           ripple(f.x, f.y, "#5fd35f", 12);

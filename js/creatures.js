@@ -158,7 +158,7 @@ const CREATURES = [
     classes: ["receiver"],
     str: 66, ctrl: 62, def: 76, per: 72,
     passive: { id: "thickHide", name: "Thick Hide", text: "Can't be Poisoned or Burned." },
-    active: { id: "deepRoots", name: "Rooted Stance", text: "Its next dig this rally is automatically perfect." },
+    active: { id: "deepRoots", name: "Bramble Snare", text: "For this rally, Bramblet's vines snag the next spike hit at any teammate: Bramblet digs it perfectly and swings momentum +2." },
   },
   {
     id: "bramblehorn", name: "Bramblehorn", looks: ["assets/creatures/bramblehorn.png"],

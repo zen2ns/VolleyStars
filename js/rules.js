@@ -233,7 +233,14 @@ Rules.splashGuard = (team, pos, power) => {
 };
 
 // Cactus Cover: a spike aimed at a teammate next to Desacti gets dug by Desacti instead
+// Bramblet's Bramble Snare: the next spike at any teammate is snagged by Bramblet
+Rules.snarePos = (team) => {
+  if (!team.buffs.deepRoots) return null;
+  const b = Rules.POSITIONS.find((p) => team.at[p].active.id === "deepRoots" && !team.at[p].recovering);
+  return b || null;
+};
 Rules.coverPos = (team, pos, kind) => {
+  if (kind === "spike") { const s = Rules.snarePos(team); if (s) return s; }
   if (kind !== "spike" || !team.buffs.cactusCover) return pos;
   const d = Rules.POSITIONS.find((p) => team.at[p].active.id === "cactusCover");
   return d && d !== pos && Rules.dist(team.side, d, pos) === 1 ? d : pos;
@@ -264,7 +271,6 @@ Rules.autoCover = (team, pos, kind) => {
 // Receiver abilities used right after digging a spike upgrade that dig on the spot.
 // personal: only the Star holding the ball can do it; team-wide ones work from anyone.
 Rules.DIG_BOOST = {
-  deepRoots: { personal: true, q: () => 95 },
   bubblePass: { personal: true, q: (q) => Math.max(85, q + 25) },
   slipstream: { personal: true, q: (q) => q + 15 },
   highTide: { personal: false, q: (q) => q + 12 },
@@ -392,7 +398,7 @@ Rules.shankChance = (team, pos, power, kind, aimMult = 1) => {
   if (team.at[pos].recovering) { pos = Rules.availablePos(team, pos); aimMult *= CONFIG.recoverCoverMult; }
   const one = (p, aim) => {
     const c = team.at[p];
-    if (kind === "spike" && c.active.id === "deepRoots" && team.buffs.deepRoots) return 0;
+    if (kind === "spike" && Rules.snarePos(team)) return 0; // Bramble Snare will catch it perfectly
     const r = receiveSkill(team, p, kind);
     const mean = CONFIG.receiveBase + extraDig(kind) + aceRelief(team, kind) + r.skill * aim - power;
     return Rules.clamp((CONFIG.errorBelow - mean + r.spread) / (2 * r.spread), 0, 1);
