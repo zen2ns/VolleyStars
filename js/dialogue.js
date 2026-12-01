@@ -123,7 +123,7 @@ const Dialogue = (() => {
     const root = document.createElement("div");
     root.id = "dialogue";
     root.className = "dlg hidden";
-    root.innerHTML = `
+    root.innerHTML = `<div class="dlg-frame">
       <div class="dlg-bg"></div>
       <div class="dlg-card hidden"><b></b><span></span></div>
       <div class="dlg-stage">
@@ -135,8 +135,11 @@ const Dialogue = (() => {
         <div class="dlg-text"></div>
         <div class="dlg-next">▼</div>
       </div>
-      <button class="dlg-skip btn secondary tiny">Skip ▸▸</button>`;
+      <button class="dlg-skip btn secondary tiny">Skip ▸▸</button></div>`;
     document.body.appendChild(root);
+    // story scenes are laid out at 1920x1080 and scaled to fit the window (16:9, black bars)
+    const fit = () => root.style.setProperty("--dk", Math.min(window.innerWidth / 1920, window.innerHeight / 1080));
+    fit(); window.addEventListener("resize", fit);
     ui = {
       root, bg: root.querySelector(".dlg-bg"), card: root.querySelector(".dlg-card"),
       left: root.querySelector(".dlg-pt.left"), right: root.querySelector(".dlg-pt.right"),

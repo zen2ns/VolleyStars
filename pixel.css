@@ -54,7 +54,7 @@ img, .pix { image-rendering: pixelated; }
 .menu-net { background: repeating-linear-gradient(0deg, #fff 0 3px, transparent 3px 9px), #2228; border: 3px solid #fff; width: 12px; }
 .menu-title { font-size: 70px; letter-spacing: 6px; line-height: 1;
   text-shadow: 6px 0 0 #1b1240, -6px 0 0 #1b1240, 0 6px 0 #1b1240, 0 -6px 0 #1b1240, 6px 6px 0 #1b1240, 12px 12px 0 #0007; }
-.menu-buttons { width: min(420px, calc(88 * var(--vw))); gap: 12px; }
+.menu-buttons { width: min(420px, 88vw); gap: 12px; }
 .menu-center { gap: 1.1rem; height: 80%; }
 .menu-btn { border-image-source: url(assets/ui/menu.png); border-width: 9px; padding: 2px 10px; gap: 0; box-shadow: none;
   filter: drop-shadow(0 6px 0 #000a); transition: none; }
@@ -115,7 +115,7 @@ img, .pix { image-rendering: pixelated; }
 /* bigger pixel text needs a little more room around the court */
 /* no legend or play-by-play log: the court gets the room */
 .legend, .log { display: none !important; }
-.hud, .court, .legend, .under { width: min(100%, calc((calc(100 * var(--vh)) - 215px) * 2), 1180px); }
+.hud, .court, .legend, .under { width: min(100%, calc((100vh - 215px) * 2), 1180px); }
 
 /* serve picker + timing bar */
 .serve-pick { border-image-source: url(assets/ui/menu_gold.png); border-width: 12px; padding: 6px 10px; gap: 10px;
@@ -215,7 +215,7 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 24px; background: v
   background: linear-gradient(color-mix(in srgb, var(--pc) 42%, #0b0e14) 0 58%, color-mix(in srgb, var(--pc) 30%, #0b0e14) 58% 100%) !important; }
 .pt-frame .pt-img { width: 100%; height: 100%; display: block; image-rendering: pixelated; object-fit: contain; object-position: bottom; }
 .pt-frame:empty { visibility: hidden; }
-.dlg-stage { position: absolute; left: 50%; bottom: 190px; width: min(980px, calc(96 * var(--vw))); transform: translateX(-50%); height: 272px; pointer-events: none; }
+.dlg-stage { position: absolute; left: 50%; bottom: 190px; width: min(980px, 96vw); transform: translateX(-50%); height: 272px; pointer-events: none; }
 .dlg-pt { position: absolute; bottom: 0; width: 272px; height: 272px; transition: transform 0.12s steps(2), filter 0.12s steps(2);
   filter: drop-shadow(5px 5px 0 #000a); }
 .dlg-pt:not(.pt-frame) { visibility: hidden; }
@@ -230,7 +230,7 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 24px; background: v
 .pt-blob b { font-size: 70px; line-height: 1; color: color-mix(in srgb, var(--pc) 55%, #fff); }
 .pt-blob span { font-size: 20px; background: #0006; padding: 0 6px; }
 
-.dlg-box { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(980px, calc(96 * var(--vw))); height: 170px; box-sizing: border-box;
+.dlg-box { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(980px, 96vw); height: 170px; box-sizing: border-box;
   border-style: solid; border-width: 12px; border-image: url(assets/ui/panel.png) 3 fill stretch; image-rendering: pixelated;
   padding: 14px 18px 10px; filter: drop-shadow(6px 6px 0 #000a); }
 .dlg-name { position: absolute; top: -45px; left: 290px; padding: 2px 12px; font-size: 30px; color: #fff; white-space: nowrap;
@@ -253,7 +253,7 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 24px; background: v
 @keyframes cardIn { from { transform: translate(-50%, -50%) scale(0.6); opacity: 0; } }
 
 /* in-match coach lines (bottom right, never pause play) */
-.bark { position: fixed; right: 16px; bottom: 70px; z-index: 60; display: flex; align-items: flex-end; gap: 6px; max-width: min(460px, calc(46 * var(--vw)));
+.bark { position: fixed; right: 16px; bottom: 70px; z-index: 60; display: flex; align-items: flex-end; gap: 6px; max-width: min(460px, 46vw);
   pointer-events: none; animation: barkIn 0.2s steps(3); }
 .bark.hidden { display: none; }
 @keyframes barkIn { from { transform: translateX(40px); opacity: 0; } }
@@ -289,7 +289,7 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 24px; background: v
 .rt-num { font-size: 15px; }
 .rt-name { font-size: 20px; }
 .rt-prog { font-size: 15px; }
-.story-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; margin-top: 12px; height: calc(calc(100 * var(--vh)) - 200px); min-height: 420px; }
+.story-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; margin-top: 12px; height: calc(100vh - 200px); min-height: 420px; }
 .story-left { padding: 0 !important; overflow: hidden; display: flex; }
 .story-path { flex: 1; overflow-y: auto; overflow-x: hidden; position: relative; scroll-behavior: smooth;
   background: repeating-linear-gradient(0deg, #ffffff05 0 3px, transparent 3px 24px); }
@@ -367,20 +367,15 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 24px; background: v
 .coach-fields { min-width: 0; }
 .coach-fields .text-input { width: 100%; box-sizing: border-box; min-width: 0; }
 /* bigger dialogue box: it's the main thing on screen during scenes */
-.dlg-box { width: min(1240px, calc(96 * var(--vw))); height: 210px; padding: 18px 24px 12px; }
+.dlg-box { width: min(1240px, 96vw); height: 210px; padding: 18px 24px 12px; }
 .dlg-text { font-size: 30px; line-height: 1.45; }
-.dlg-stage { width: min(1240px, calc(96 * var(--vw))); bottom: 218px; height: 320px; }
+.dlg-stage { width: min(1240px, 96vw); bottom: 218px; height: 320px; }
 .dlg-pt { width: 320px; height: 320px; }
 .dlg-name { top: -40px; font-size: 30px; }
 .dlg-next { font-size: 30px; right: 18px; bottom: 8px; }
 
-/* ---------- whole-game scaling (see js/view.js) ---------- */
-html { height: 100%; overflow: hidden; background: #12161f; }
-body { position: absolute; left: 0; top: 0; margin: 0; width: var(--W, 100vw); height: var(--H, 100vh); min-height: 0;
-  transform: scale(var(--k, 1)); transform-origin: 0 0; overflow: hidden; }
-#scroller { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; }
-/* story scenes live in a fixed 16:9 frame so the art is never cropped; spare room is black */
-.dlg:not(.overlay) { inset: auto; left: calc(50% - 960px); top: calc(50% - 540px); width: 1920px; height: 1080px; }
-.dlg:not(.overlay)::before { content: ""; position: absolute; inset: -3000px; background: #000; z-index: -1; }
-/* tall windows: keep the match centred vertically instead of stuck to the top */
-#match.screen { min-height: var(--H, 100vh); display: flex; flex-direction: column; justify-content: center; }
+/* story scenes: a fixed 1920x1080 frame scaled to fit the window, so the art is never cropped */
+.dlg-frame { position: absolute; inset: 0; }
+.dlg:not(.overlay) { background: #000; }
+.dlg:not(.overlay) .dlg-frame { inset: auto; left: 50%; top: 50%; width: 1920px; height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--dk, 1)); overflow: hidden; }
