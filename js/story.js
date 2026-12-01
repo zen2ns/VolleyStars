@@ -6,7 +6,7 @@
 //  CPU skill rises automatically across the 25 battles (see storySkill below).
 // =====================================================================
 
-const STARTER_COLLECTION = { moofle: 2, frillet: 2, snumpkin: 1, toxipine: 1 };
+const STARTER_COLLECTION = { moofle: 2, frillet: 2, snumpkin: 1, embake: 1 };
 
 const STORY_DRAFT = {
   wildcardChance: 0.15,      // chance one of the 3 offers is a rare wildcard

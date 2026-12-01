@@ -11,7 +11,7 @@ const Story = (() => {
     progress: REGIONS.map(() => 0),       // battles beaten in each region (0-5)
     ults: [],                             // unlocked ultimates
     team: {
-      slots: { 1: "moofle", 2: "toxipine", 3: "snumpkin", 4: "frillet", 5: "frillet", 6: "moofle" },
+      slots: { 1: "moofle", 2: "embake", 3: "snumpkin", 4: "frillet", 5: "frillet", 6: "moofle" },
       looks: {},
       ult: null,
     },

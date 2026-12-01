@@ -59,7 +59,7 @@ gus: I'm retiring. They need a coach who still has some fire in 'em.
 @shake
 > A Moofle headbutts Gus gently in the leg.
 gus(grumpy): Yeah, yeah. I'll miss you too, you big lug.
-gus: Two Moofles, two Frillets, a Snumpkin and a grumpy Toxipine. They're yours now.
+gus: Two Moofles, two Frillets, a Snumpkin and a hotheaded little Embake. They're yours now.
 gus: Feed 'em, train 'em, and don't you DARE make 'em sad.
 player(determined): I won't let you down!
 gus(proud): ...Hmph. We'll see. You've got a match today, down at the old gym.
