@@ -13,6 +13,8 @@
 //  voice: pitch of the talking blips (higher = squeakier).  side: where they stand.
 //  exprs: the expressions that have art (the first is the default).
 //  alias: extra words scenes can use, pointing at one of those pictures.
+//  art: use another folder's pictures (e.g. one of the general coaches "coach01".."coach10").
+//  shirt: repaint the blue shirt in this colour (their team colour).
 // =====================================================================
 
 const CAST = {
@@ -27,13 +29,14 @@ const CAST = {
 
   // ----- Sunny Shores -----
   kai:      { name: "Kai",                title: "Sunny Shores Champion",   color: "#ff9a3a", voice: 300, side: "right", exprs: ["chill", "grin", "serious", "impressed"] },
-  coral:    { name: "Coral",              title: "Kai's Little Sister",     color: "#ff6a78", voice: 560, side: "right", exprs: ["neutral", "smirk", "angry"] },
-  pip:      { name: "Pip",                title: "Rookie Coach",            color: "#7ac8e8", voice: 700, side: "right", exprs: ["nervous", "happy", "crying"] },
-  dale:     { name: "Dale",               title: "Strategy Enthusiast",     color: "#9a9a5a", voice: 260, side: "right", exprs: ["confident", "shocked", "thinking"] },
-  sandy:    { name: "Sandy",              title: "Sandcastle Architect",    color: "#d8b060", voice: 480, side: "right", exprs: ["neutral", "proud", "upset"] },
-  mullet:   { name: "Cap'n Mullet",       title: "Old Fisherman",           color: "#4a7a9a", voice: 170, side: "right", exprs: ["neutral", "laughing", "stern"] },
-  lou:      { name: "Lou",                title: "Lifeguard",               color: "#e04040", voice: 340, side: "right", exprs: ["neutral", "whistle", "worried"] },
-  brick:    { name: "Brick",              title: "Muscle Beach Regular",    color: "#c87a4a", voice: 200, side: "right", exprs: ["flex", "shocked", "crying"] },
+  coral:    { name: "Coral",              title: "Kai's Little Sister",     color: "#ff7a5a", voice: 560, side: "right", art: "coach02", shirt: "#ff7a5a", exprs: ["determined"] },
+  // (route coaches use the general coach pictures for now, shirts in their team colours)
+  pip:      { name: "Pip",                title: "Rookie Coach",            color: "#3fb3e0", voice: 700, side: "right", art: "coach06", shirt: "#3fb3e0", exprs: ["determined"] },
+  dale:     { name: "Dale",               title: "Strategy Enthusiast",     color: "#9a9a3a", voice: 260, side: "right", art: "coach09", shirt: "#9a9a3a", exprs: ["determined"] },
+  sandy:    { name: "Sandy",              title: "Sandcastle Architect",    color: "#c9973f", voice: 480, side: "right", art: "coach08", shirt: "#c9973f", exprs: ["determined"] },
+  mullet:   { name: "Cap'n Mullet",       title: "Old Fisherman",           color: "#2b6f96", voice: 170, side: "right", art: "coach05", shirt: "#2b6f96", exprs: ["determined"] },
+  lou:      { name: "Lou",                title: "Lifeguard",               color: "#d93a3a", voice: 340, side: "right", art: "coach01", shirt: "#d93a3a", exprs: ["determined"] },
+  brick:    { name: "Brick",              title: "Muscle Beach Regular",    color: "#c8612c", voice: 200, side: "right", art: "coach03", shirt: "#c8612c", exprs: ["determined"] },
 };
 
 const castOf = (id) => CAST[id] || { name: id, title: "", color: "#888", voice: 300, side: "right", exprs: ["neutral"] };

@@ -69,7 +69,8 @@ const Dialogue = (() => {
     img.onerror = () => done(null);
     img.src = src;
   }
-  const folderOf = (who) => (who === "player" ? "player_" + (Story.coach().look || "boy") : who);
+  const folderOf = (who) => (who === "player" ? "player_" + (Story.coach().look || "boy") : castOf(who).art || who);
+  const shirtOf = (who) => (who === "player" ? Story.teamInfo().color : castOf(who).shirt || null);
   const colorOf = (who) => (who === "player" ? Story.teamInfo().color : castOf(who).color);
   const voiceOf = (who) => (who === "player" ? (Story.coach().look === "girl" ? 640 : 470) : castOf(who).voice);
 
@@ -86,7 +87,7 @@ const Dialogue = (() => {
     const tryNext = (i) => {
       if (i >= tries.length) return placeholder();
       const show = (src) => { el.innerHTML = `<img class="pt-img" src="${src}" alt="">`; };
-      if (who === "player") shirtSwap(tries[i], colorOf("player"), (url) => (url ? show(url) : tryNext(i + 1)));
+      if (shirtOf(who)) shirtSwap(tries[i], shirtOf(who), (url) => (url ? show(url) : tryNext(i + 1)));
       else { const im = new Image(); im.onload = () => show(tries[i]); im.onerror = () => tryNext(i + 1); im.src = tries[i]; }
     };
     el.dataset.who = who; el.dataset.expr = asked;
