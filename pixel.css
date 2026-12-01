@@ -366,3 +366,10 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 24px; background: v
 .coach-portrait { width: 112px; height: 112px; }
 .coach-fields { min-width: 0; }
 .coach-fields .text-input { width: 100%; box-sizing: border-box; min-width: 0; }
+/* bigger dialogue box: it's the main thing on screen during scenes */
+.dlg-box { width: min(1240px, 96vw); height: 210px; padding: 18px 24px 12px; }
+.dlg-text { font-size: 30px; line-height: 1.45; }
+.dlg-stage { width: min(1240px, 96vw); bottom: 218px; height: 320px; }
+.dlg-pt { width: 320px; height: 320px; }
+.dlg-name { top: -40px; font-size: 30px; }
+.dlg-next { font-size: 30px; right: 18px; bottom: 8px; }
