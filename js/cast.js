@@ -24,12 +24,16 @@ const CAST = {
   gus:      { name: "Gus",                title: "Retired Coach",           color: "#8a6a44", voice: 150, side: "left",
               exprs: ["neutral", "happy", "sad", "angry", "surprised", "determined"],
               alias: { grumpy: "neutral", laughing: "happy", proud: "determined", shocked: "surprised", worried: "sad" } },
-  sterling: { name: "Sterling",           title: "Sterling Goldcrest III",  color: "#e0b020", voice: 380, side: "right", exprs: ["smug", "shocked", "angry", "sad"] },
+  sterling: { name: "Sterling",           title: "Sterling Goldcrest III",  color: "#e0b020", voice: 380, side: "right",
+              exprs: ["neutral", "happy", "sad", "angry", "surprised", "determined"],
+              alias: { smug: "neutral", shocked: "surprised", worried: "sad", proud: "determined" } },
   penny:    { name: "Penny",              title: "Star League Reporter",    color: "#e05a8a", voice: 640, side: "right", exprs: ["neutral", "excited", "surprised"] },
   stranger: { name: "???",                title: "",                        color: "#4a2a6a", voice: 110, side: "right", art: "coach13", silhouette: true, exprs: ["determined"] },
 
   // ----- Sunny Shores -----
-  kai:      { name: "Kai",                title: "Sunny Shores Champion",   color: "#ff9a3a", voice: 300, side: "right", exprs: ["chill", "grin", "serious", "impressed"] },
+  kai:      { name: "Kai",                title: "Sunny Shores Champion",   color: "#ff9a3a", voice: 300, side: "right",
+              exprs: ["neutral", "happy", "sad", "angry", "surprised", "determined"],
+              alias: { chill: "neutral", grin: "happy", serious: "determined", impressed: "surprised", shocked: "surprised" } },
   coral:    { name: "Coral",              title: "Kai's Little Sister",     color: "#ff7a5a", voice: 560, side: "right", art: "coach02", shirt: "#ff7a5a", exprs: ["determined"] },
   // (route coaches use the general coach pictures for now, shirts in their team colours)
   pip:      { name: "Pip",                title: "Rookie Coach",            color: "#3fb3e0", voice: 700, side: "right", art: "coach06", shirt: "#3fb3e0", exprs: ["determined"] },
