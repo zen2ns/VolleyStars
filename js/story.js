@@ -1,5 +1,5 @@
 // =====================================================================
-//  VolleyStars story mode data: 5 regions. Region 1 is a full chapter (js/chapters/ch1_sunny.js);
+//  VolleyStars story mode data: 5 regions. Regions 1-2 are full chapters (js/chapters/);
 //  the others are still placeholder battle lists (last battle = championship).
 //  All teams are tentative: edit freely as new creatures arrive.
 //  team = creature id for each court position (1 serves first, 2-4 front row, 5-6 back row).
@@ -28,7 +28,7 @@ function storyTokens(r, champion, firstTime) {
 }
 
 // Bump this when a region's battle list changes shape (old saves get moved over).
-const REGION_LAYOUT = "ch1";
+const REGION_LAYOUT = "ch2";
 
 // A story chapter (js/chapters/) becomes a region: teams are built from each coach's rules.
 function chapterRegion(ch) {
@@ -45,18 +45,7 @@ function chapterRegion(ch) {
 
 const REGIONS = [
   chapterRegion(CHAPTER_SUNNY),
-  {
-    name: "Thornwood", color: "#7be07b",
-    blurb: "Tangled forests full of claws, beetles and thorns.",
-    wild: { D: 5, C: 6, B: 1 },
-    battles: [
-      { name: "Mossy Paws", logo: "paw", color: "#4f9e44", ult: "comboStar", team: { 1: "moofle", 2: "toxipine", 3: "drylion", 4: "felimelon", 5: "frostone", 6: "lochlo" } },
-      { name: "Beetle Brigade", logo: "beetle", color: "#7a4fd0", ult: "nuclear", team: { 1: "zaplet", 2: "carabix", 3: "felimelon", 4: "carabix", 5: "drylion", 6: "toxipine" } },
-      { name: "Leafy League", logo: "leaf", color: "#33a852", ult: "fortress", team: { 1: "frillet", 2: "obsision", 3: "carabix", 4: "drylion", 5: "drylion", 6: "timbolt" } },
-      { name: "Thicket Thumpers", logo: "mushroom", color: "#b0603a", ult: "nuclear", team: { 1: "lochlo", 2: "rexlet", 3: "toxipine", 4: "toxipine", 5: "malull", 6: "felimelon" } },
-      { name: "Thornwood Guardians", logo: "shield", color: "#2a7a46", champion: true, ult: "fortress", team: { 1: "bramblet", 2: "carabix", 3: "carabix", 4: "felimelon", 5: "drylion", 6: "bramblet" } },
-    ],
-  },
+  chapterRegion(CHAPTER_THORN),
   {
     name: "Gloom Marsh", color: "#b14dff",
     blurb: "Foggy bogs where poison and pumpkins lurk.",
@@ -70,8 +59,8 @@ const REGIONS = [
     ],
   },
   {
-    name: "Riptide Reef", color: "#4fc3ff",
-    blurb: "Fast currents and slippery, powerful swimmers.",
+    name: "Frostwater Bay", color: "#4fc3ff",
+    blurb: "An icy pirate harbour. Fast currents and slippery, powerful swimmers.",
     wild: { B: 6, A: 3 },
     battles: [
       { name: "Coral Kids", logo: "fish", color: "#e85a7a", ult: "comboStar", team: { 1: "arbur", 2: "rokanock", 3: "aquivern", 4: "aquero", 5: "desacti", 6: "aquero" } },

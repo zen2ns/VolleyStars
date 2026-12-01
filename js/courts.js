@@ -23,7 +23,7 @@ const STORY_COURTS = [
   ["classic", "beach", "beach", "beach"],         // Sunny Shores (battle 1 stays on the classic floor)
   ["grass", "grass", "grass", "grass"],            // Thornwood
   ["space", "candy", "space", "space"],            // Gloom Marsh (Pumpkin Patch plays on candy)
-  ["ice", "ice", "ice", "ice"],                    // Riptide Reef
+  ["ice", "ice", "ice", "ice"],                    // Frostwater Bay
   ["mountain", "lava", "mountain", "lava"],        // Magma Summit
 ];
 function storyCourt(region, battle) {

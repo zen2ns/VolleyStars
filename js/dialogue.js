@@ -26,6 +26,11 @@ const Dialogue = (() => {
     sunset:  "linear-gradient(#3a2a6a 0 20%, #8a3a7a 20% 38%, #e8646a 38% 52%, #ffb35a 52% 60%, #2f6aa8 60% 70%, #f0d090 70%)",
     stadium: "linear-gradient(#1a1f3a 0 30%, #2a3060 30% 55%, #c9973f 55% 60%, #d4a860 60%)",
     night:   "linear-gradient(#0a0c20 0 50%, #151a38 50% 70%, #26305a 70%)",
+    // Thornwood (placeholders until the art exists: assets/backgrounds/<name>.png)
+    forest:  "linear-gradient(#9fd8a0 0 22%, #3f8a4a 22% 50%, #2e6a3a 50% 72%, #7a5a34 72% 78%, #4f8a3a 78%)",
+    camp:    "linear-gradient(#a8dcf0 0 30%, #4f9a50 30% 52%, #c8a060 52% 60%, #e8c890 60% 64%, #6aaa4a 64%)",
+    grove:   "linear-gradient(#ffe6a0 0 18%, #8acb6a 18% 40%, #3f8a46 40% 66%, #2a5a30 66%)",
+    forest_night: "linear-gradient(#0c0a20 0 30%, #1a2238 30% 52%, #142a24 52% 75%, #0e1c18 75%)",
     black:   "#000",
   };
   const bgCss = (name) => {
@@ -93,6 +98,7 @@ const Dialogue = (() => {
     el.dataset.who = who; el.dataset.expr = asked;
     el.style.setProperty("--pc", colorOf(who));
     el.classList.add("pt-frame");
+    el.classList.toggle("pt-silhouette", !!c.silhouette); // hooded strangers: just a dark outline
     tryNext(0);
   }
 
@@ -227,7 +233,7 @@ const Dialogue = (() => {
               break;
             }
             case "shake": U.root.classList.remove("shake"); void U.root.offsetWidth; U.root.classList.add("shake"); Sound.play("block"); break;
-            case "flash": U.root.classList.remove("flash"); void U.root.offsetWidth; U.root.classList.add("flash"); break;
+            case "flash": U.root.classList.remove("dlg-flash"); void U.root.offsetWidth; U.root.classList.add("dlg-flash"); break;
             case "sfx": Sound.play(a[0]); break;
             case "wait": U.box.classList.add("hidden"); waitTimer = setTimeout(step, Number(a[0]) || 500); return;
             case "card": {

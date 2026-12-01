@@ -8,6 +8,7 @@
 //    signature: ["frillet"],       always on the team if that Star exists (first = captain)
 //    need: { setter: 1, spiker: 2 }, at least this many of a class
 //    copies: 2,                    most copies of one Star (default 2)
+//    exclude: ["desacti"],         never field these Stars
 //    fixed: { 1: "moofle", ... }   optional exact lineup (skips the rules)
 //  }
 //  The same coach always fields the same team (it's seeded by the battle),
@@ -38,10 +39,12 @@ const StoryTeams = (() => {
     const rand = rng(hash(key + "|" + CREATURES.length));
     const copies = rule.copies || 2;
     const ranks = rule.ranks || ["D"];
-    let pool = CREATURES.filter((c) => ranks.includes(c.rank));
+    const banned = new Set(rule.exclude || []);
+    const allowed = CREATURES.filter((c) => !banned.has(c.id));
+    let pool = allowed.filter((c) => ranks.includes(c.rank));
     if (pool.length < 3) { // not enough Stars of those ranks yet: allow anything up to the highest asked-for rank
       const top = Math.max(...ranks.map((r) => RANKS.indexOf(r)));
-      pool = CREATURES.filter((c) => RANKS.indexOf(c.rank) <= top);
+      pool = allowed.filter((c) => RANKS.indexOf(c.rank) <= top);
     }
     const tags = rule.tags || [];
     const liked = (c) => (c.tags || []).some((t) => tags.includes(t));
@@ -60,7 +63,7 @@ const StoryTeams = (() => {
     Object.entries(rule.need || {}).forEach(([cls, n]) => {
       while (picks.filter((c) => has(c, cls)).length < n && picks.length < 6) if (!pick(pool.filter((c) => has(c, cls)))) break;
     });
-    while (picks.length < 6) if (!pick(pool) && !pick(CREATURES)) break;
+    while (picks.length < 6) if (!pick(pool) && !pick(allowed)) break;
     return arrange(picks);
   }
 

@@ -233,6 +233,7 @@ gus(grumpy): It doesn't count.
       team: { ranks: ["C", "B"], copies: 1, need: { spiker: 2, setter: 1 } },
       skill: 0.12, // his Stars are great; his coaching is not
       ult: "nuclear",
+      noRecruit: "Sterling's butler scooped up every one of his Stars before you could blink.",
       scenes: {
         pre: `
 @bg beach
@@ -254,7 +255,13 @@ sterling(angry): You lot! What was that?! I told you to win!
 > His Stars don't look at him.
 player: Maybe they'd play better if you, um... talked to them?
 sterling(angry): I don't need advice from a farm kid! This was a fluke!
-sterling(smug): I'll see you at Kai's stadium. I'll have my Shore Badge before you even get there.
+> One of his Stars wanders toward you, curious.
+sterling(shocked): HEY! Hands off! Those are GOLDCREST Stars!
+@shake
+sterling(angry): Jeeves! The Stars! Into the limo! ALL of them!
+> A butler appears out of nowhere, scoops up every single Star, and the limo peels off down the beach.
+sterling(smug): I'll see you at Kai's stadium, Farm Kid! I'll have my Shore Badge before you even get there!
+> The limo gets stuck in the sand. It takes him ten minutes to leave.
 `,
         lose: `
 @right sterling smug

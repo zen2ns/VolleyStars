@@ -13,8 +13,9 @@
 //  voice: pitch of the talking blips (higher = squeakier).  side: where they stand.
 //  exprs: the expressions that have art (the first is the default).
 //  alias: extra words scenes can use, pointing at one of those pictures.
-//  art: use another folder's pictures (e.g. one of the general coaches "coach01".."coach10").
+//  art: use another folder's pictures (e.g. one of the general coaches "coach01".."coach20").
 //  shirt: repaint the blue shirt in this colour (their team colour).
+//  silhouette: show the picture as a dark outline (mystery characters).
 // =====================================================================
 
 const CAST = {
@@ -25,7 +26,7 @@ const CAST = {
               alias: { grumpy: "neutral", laughing: "happy", proud: "determined", shocked: "surprised", worried: "sad" } },
   sterling: { name: "Sterling",           title: "Sterling Goldcrest III",  color: "#e0b020", voice: 380, side: "right", exprs: ["smug", "shocked", "angry", "sad"] },
   penny:    { name: "Penny",              title: "Star League Reporter",    color: "#e05a8a", voice: 640, side: "right", exprs: ["neutral", "excited", "surprised"] },
-  stranger: { name: "???",                title: "",                        color: "#4a2a6a", voice: 110, side: "right", exprs: ["neutral"] },
+  stranger: { name: "???",                title: "",                        color: "#4a2a6a", voice: 110, side: "right", art: "coach13", silhouette: true, exprs: ["determined"] },
 
   // ----- Sunny Shores -----
   kai:      { name: "Kai",                title: "Sunny Shores Champion",   color: "#ff9a3a", voice: 300, side: "right", exprs: ["chill", "grin", "serious", "impressed"] },
@@ -37,6 +38,16 @@ const CAST = {
   mullet:   { name: "Cap'n Mullet",       title: "Old Fisherman",           color: "#2b6f96", voice: 170, side: "right", art: "coach05", shirt: "#2b6f96", exprs: ["determined"] },
   lou:      { name: "Lou",                title: "Lifeguard",               color: "#d93a3a", voice: 340, side: "right", art: "coach01", shirt: "#d93a3a", exprs: ["determined"] },
   brick:    { name: "Brick",              title: "Muscle Beach Regular",    color: "#c8612c", voice: 200, side: "right", art: "coach03", shirt: "#c8612c", exprs: ["determined"] },
+
+  // ----- Thornwood -----
+  fern:     { name: "Fern",               title: "Thornwood Champion",      color: "#2a9a56", voice: 600, side: "right", exprs: ["cheerful", "stern", "shocked", "sad", "proud", "determined"] },
+  hush:     { name: "Hush",               title: "Team Eclipse Agent",      color: "#5a2a8a", voice: 110, side: "right", art: "coach13", shirt: "#2a1846", exprs: ["determined"] },
+  juniper:  { name: "Juniper",            title: "Junior Ranger",           color: "#5aa04a", voice: 660, side: "right", art: "coach14", shirt: "#5aa04a", exprs: ["determined"] },
+  moss:     { name: "Moss",               title: "Hermit of Hollow Oak",    color: "#6a8a3a", voice: 130, side: "right", art: "coach17", shirt: "#6a8a3a", exprs: ["determined"] },
+  hazel:    { name: "Hazel",              title: "Beetle Scientist",        color: "#7a4fd0", voice: 560, side: "right", art: "coach18", shirt: "#7a4fd0", exprs: ["determined"] },
+  milo:     { name: "Milo",               title: "Moofle Fan Club President", color: "#e86aa0", voice: 720, side: "right", art: "coach12", shirt: "#e86aa0", exprs: ["determined"] },
+  bruno:    { name: "Bruno",              title: "Lumberjack",              color: "#b03a2e", voice: 160, side: "right", art: "coach15", shirt: "#b03a2e", exprs: ["determined"] },
+  willow:   { name: "Willow",             title: "Assistant Ranger",        color: "#3a7a5a", voice: 470, side: "right", art: "coach16", shirt: "#3a7a5a", exprs: ["determined"] },
 };
 
 const castOf = (id) => CAST[id] || { name: id, title: "", color: "#888", voice: 300, side: "right", exprs: ["neutral"] };

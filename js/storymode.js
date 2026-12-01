@@ -112,7 +112,7 @@ function renderBattleCard() {
   const coach = bt.coach ? castOf(bt.coach) : null;
   const first = storyTokens(r, !!bt.champion, true), again = storyTokens(r, !!bt.champion, false);
   const courtId = storyCourt(r, b);
-  const sprites = [...new Set(Object.values(bt.team))].map((id) => `<img src="${spriteSrc(byId(id).looks[0])}" alt="" title="${byId(id).name}">`).join("");
+  const sprites = [...new Set(Object.values(bt.team))].map((id) => `<img src="${spriteSrc(byId(id).looks[0])}" alt="" title="${bt.shadow ? "Shadow " : ""}${byId(id).name}"${bt.shadow ? ' class="shadowed"' : ""}>`).join("");
   const sceneKeys = ["pre", "win", "after"].filter((k) => bt.scenes && bt.scenes[k] && Story.seen(storySceneKey(r, b, k)));
   box.style.setProperty("--rc", reg.color);
   box.innerHTML = `
@@ -232,11 +232,20 @@ async function showStoryEnd(won) {
   const earned = storyTokens(r, !!bt.champion, wasNew);
   Story.addTokens(earned);
   $("endTitle").textContent = bt.champion ? `${reg.name} Champion! 🏆` : "Victory!";
-  $("endScore").innerHTML = `${escapeHtml(bt.name)}: ${M.score.player} – ${M.score.cpu}. Time to recruit!
-    <div class="token-earn"><span class="token-icon">★</span> +${earned} Star Tokens${wasNew ? "" : " (replay)"} · ${Story.tokens()} total</div>`;
+  const tokensLine = `<div class="token-earn"><span class="token-icon">★</span> +${earned} Star Tokens${wasNew ? "" : " (replay)"} · ${Story.tokens()} total</div>`;
+  const after = () => championRewards(r, b, wasNew);
+  if (bt.noRecruit) { // this coach won't let any of their Stars go (e.g. Sterling)
+    $("endScore").innerHTML = `${escapeHtml(bt.name)}: ${M.score.player} – ${M.score.cpu}. ${escapeHtml(bt.noRecruit)}${tokensLine}`;
+    $("playAgain").textContent = "Continue";
+    $("endSecond").textContent = "Back to the map";
+    const go = () => { $("endOverlay").classList.add("hidden"); after(); };
+    endAction = { first: go, second: go };
+    $("endOverlay").classList.remove("hidden");
+    return;
+  }
+  $("endScore").innerHTML = `${escapeHtml(bt.name)}: ${M.score.player} – ${M.score.cpu}. Time to recruit!${tokensLine}`;
   $("playAgain").textContent = "Recruit!";
   $("endSecond").textContent = "Skip recruiting";
-  const after = () => championRewards(r, b, wasNew);
   endAction = {
     first: () => { $("endOverlay").classList.add("hidden"); showDraft(bt, reg, after); },
     second: () => { $("endOverlay").classList.add("hidden"); after(); },
@@ -248,7 +257,10 @@ async function showStoryEnd(won) {
 function draftOffers(bt, reg) {
   const offers = [];
   // weighted by how many of each creature were on the team you beat
-  const pool = Object.values(bt.team);
+  // Stars listed in  noDraft  (e.g. ones going home to their old coach) are never offered
+  const keep = new Set(bt.noDraft || []);
+  let pool = Object.values(bt.team).filter((id) => !keep.has(id));
+  if (!pool.length) pool = Object.values(bt.team);
   const distinct = [...new Set(pool)];
   const pickFromTeam = () => {
     const left = pool.filter((id) => !offers.some((o) => o.id === id));
@@ -265,7 +277,7 @@ function draftOffers(bt, reg) {
   // a rare wildcard from the region's pool replaces one offer
   const chance = bt.champion ? STORY_DRAFT.champWildcardChance : STORY_DRAFT.wildcardChance;
   if (Math.random() < chance) {
-    const cands = CREATURES.filter((c) => reg.wild[c.rank] && !offers.some((o) => o.id === c.id));
+    const cands = CREATURES.filter((c) => reg.wild[c.rank] && !keep.has(c.id) && !offers.some((o) => o.id === c.id));
     if (cands.length) {
       const w = cands.map((c) => reg.wild[c.rank]);
       let roll = Math.random() * w.reduce((a, b) => a + b, 0), k = 0;
@@ -281,9 +293,9 @@ function showDraft(bt, reg, then) {
   const box = $("draftCards");
   box.innerHTML = "";
   $("draftTitle").textContent = bt.champion ? "Champion's Recruit Draft" : "Recruit Draft";
-  $("draftSub").textContent = bt.champion
+  $("draftSub").textContent = bt.draftText || (bt.champion
     ? "The champions are impressed. Pick one to join your team!"
-    : `Some of ${bt.name} want to join you. Pick one!`;
+    : `Some of ${bt.name} want to join you. Pick one!`);
   offers.forEach((o, i) => {
     const c = byId(o.id);
     const card = document.createElement("button");

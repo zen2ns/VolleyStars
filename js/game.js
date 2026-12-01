@@ -258,7 +258,7 @@ function setupOpponent() {
     const sk = storySkill(builder.region, builder.battle);
     builder.opp = {
       team: { ...bt.team }, looks: {}, ult: bt.ult, smart: sk.smart, timing: sk.timing,
-      name: bt.name, coach: bt.coach || null,
+      name: bt.name, coach: bt.coach || null, shadow: bt.shadow || null,
       tagline: `${bt.coach ? `Coach ${castOf(bt.coach).name} · ` : ""}${reg.name} · ${bt.champion ? "Regional Championship" : `Battle ${builder.battle + 1} of ${reg.battles.length}`}`,
     };
     return;
@@ -298,7 +298,8 @@ function renderOpponent() {
     cell.className = "bcell filled opp-cell";
     const src = spriteSrc(c.looks[o.looks[p] || 0] || c.looks[0]);
     const flip = sizeStyle(c, (c.faces || "left") === "right");
-    cell.innerHTML = `<span class="pos-num">${p}</span><img src="${src}" alt=""${flip}><div class="cname">${rankHTML(c)} ${c.name}</div>`;
+    const sh = isShadowAt(o.shadow, p);
+    cell.innerHTML = `<span class="pos-num">${p}</span><img src="${src}" alt=""${flip}${sh ? ' class="shadowed"' : ""}><div class="cname">${rankHTML(c)} ${sh ? "Shadow " : ""}${c.name}</div>`;
     attachTooltip(cell, () => c);
     grid.appendChild(cell);
   });
@@ -405,11 +406,13 @@ function sizeOf(c) {
 }
 
 const elOf = new Map(); // creature instance -> its element on court
+// Shadow Stars (Team Eclipse): a battle's  shadow: true  (whole team) or  shadow: [2, 4]  (those spots)
+function isShadowAt(shadow, p) { return shadow === true || (Array.isArray(shadow) && shadow.includes(+p)); }
 
 function startMatch() {
   const o = builder.opp;
   const cpuAt = {};
-  Rules.POSITIONS.forEach((p) => { cpuAt[p] = Rules.makeInstance(byId(o.team[p]), o.looks[p] || 0); });
+  Rules.POSITIONS.forEach((p) => { cpuAt[p] = Rules.makeInstance(byId(o.team[p]), o.looks[p] || 0); cpuAt[p].shadow = isShadowAt(o.shadow, p); });
   const at = {};
   Rules.POSITIONS.forEach((p) => {
     const base = byId(builder.slots[p]);
@@ -528,7 +531,7 @@ function buildCourt() {
       const el = document.createElement("div");
       // face the net: player team looks right, CPU team looks left
       const facesLeft = (c.faces || "left") === "left";
-      el.className = `crt ${side}` + ((side === "player") === facesLeft ? " flip" : "");
+      el.className = `crt ${side}` + ((side === "player") === facesLeft ? " flip" : "") + (c.shadow ? " shadowed" : "");
       el.innerHTML = `<div class="badge-fx"></div><div class="shadow"></div><div class="jumper"><div class="bob"><img src="${spriteSrc(c.img)}" alt="${c.name}"></div></div><div class="tag">${c.name}</div>`;
       const size = sizeOf(c);
       el.style.width = 7.5 * size + "%";

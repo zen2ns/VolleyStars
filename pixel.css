@@ -206,7 +206,7 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 24px; background: v
 .dlg.overlay .dlg-bg { background: #0009 !important; }
 .dlg.shake { animation: dlgShake 0.3s steps(6); }
 @keyframes dlgShake { 0%, 100% { transform: none; } 20% { transform: translate(-9px, 3px); } 40% { transform: translate(9px, -3px); } 60% { transform: translate(-6px, 0); } 80% { transform: translate(6px, 3px); } }
-.dlg.flash::after { content: ""; position: absolute; inset: 0; background: #fff; animation: dlgFlash 0.4s steps(4) forwards; pointer-events: none; }
+.dlg.dlg-flash::after { content: ""; position: absolute; inset: 0; background: #fff; animation: dlgFlash 0.4s steps(4) forwards; pointer-events: none; }
 @keyframes dlgFlash { to { opacity: 0; } }
 
 /* portraits: a framed window per speaker, tinted in their colour, sitting on the dialogue box */
@@ -379,3 +379,15 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 24px; background: v
 .dlg:not(.overlay) { background: #000; }
 .dlg:not(.overlay) .dlg-frame { inset: auto; left: 50%; top: 50%; width: 1920px; height: 1080px;
   transform: translate(-50%, -50%) scale(var(--dk, 1)); overflow: hidden; }
+
+/* ---------- Shadow Stars (Team Eclipse) ----------
+   Placeholder look until proper shadow recolors are drawn: dark violet, faint glow. */
+.crt.shadowed .bob, img.shadowed {
+  filter: brightness(0.5) saturate(0.3) sepia(0.7) hue-rotate(215deg) saturate(2.4) contrast(1.15)
+          drop-shadow(0 0 2px #b77cff) drop-shadow(0 0 5px #6a2cff99);
+}
+.crt.shadowed .tag { filter: hue-rotate(275deg) brightness(0.75) saturate(1.3); }
+.crt.shadowed .shadow { background: radial-gradient(#5a2aa0aa, transparent 70%); }
+
+/* mystery characters (cast "silhouette"): a black cut-out with a faint violet glow */
+.pt-silhouette .pt-img { filter: brightness(0) drop-shadow(0 0 4px #8a4aff) drop-shadow(0 0 10px #5a2aa088); }

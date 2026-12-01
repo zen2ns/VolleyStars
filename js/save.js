@@ -36,10 +36,15 @@ const Story = (() => {
     const saved = JSON.parse(localStorage.getItem(KEY) || "null");
     if (saved && saved.v === 1) s = { ...fresh(), ...saved };
     // the first region grew from 5 battles to a full chapter: a cleared region stays cleared
+    // regions that became full chapters: a cleared region stays cleared, a half-done placeholder starts fresh
     if (s.storyLayout !== REGION_LAYOUT) {
       if (s.storyLayout === undefined) {
         const OLD = 5;
         s.progress = REGIONS.map((reg, r) => ((s.progress[r] || 0) >= OLD ? reg.battles.length : Math.min(s.progress[r] || 0, reg.battles.length - 1)));
+      }
+      if (s.storyLayout === undefined || s.storyLayout === "ch1") { // Thornwood: 5 placeholder battles -> chapter 2
+        const p = s.progress[1] || 0;
+        s.progress[1] = p >= 5 ? REGIONS[1].battles.length : 0;
       }
       s.storyLayout = REGION_LAYOUT;
     }
