@@ -119,6 +119,12 @@ $("shopTabCourts").addEventListener("click", () => { shopTab = "courts"; Sound.p
 function renderLocker() {
   const t = Story.teamInfo();
   $("teamNameInput").value = t.name;
+  // you, the coach
+  const me = Story.coach();
+  if (document.activeElement !== $("coachNameInput")) $("coachNameInput").value = me.name === "Coach" ? "" : me.name;
+  $("lookBoy").classList.toggle("on", me.look === "boy");
+  $("lookGirl").classList.toggle("on", me.look === "girl");
+  Dialogue.portrait($("coachPortrait"), "player", "happy");
   $("lockerPreview").innerHTML = logoCard(t.logo, t.color, "big") + `<b>${escapeHtml(t.name)}</b>`;
   // colors
   const cols = $("colorSwatches");
@@ -173,3 +179,7 @@ $("teamNameInput").addEventListener("input", (e) => {
   Story.setTeamInfo("name", v.trim() || "My Team");
   $("lockerPreview").querySelector("b").textContent = v.trim() || "My Team";
 });
+
+$("coachNameInput").addEventListener("input", () => { Story.setCoach("name", $("coachNameInput").value); });
+$("lookBoy").addEventListener("click", () => { Story.setCoach("look", "boy"); Sound.play("click"); renderLocker(); });
+$("lookGirl").addEventListener("click", () => { Story.setCoach("look", "girl"); Sound.play("click"); renderLocker(); });

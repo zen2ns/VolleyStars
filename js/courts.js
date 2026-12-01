@@ -27,8 +27,10 @@ const STORY_COURTS = [
   ["mountain", "lava", "mountain", "lava"],        // Magma Summit
 ];
 function storyCourt(region, battle) {
-  const b = REGIONS[region] && REGIONS[region].battles[battle];
+  const reg = REGIONS[region], b = reg && reg.battles[battle];
+  if (b && b.court) return b.court;
   if (b && b.champion) return "royal";
+  if (reg && reg.chapter && reg.chapter.court) return reg.chapter.court;
   return (STORY_COURTS[region] || [])[battle] || "classic";
 }
 

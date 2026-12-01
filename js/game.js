@@ -256,7 +256,8 @@ function setupOpponent() {
     const sk = storySkill(builder.region, builder.battle);
     builder.opp = {
       team: { ...bt.team }, looks: {}, ult: bt.ult, smart: sk.smart, timing: sk.timing,
-      name: bt.name, tagline: `${reg.name} · ${bt.champion ? "Regional Championship" : `Battle ${builder.battle + 1} of 5`}`,
+      name: bt.name, coach: bt.coach || null,
+      tagline: `${bt.coach ? `Coach ${castOf(bt.coach).name} · ` : ""}${reg.name} · ${bt.champion ? "Regional Championship" : `Battle ${builder.battle + 1} of ${reg.battles.length}`}`,
     };
     return;
   }
@@ -469,9 +470,9 @@ function beginMatch(cfg) {
   updateUltHUD();
   refreshControls();
   if (M.mode === "story") {
-    const champ = REGIONS[M.region].battles[M.battle].champion;
-    M.pointsToWin = champ ? 7 : 3;
-    M.winBy = champ ? 2 : 1;
+    const sbt = REGIONS[M.region].battles[M.battle];
+    M.pointsToWin = sbt.points || (sbt.champion ? 7 : 3);
+    M.winBy = M.pointsToWin >= 7 ? 2 : 1;
   } else if (M.online) {
     M.pointsToWin = cfg.points;
     M.winBy = cfg.points >= 7 ? 2 : 1;
@@ -1320,6 +1321,7 @@ function ultFx(side, u) {
   updateStatus();
   Sound.play("ult");
   popAt(side === "player" ? 27 : 73, 18, CONFIG.ultimates[u].name + "!", "ult");
+  StoryBarks.say(side === "player" ? "ultYou" : "ultThem");
   log(`<span class="abil">${side === "player" ? "You" : escapeHtml(oppName())} unleashed ${CONFIG.ultimates[u].name}!</span>`);
   flash(u === "fortress" ? "#7ab8ff" : u === "comboStar" ? "#ffe066" : "#ffffff");
   if (u === "fortress") {
@@ -1713,6 +1715,7 @@ async function intro() {
 async function matchLoop(token) {
   try {
     await intro();
+    StoryBarks.start();
     while (true) {
       const { winner, reason } = await playRally();
       checkAlive(token);
@@ -1729,6 +1732,7 @@ async function matchLoop(token) {
       clearRallyFx();
       updateScore();
       updateStatus();
+      StoryBarks.point(winner);
       log(`<span class="point">Point ${winner === "player" ? "YOU" : escapeHtml(oppName())}: ${reason} (${M.score.player}–${M.score.cpu})</span>`);
       Sound.play("whistle");
       setTimeout(() => Sound.play(winner === "player" ? "cheer" : "lose"), 250);
@@ -1755,6 +1759,8 @@ async function matchLoop(token) {
       }
       // online: the host's copy of the match is the reference; the guest checks it still matches
       if (M.online) { M.rally++; await Online.rallySync(token); checkAlive(token); }
+      await StoryBarks.between(); // a Champion's big line pauses here
+      checkAlive(token);
     }
   } catch (e) {
     if (!(e instanceof Abort)) throw e;
@@ -2161,6 +2167,7 @@ async function playRally() {
         return { winner: other(side), reason: `${sideWord(side)} ${hc.name}'s spike went out` };
       }
       if (res.blocked) {
+        StoryBarks.say(side === "player" ? "blockThem" : "blockYou");
         const blocker = O.at[res.blockerPos];
         const bp = headPt(other(side), res.blockerPos);
         const leapt = Rules.lane(other(side), res.blockerPos) !== Rules.lane(other(side), action.target) && blocker.active.id === "leapBlock";

@@ -40,6 +40,7 @@ const Tutorial = (() => {
     if (!(t instanceof Element)) return false;
     if (ui && ui.bubble.contains(t)) return true;
     if (t.closest("#fsBtn")) return true; // fullscreen always works
+    if (t.closest("#dialogue")) return true; // story scenes are clicked through
     return allow.some((sel) => t.closest(sel));
   }
   function guard(e) {
@@ -109,6 +110,7 @@ const Tutorial = (() => {
   // ---------- running the steps ----------
   function tick() {
     if (!active) return;
+    if (typeof Dialogue !== "undefined" && Dialogue.active()) { show(null); return; } // a story scene is playing
     // skip over steps that are already done
     while (idx < steps.length && steps[idx].done && steps[idx].done()) idx++;
     if (idx >= steps.length) { finish(); return; }
@@ -242,9 +244,13 @@ const Tutorial = (() => {
         ready: () => visible("customize"),
         text: `Open the <b>Locker Room</b>.`,
         done: () => visible("locker") },
-      { key: "name", dim: true, target: ".locker-team", allow: [".locker-team"], pad: 6,
+      { key: "coach", dim: true, target: ".coach-section", allow: [".coach-section"], pad: 6,
         ready: () => visible("locker"),
-        text: `Give your team a <b>name</b>, then pick a <b>color</b> and a <b>logo</b>. Other teams will see them when you play.`,
+        text: `First, who are <b>you</b>? Type in <b>your name</b> and pick your look. You're the new coach!`,
+        buttons: [{ label: "Next", go: () => next() }] },
+      { key: "name", dim: true, target: ".team-section", allow: [".team-section"], pad: 6,
+        ready: () => visible("locker"),
+        text: `Now your <b>team</b>. Give it a <b>name</b>, a <b>color</b> and a <b>logo</b>. Other coaches will see them, and your shirt matches the color!`,
         buttons: [{ label: "Done ✓", go: () => { showScreen("menu"); next(); } }] },
 
       { key: "story", dim: true, target: "#menuStory", allow: ["#menuStory"],
@@ -254,8 +260,8 @@ const Tutorial = (() => {
       { key: "collection", dim: true, target: ".collection-panel", ready: () => visible("story"),
         text: `These are <b>your Stars</b>. In Story you can only field Stars you own. You'll win more by recruiting them from teams you beat.`,
         buttons: [{ label: "Next", go: () => next() }] },
-      { key: "battle1", dim: true, target: ".path-node.open", allow: [".path-node.open"], ready: () => visible("story"),
-        text: `Story has <b>5 regions</b> with 5 battles each, and a Champion at the end of each one. Click <b>Battle 1</b>.`,
+      { key: "battle1", dim: true, target: "#battleGo", allow: ["#battleGo"], ready: () => visible("story"),
+        text: `Story has <b>5 regions</b>, each with a <b>Champion</b> at the end. Beat all five to reach the Grand Cup! Your first battle is ready: click <b>Challenge!</b>`,
         done: () => visible("builder") || visible("match") },
 
       { key: "grid", dim: true, target: ".court-preview", ready: () => visible("builder"),

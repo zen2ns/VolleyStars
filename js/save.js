@@ -16,6 +16,9 @@ const Story = (() => {
       ult: null,
     },
     recruits: 0,
+    coachName: "",                        // your name in the story
+    coachLook: "boy",                     // "boy" | "girl" (portraits)
+    seen: {},                             // story scenes already played
     tokens: 0,                            // Star Tokens, earned by winning story fights
     skinsOwned: [],                       // bought recolors, as "creatureId:recolorId"
     skins: {},                            // equipped recolor per creature id (missing = default look)
@@ -32,6 +35,14 @@ const Story = (() => {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "null");
     if (saved && saved.v === 1) s = { ...fresh(), ...saved };
+    // the first region grew from 5 battles to a full chapter: a cleared region stays cleared
+    if (s.storyLayout !== REGION_LAYOUT) {
+      if (s.storyLayout === undefined) {
+        const OLD = 5;
+        s.progress = REGIONS.map((reg, r) => ((s.progress[r] || 0) >= OLD ? reg.battles.length : Math.min(s.progress[r] || 0, reg.battles.length - 1)));
+      }
+      s.storyLayout = REGION_LAYOUT;
+    }
   } catch (e) { /* no save yet */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
   save();
@@ -42,7 +53,8 @@ const Story = (() => {
     collection: () => ({ ...s.collection }),
     add(id) { s.collection[id] = (s.collection[id] || 0) + 1; s.recruits++; save(); },
     progress: (r) => s.progress[r] || 0,
-    regionOpen: (r) => r === 0 || (s.progress[r - 1] || 0) >= 5,
+    regionOpen: (r) => r === 0 || (s.progress[r - 1] || 0) >= REGIONS[r - 1].battles.length,
+    regionDone: (r) => (s.progress[r] || 0) >= REGIONS[r].battles.length,
     battleOpen: (r, b) => Story.regionOpen(r) && b <= (s.progress[r] || 0),
     beat(r, b) { if (b + 1 > (s.progress[r] || 0)) { s.progress[r] = b + 1; save(); } },
     ults: () => [...s.ults],
@@ -71,6 +83,10 @@ const Story = (() => {
     skin: (cid) => (s.skins || {})[cid] || null,
     equipSkin(cid, rid) { if (rid) s.skins[cid] = rid; else delete s.skins[cid]; save(); },
     teamInfo: () => ({ name: s.teamName, logo: s.teamLogo, color: s.teamColor }),
+    coach: () => ({ name: (s.coachName || "").trim() || "Coach", look: s.coachLook === "girl" ? "girl" : "boy" }),
+    setCoach(k, v) { if (k === "name") s.coachName = String(v).slice(0, 16); if (k === "look") s.coachLook = v === "girl" ? "girl" : "boy"; save(); },
+    seen: (id) => !!(s.seen || {})[id],
+    markSeen(id) { s.seen = { ...(s.seen || {}), [id]: true }; save(); },
     setTeamInfo(k, v) { s["team" + k[0].toUpperCase() + k.slice(1)] = v; save(); },
   };
 })();

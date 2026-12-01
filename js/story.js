@@ -1,5 +1,6 @@
 // =====================================================================
-//  VolleyStars story mode data: 5 regions x 5 battles (battle 5 = championship).
+//  VolleyStars story mode data: 5 regions. Region 1 is a full chapter (js/chapters/ch1_sunny.js);
+//  the others are still placeholder battle lists (last battle = championship).
 //  All teams are tentative: edit freely as new creatures arrive.
 //  team = creature id for each court position (1 serves first, 2-4 front row, 5-6 back row).
 //  CPU skill rises automatically across the 25 battles (see storySkill below).
@@ -26,20 +27,24 @@ function storyTokens(r, champion, firstTime) {
   return firstTime ? full : Math.max(1, Math.round(full * STAR_TOKENS.replayShare));
 }
 
+// Bump this when a region's battle list changes shape (old saves get moved over).
+const REGION_LAYOUT = "ch1";
+
+// A story chapter (js/chapters/) becomes a region: teams are built from each coach's rules.
+function chapterRegion(ch) {
+  return {
+    id: ch.id, name: ch.name, color: ch.color, blurb: ch.blurb, wild: ch.wild, chapter: ch,
+    battles: ch.battles.map((b) => {
+      const bt = { ...b, teamRule: b.team };
+      delete bt.team;
+      Object.defineProperty(bt, "team", { enumerable: true, get: () => StoryTeams.team(bt.teamRule, ch.id + ":" + bt.id) });
+      return bt;
+    }),
+  };
+}
+
 const REGIONS = [
-  {
-    name: "Sunny Shores", color: "#ffcc66",
-    blurb: "Warm sand, gentle waves, and beginner teams.",
-    // wildcard pool: how likely each rank is (ranks with no weight never show up here)
-    wild: { D: 10, C: 1 },
-    battles: [
-      { name: "Tide Pool Tots", logo: "drop", color: "#3fb3e0", ult: null, team: { 1: "frillet", 2: "embake", 3: "frillet", 4: "moofle", 5: "frillet", 6: "frillet" } },
-      { name: "Beach Bums", logo: "sun", color: "#e8a317", ult: null, team: { 1: "moofle", 2: "obsision", 3: "stook", 4: "frillet", 5: "moofle", 6: "zaplet" } },
-      { name: "Sandcastle Crew", logo: "castle", color: "#c9973f", ult: null, team: { 1: "malull", 2: "embake", 3: "toxipine", 4: "rexlet", 5: "moofle", 6: "frillet" } },
-      { name: "Shoreline Spikers", logo: "wave", color: "#2b8fc9", ult: "comboStar", team: { 1: "moofle", 2: "embake", 3: "obsision", 4: "rexlet", 5: "zaplet", 6: "malull" } },
-      { name: "Shore Champions", logo: "crown", color: "#e8622c", champion: true, ult: "comboStar", team: { 1: "aquero", 2: "embake", 3: "stook", 4: "aquero", 5: "frillet", 6: "moofle" } },
-    ],
-  },
+  chapterRegion(CHAPTER_SUNNY),
   {
     name: "Thornwood", color: "#7be07b",
     blurb: "Tangled forests full of claws, beetles and thorns.",
@@ -90,10 +95,13 @@ const REGIONS = [
   },
 ];
 
-// CPU skill for a battle: rises smoothly over all 25 battles, a little extra for champions
+// CPU skill for a battle: rises smoothly over the whole story, a little extra for champions.
+// A battle can set its own with  skill: 0.3
 function storySkill(region, battle) {
-  const k = region * 5 + battle; // 0..24
-  const champ = battle === 4 ? 0.06 : 0;
-  const smart = Math.min(0.95, 0.05 + 0.82 * (k / 24) + champ);
+  const bt = REGIONS[region].battles[battle];
+  const before = REGIONS.slice(0, region).reduce((n, r) => n + r.battles.length, 0);
+  const total = REGIONS.reduce((n, r) => n + r.battles.length, 0) - 1;
+  let smart = Math.min(0.95, 0.05 + 0.82 * ((before + battle) / total) + (bt.champion ? 0.06 : 0));
+  if (typeof bt.skill === "number") smart = bt.skill;
   return { smart, timing: Math.min(0.9, smart * 0.92) };
 }

@@ -163,5 +163,11 @@ const Sound = (() => {
     try { localStorage.setItem("vs-music", on ? "on" : "off"); } catch (e) {}
     applyGains();
   }
-  return { play, setSfx, setMusic, setVolumes, get sfxOn() { return sfxOn; }, get musicOn() { return musicOn; } };
+  // a tiny "talking" blip for dialogue, pitched per character (Animal Crossing style)
+  function blip(freq = 300) {
+    if (!ctx || !sfxOn) return;
+    const f = freq * (0.92 + Math.random() * 0.16);
+    tone(f, 0.045, { type: "square", vol: 0.05, slideTo: f * 1.08, out: sfxGain });
+  }
+  return { play, blip, setSfx, setMusic, setVolumes, get sfxOn() { return sfxOn; }, get musicOn() { return musicOn; } };
 })();
