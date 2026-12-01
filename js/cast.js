@@ -27,7 +27,9 @@ const CAST = {
   sterling: { name: "Sterling",           title: "Sterling Goldcrest III",  color: "#e0b020", voice: 380, side: "right",
               exprs: ["neutral", "happy", "sad", "angry", "surprised", "determined"],
               alias: { smug: "neutral", shocked: "surprised", worried: "sad", proud: "determined" } },
-  penny:    { name: "Penny",              title: "Star League Reporter",    color: "#e05a8a", voice: 640, side: "right", exprs: ["neutral", "excited", "surprised"] },
+  penny:    { name: "Penny",              title: "Star League Reporter",    color: "#e05a8a", voice: 640, side: "right",
+              exprs: ["neutral", "happy", "sad", "angry", "surprised", "determined"],
+              alias: { excited: "happy", shocked: "surprised", worried: "sad" } },
   stranger: { name: "???",                title: "",                        color: "#4a2a6a", voice: 110, side: "right", art: "coach13", silhouette: true, exprs: ["determined"] },
 
   // ----- Sunny Shores -----
