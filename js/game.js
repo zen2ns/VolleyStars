@@ -35,16 +35,18 @@ function tooltipHTML(c) {
     `<div class="tip-ab"><i>Active · ${c.active.name}:</i> ${c.active.text}</div>` + live;
 }
 function attachTooltip(el, getCreature) {
-  el.addEventListener("mouseenter", () => {
+  const move = (e) => {
+    tip.style.left = Math.min(View.x(e.clientX) + 14, View.w - 235) + "px";
+    tip.style.top = Math.min(View.y(e.clientY) + 14, View.h - 220) + "px";
+  };
+  el.addEventListener("mouseenter", (e) => {
     const c = getCreature();
     if (!c) return;
     tip.innerHTML = tooltipHTML(c);
+    move(e);
     tip.classList.remove("hidden");
   });
-  el.addEventListener("mousemove", (e) => {
-    tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 235) + "px";
-    tip.style.top = Math.min(e.clientY + 14, window.innerHeight - 220) + "px";
-  });
+  el.addEventListener("mousemove", move);
   el.addEventListener("mouseleave", () => tip.classList.add("hidden"));
 }
 
@@ -717,7 +719,7 @@ const FX_NAMES = [
 FX_NAMES.forEach((n) => { const i = new Image(); i.src = `assets/fx/${n}.png`; }); // preload
 
 function fxScale() {
-  const w = $("court").getBoundingClientRect().width || 1000;
+  const w = $("court").offsetWidth || 1000;
   return Math.max(1, Math.round(w / 650));
 }
 // Play a sprite sheet at (x%, y%) of the court. anchor "center" or "bottom" (bottom sits on the point).
@@ -1116,7 +1118,7 @@ async function spikeWindup(side, pos, kind) {
   const j = jumperOf(side, pos);
   const h = headPt(side, pos);
   const color = WAVE_COLOR[kind] || "#ffd65c";
-  const r = $("court").getBoundingClientRect();
+  const r = { width: $("court").offsetWidth, height: $("court").offsetHeight };
   const toPx = (dx, dy) => [(dx * r.width) / 100, (dy * r.height) / 100];
   Sound.play("ult");
 

@@ -81,20 +81,20 @@ const Tutorial = (() => {
     const target = view.target && [...document.querySelectorAll(view.target)].find((el) => el.offsetParent !== null);
     ui.dim.classList.toggle("hidden", !view.dim || !!target);
     if (view.dim && target) {
-      const r = target.getBoundingClientRect(), pad = view.pad ?? 8;
+      const r = View.rect(target), pad = view.pad ?? 8;
       Object.assign(ui.hole.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + 2 * pad + "px", height: r.height + 2 * pad + "px" });
       ui.hole.classList.remove("hidden");
     } else ui.hole.classList.add("hidden");
     place(view.place || "auto", target);
   }
   function place(where, target) {
-    const b = ui.bubble, vw = window.innerWidth, vh = window.innerHeight;
+    const b = ui.bubble, vw = View.w, vh = View.h;
     const bw = b.offsetWidth, bh = b.offsetHeight, gap = 18;
     let x = (vw - bw) / 2, y = (vh - bh) / 2;
     if (where === "top") y = 10;
     else if (where === "bottom") y = vh - bh - 10;
     else if (where === "auto" && target) {
-      const r = target.getBoundingClientRect();
+      const r = View.rect(target);
       x = r.left + r.width / 2 - bw / 2;
       if (r.bottom + gap + bh < vh) y = r.bottom + gap;
       else if (r.top - gap - bh > 0) y = r.top - gap - bh;
