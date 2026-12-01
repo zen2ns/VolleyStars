@@ -260,7 +260,11 @@ const Tutorial = (() => {
       { key: "collection", dim: true, target: ".collection-panel", ready: () => visible("story"),
         text: `These are <b>your Stars</b>. In Story you can only field Stars you own. You'll win more by recruiting them from teams you beat.`,
         buttons: [{ label: "Next", go: () => next() }] },
-      { key: "battle1", dim: true, target: "#battleGo", allow: ["#battleGo"], ready: () => visible("story"),
+      { key: "battle1", dim: true, target: "#battleGo", allow: ["#battleGo", ".stop.open"],
+        ready: () => {
+          if (visible("story") && !$("battleGo")) { storyPick = null; renderStory(); } // always land on the playable battle
+          return visible("story") && !!$("battleGo");
+        },
         text: `Story has <b>5 regions</b>, each with a <b>Champion</b> at the end. Beat all five to reach the Grand Cup! Your first battle is ready: click <b>Challenge!</b>`,
         done: () => visible("builder") || visible("match") },
 

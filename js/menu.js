@@ -51,6 +51,7 @@ $("resetPath").addEventListener("click", () => {
   if (!resetArmed) { resetArmed = true; $("resetPath").textContent = "Erase everything? Click again"; return; }
   // a fresh start: story, Stars, tokens, skins, team name, gift codes, and the welcome tutorial
   Story.reset();
+  storyRegion = 0; storyPick = null; // the Story screen starts over too
   resetArmed = false;
   $("resetPath").textContent = "Reset account";
   try { localStorage.removeItem("volleystars-tutorial"); } catch (e) {}

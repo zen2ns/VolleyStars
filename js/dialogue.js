@@ -186,8 +186,8 @@ const Dialogue = (() => {
       };
       const typeOut = (html, voice) => {
         clearInterval(typing);
-        // reveal character by character (tags appear instantly)
-        const parts = html.split(/(<[^>]+>)/);
+        // reveal character by character (tags and &codes; appear whole, so nothing flickers)
+        const parts = html.split(/(<[^>]+>|&[#a-z0-9]+;)/i);
         let shown = "", pi = 0, ci = 0, n = 0;
         U.text.innerHTML = "";
         U.next.classList.add("hidden");
@@ -197,7 +197,9 @@ const Dialogue = (() => {
             pi++; ci = 0;
           }
           if (pi >= parts.length) { clearInterval(typing); typing = null; U.next.classList.remove("hidden"); return; }
-          const ch = parts[pi][ci++];
+          const whole = parts[pi].startsWith("&") && parts[pi].endsWith(";");
+          const ch = whole ? parts[pi] : parts[pi][ci];
+          ci = whole ? parts[pi].length : ci + 1;
           shown += ch;
           U.text.innerHTML = shown;
           if (voice && /[a-z0-9]/i.test(ch) && n++ % 2 === 0) Sound.blip(voice);

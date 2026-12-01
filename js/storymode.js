@@ -29,7 +29,8 @@ function renderStory() {
   // ----- the path: winds downward, one stop per battle -----
   const reg = REGIONS[storyRegion], R = storyRegion;
   const n = reg.battles.length, prog = Story.progress(R);
-  if (!storyPick || storyPick.r !== R) storyPick = { r: R, b: Math.min(prog, n - 1) };
+  // pick the next battle to play, unless a battle you can still play is already picked
+  if (!storyPick || storyPick.r !== R || !Story.battleOpen(R, storyPick.b)) storyPick = { r: R, b: Math.min(prog, n - 1) };
   const path = $("storyPath");
   path.style.setProperty("--rc", reg.color);
   const STEP = 150, TOP = 90;
