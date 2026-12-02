@@ -391,3 +391,14 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 24px; background: v
 
 /* mystery characters (cast "silhouette"): a black cut-out with a faint violet glow */
 .pt-silhouette .pt-img { filter: brightness(0) drop-shadow(0 0 4px #8a4aff) drop-shadow(0 0 10px #5a2aa088); }
+
+/* in-match lines pinned to the court's top-left (js/dialogue.js placeBark) */
+.bark.beside, .bark.inside { right: auto; bottom: auto; animation: barkInLeft 0.2s steps(3); }
+@keyframes barkInLeft { from { transform: translateX(-30px); opacity: 0; } }
+.bark.beside .bark-pt .pt-img, .bark.inside .bark-pt .pt-img { transform: none; } /* face the court */
+.bark.beside { flex-direction: column; align-items: flex-end; max-width: none; gap: 0; }
+.bark.beside .bark-pt { width: 128px; height: 128px; margin-right: 10px; margin-bottom: -6px; }
+.bark.beside .bark-body { align-self: stretch; }
+.bark.inside { max-width: none; align-items: flex-start; }
+.bark.inside .bark-pt { width: 96px; height: 96px; }
+.bark.inside .bark-body { font-size: 18px; }

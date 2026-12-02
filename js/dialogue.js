@@ -316,11 +316,36 @@ const Dialogue = (() => {
     barkEl.classList.toggle("top", typeof Tutorial !== "undefined" && Tutorial.active()); // keep clear of tutorial tips
     void barkEl.offsetWidth;
     barkEl.classList.remove("hidden");
+    placeBark();
     const v = voiceOf(who);
     for (let k = 0; k < Math.min(6, text.length / 4); k++) setTimeout(() => Sound.blip(v), k * 55);
     clearTimeout(barkTimer);
     barkTimer = setTimeout(() => barkEl.classList.add("hidden"), ms);
   }
+  // Lines sit at the court's top-left: beside the court when there's room on the left,
+  // otherwise tucked inside its top-left corner (clicks pass through). Falls back to the
+  // bottom-right corner of the screen when no court is showing.
+  function placeBark() {
+    if (!barkEl || barkEl.classList.contains("hidden")) return;
+    const court = document.getElementById("court");
+    const r = court && court.offsetParent ? court.getBoundingClientRect() : null;
+    const st = barkEl.style;
+    barkEl.classList.remove("beside", "inside");
+    st.left = st.top = st.right = st.maxWidth = st.width = "";
+    if (!r || !r.width) return;
+    const room = r.left - 24;
+    if (room >= 230) {
+      barkEl.classList.add("beside");
+      const w = Math.min(room, 330);
+      st.width = w + "px"; st.left = (r.left - 12 - w) + "px"; st.top = Math.max(8, r.top) + "px";
+    } else {
+      barkEl.classList.add("inside");
+      st.left = (r.left + 14) + "px"; st.top = (r.top + 14) + "px";
+      st.maxWidth = Math.min(440, r.width * 0.55) + "px";
+    }
+  }
+  window.addEventListener("resize", placeBark);
+  window.addEventListener("scroll", placeBark, true);
   function hideBark() { if (barkEl) barkEl.classList.add("hidden"); clearTimeout(barkTimer); }
 
   return { play, parse, bark, hideBark, active: () => active, scene: () => active && scene, sceneMusic: () => sceneMusic, portrait };
