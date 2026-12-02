@@ -2,7 +2,7 @@
 //  VolleyStars courts: floor designs under the net.
 //  Classic is the original wood floor (no picture). The others are pixel
 //  art floors: bought in the Shop for Free Play and Online, and used by
-//  the Story regions (Champions always play on the Royal court).
+//  the Story regions (Champions play on the Royal court unless their battle names its own).
 // =====================================================================
 
 const COURTS = [
@@ -18,11 +18,13 @@ const COURTS = [
   { id: "ice",      name: "Frozen Rink",     img: "assets/courts/ice.png",       price: 400,  text: "Slick ice with skate marks." },
   { id: "mountain", name: "Snowy Summit",    img: "assets/courts/mountain.png",  price: 400,  text: "Snow, pines and a mountain view." },
   { id: "lava",     name: "Lava Pit",        img: "assets/courts/lava.png",      price: 400,  text: "Cracked rock over glowing magma." },
+  { id: "sunset",   name: "Sunset Beach",    img: "assets/courts/sunset.png",    price: 600,  text: "Golden sand at dusk. Kai's home court." },
+  { id: "festival", name: "Flower Festival", img: "assets/courts/festival.png",  price: 600,  text: "A meadow in full bloom. Fern's home court." },
   { id: "royal",    name: "Royal Arena",     img: "assets/courts/royal.png",     price: 1000, text: "Where Champions play. Gold trim and all." },
 ];
 const courtById = (id) => COURTS.find((c) => c.id === id) || COURTS[0];
 
-// Story: which court each battle is played on. Champions always use the Royal court.
+// Story: which court each battle is played on. Champions use the Royal court unless the battle sets one.
 const STORY_COURTS = [
   ["classic", "beach", "beach", "beach"],         // Sunny Shores (battle 1 stays on the classic floor)
   ["grass", "grass", "grass", "grass"],            // Thornwood

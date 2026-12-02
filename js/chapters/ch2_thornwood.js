@@ -483,7 +483,7 @@ willow: Not today. Come back when you're ready. I'll check your stamps again. Tw
 
     // ------------------------------------------------------------------ 10  CHAMPION
     {
-      id: "fern", coach: "fern", name: "Thornwood Guardians", logo: "leaf", color: "#2a7a46", court: "royal",
+      id: "fern", coach: "fern", name: "Thornwood Guardians", logo: "leaf", color: "#2a7a46", court: "festival",
       summary: "The Champion. Three hundred and twelve merit badges.",
       champion: true,
       team: { ranks: ["C", "B"], tags: ["forest", "plant", "bug"], signature: ["bramblet", "felimelon"], need: { setter: 1, spiker: 2 } },

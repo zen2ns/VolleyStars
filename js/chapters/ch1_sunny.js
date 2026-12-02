@@ -12,7 +12,7 @@
 //    team      rules for their Stars (see js/storyteams.js)
 //    skill     optional CPU skill override 0-1 (otherwise it rises through the story)
 //    ult       their ultimate (null, "comboStar", "nuclear", "fortress")
-//    champion  true for the Regional Championship (first to 7, Royal court)
+//    champion  true for the Regional Championship (first to 7, Royal court unless court is set)
 //    scenes    pre  = before the first try · win = after winning the first time
 //              lose = after the first loss · after = back on the map after the win
 //    lines     in-match one-liners (one picked at random, each moment at most once):
@@ -377,7 +377,7 @@ brick(flex): HARDER WINS! Come back stronger, little coach!
 
     // ------------------------------------------------------------------ 8
     {
-      id: "coral", coach: "coral", name: "Sunset Surfers", logo: "sun", color: "#ff7a5a",
+      id: "coral", coach: "coral", name: "Sunset Surfers", logo: "sun", color: "#ff7a5a", court: "sunset",
       summary: "Kai's little sister guards the way to the Champion.",
       team: { ranks: ["C", "D"], tags: ["water", "beach", "electric"], need: { setter: 1, spiker: 2 } },
       ult: "comboStar",
@@ -418,7 +418,7 @@ coral(smirk): Riff-raff. Come back when you're worth waking my brother up for.
 
     // ------------------------------------------------------------------ 9  CHAMPION
     {
-      id: "kai", coach: "kai", name: "Sunny Shores Champions", logo: "crown", color: "#ff9a3a", court: "royal",
+      id: "kai", coach: "kai", name: "Sunny Shores Champions", logo: "crown", color: "#ff9a3a", court: "sunset",
       summary: "The Champion. Laid-back, until he isn't.",
       champion: true,
       team: { ranks: ["C", "B"], tags: ["water", "beach", "electric"], signature: ["ripplet", "aquero"], need: { setter: 1, spiker: 2 } },
