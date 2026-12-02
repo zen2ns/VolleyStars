@@ -238,7 +238,7 @@ const CREATURES = [
   },
   {
     id: "ringraff", name: "Ringraff", looks: ["assets/creatures/ringraff.png"],
-    recolors: [{ id: "midnight", name: "Midnight Swim", img: "assets/creatures/recolors/ringraff_midnight.png" }, { id: "melon", name: "Watermelon Float", img: "assets/creatures/recolors/ringraff_melon.png" }, { id: "snow", name: "Snow Giraffe", img: "assets/creatures/recolors/ringraff_snow.png" }], faces: "right", size: 1.25, menuSize: 1.1, // tall giraffe: a bit taller than other small Stars
+    recolors: [{ id: "midnight", name: "Midnight Swim", img: "assets/creatures/recolors/ringraff_midnight.png" }, { id: "melon", name: "Watermelon Float", img: "assets/creatures/recolors/ringraff_melon.png" }, { id: "snow", name: "Snow Giraffe", img: "assets/creatures/recolors/ringraff_snow.png" }], faces: "right", size: 1.6, menuSize: 1.2, // tall giraffe: big on court even though he is weak
     classes: ["spiker"],
     rank: "C",
     tags: ["beach", "beast"],
