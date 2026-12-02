@@ -35,16 +35,23 @@ function tooltipHTML(c) {
     `<div class="tip-ab"><i>Active · ${c.active.name}:</i> ${c.active.text}</div>` + live;
 }
 function attachTooltip(el, getCreature) {
+  // Keep the whole box on screen: it sits below-right of the cursor, flips above or to the
+  // left when it would run off an edge, and is clamped inside the window as a last resort.
   const move = (e) => {
-    tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 235) + "px";
-    tip.style.top = Math.min(e.clientY + 14, window.innerHeight - 220) + "px";
+    const W = window.innerWidth, H = window.innerHeight, gap = 14, pad = 8;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = e.clientX + gap, y = e.clientY + gap;
+    if (x + w > W - pad) x = e.clientX - gap - w;
+    if (y + h > H - pad) y = e.clientY - gap - h;
+    tip.style.left = Math.max(pad, Math.min(x, W - w - pad)) + "px";
+    tip.style.top = Math.max(pad, Math.min(y, H - h - pad)) + "px";
   };
   el.addEventListener("mouseenter", (e) => {
     const c = getCreature();
     if (!c) return;
     tip.innerHTML = tooltipHTML(c);
-    move(e);
     tip.classList.remove("hidden");
+    move(e); // after it's visible, so its real size can be measured
   });
   el.addEventListener("mousemove", move);
   el.addEventListener("mouseleave", () => tip.classList.add("hidden"));
