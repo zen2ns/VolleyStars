@@ -233,6 +233,24 @@
 "sheet": "assets/anim/creatures/recolors/aquero_reef.png?v=0111f254",
 "w": 115
 },
+"assets/creatures/recolors/aquivern_abyssal.png": {
+"cols": 12,
+"h": 157,
+"ms": 33.333,
+"n": 72,
+"pad": 29.0,
+"sheet": "assets/anim/creatures/recolors/aquivern_abyssal.png?v=48c7b95a",
+"w": 195
+},
+"assets/creatures/recolors/aquivern_coral.png": {
+"cols": 12,
+"h": 157,
+"ms": 33.333,
+"n": 72,
+"pad": 29.0,
+"sheet": "assets/anim/creatures/recolors/aquivern_coral.png?v=a1b5b5ca",
+"w": 195
+},
 "assets/creatures/recolors/aquivern_kelp.png": {
 "cols": 12,
 "h": 157,
@@ -240,24 +258,6 @@
 "n": 72,
 "pad": 29.0,
 "sheet": "assets/anim/creatures/recolors/aquivern_kelp.png?v=68a8a66b",
-"w": 195
-},
-"assets/creatures/recolors/aquivern_midnight.png": {
-"cols": 12,
-"h": 157,
-"ms": 33.333,
-"n": 72,
-"pad": 29.0,
-"sheet": "assets/anim/creatures/recolors/aquivern_midnight.png?v=6fce4d06",
-"w": 195
-},
-"assets/creatures/recolors/aquivern_sunset.png": {
-"cols": 12,
-"h": 157,
-"ms": 33.333,
-"n": 72,
-"pad": 29.0,
-"sheet": "assets/anim/creatures/recolors/aquivern_sunset.png?v=1dc97737",
 "w": 195
 },
 "assets/creatures/recolors/arbur_glacier.png": {
@@ -962,24 +962,6 @@
 "sheet": "assets/anim/creatures/recolors/toxipine_inferno.png?v=a57ff9d5",
 "w": 116
 },
-"assets/creatures/recolors/volcobra_gilded.png": {
-"cols": 12,
-"h": 173,
-"ms": 33.333,
-"n": 72,
-"pad": 26.0,
-"sheet": "assets/anim/creatures/recolors/volcobra_gilded.png?v=e97763a2",
-"w": 174
-},
-"assets/creatures/recolors/volcobra_glacier.png": {
-"cols": 12,
-"h": 173,
-"ms": 33.333,
-"n": 72,
-"pad": 26.0,
-"sheet": "assets/anim/creatures/recolors/volcobra_glacier.png?v=2b13a461",
-"w": 174
-},
 "assets/creatures/recolors/volcobra_jade.png": {
 "cols": 12,
 "h": 173,
@@ -987,6 +969,24 @@
 "n": 72,
 "pad": 26.0,
 "sheet": "assets/anim/creatures/recolors/volcobra_jade.png?v=7dc46510",
+"w": 174
+},
+"assets/creatures/recolors/volcobra_sapphire.png": {
+"cols": 12,
+"h": 173,
+"ms": 33.333,
+"n": 72,
+"pad": 26.0,
+"sheet": "assets/anim/creatures/recolors/volcobra_sapphire.png?v=4c2f936e",
+"w": 174
+},
+"assets/creatures/recolors/volcobra_soulfire.png": {
+"cols": 12,
+"h": 173,
+"ms": 33.333,
+"n": 72,
+"pad": 26.0,
+"sheet": "assets/anim/creatures/recolors/volcobra_soulfire.png?v=49b1a0cb",
 "w": 174
 },
 "assets/creatures/recolors/zaplet_ember.png": {

@@ -148,7 +148,7 @@ const CREATURES = [
   },
   {
     id: "volcobra", name: "Volcobra", looks: ["assets/creatures/volcobra.png"],
-    recolors: [{ id: "jade", name: "Jade Flame", img: "assets/creatures/recolors/volcobra_jade.png" }, { id: "glacier", name: "Frostbite", img: "assets/creatures/recolors/volcobra_glacier.png" }, { id: "gilded", name: "Gilded", img: "assets/creatures/recolors/volcobra_gilded.png" }],
+    recolors: [{ id: "jade", name: "Jade Flame", img: "assets/creatures/recolors/volcobra_jade.png" }, { id: "sapphire", name: "Sapphire Blaze", img: "assets/creatures/recolors/volcobra_sapphire.png" }, { id: "soulfire", name: "Soulfire", img: "assets/creatures/recolors/volcobra_soulfire.png" }],
     rank: "S",
     tags: ["fire", "rock"],
     classes: ["spiker"],
@@ -168,7 +168,7 @@ const CREATURES = [
   },
   {
     id: "aquivern", name: "Aquivern", looks: ["assets/creatures/aquivern.png"],
-    recolors: [{ id: "kelp", name: "Kelp", img: "assets/creatures/recolors/aquivern_kelp.png" }, { id: "sunset", name: "Sunset", img: "assets/creatures/recolors/aquivern_sunset.png" }, { id: "midnight", name: "Midnight", img: "assets/creatures/recolors/aquivern_midnight.png" }], faces: "right",
+    recolors: [{ id: "kelp", name: "Kelp", img: "assets/creatures/recolors/aquivern_kelp.png" }, { id: "abyssal", name: "Abyssal Glow", img: "assets/creatures/recolors/aquivern_abyssal.png" }, { id: "coral", name: "Coral Reef", img: "assets/creatures/recolors/aquivern_coral.png" }], faces: "right",
     rank: "A",
     tags: ["water", "dragon"],
     classes: ["receiver"],

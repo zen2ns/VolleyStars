@@ -27,6 +27,16 @@ PARTS = {
         "ice":  [(75, 105, 114), (107, 151, 163), (153, 217, 234)],
         "eye":  [(54, 76, 170), (77, 109, 243)],
     },
+    "volcobra": {
+        "rock":   [(31, 31, 31), (43, 43, 43), (64, 64, 64), (70, 70, 70)],
+        "magma":  [(79, 3, 3), (138, 3, 3), (173, 5, 5), (161, 3, 11), (217, 0, 0), (237, 28, 36), (255, 0, 0), (227, 57, 57), (247, 59, 59)],
+        "head":   [(99, 1, 32), (153, 0, 48)],
+        "tongue": [(179, 116, 126), (255, 163, 177)],
+    },
+    "aquivern": {
+        "body": [(80, 77, 164), (138, 136, 168), (115, 111, 235), (197, 195, 240)],
+        "fins": [(82, 112, 123), (118, 161, 176), (169, 230, 252)],
+    },
 }
 
 SKINS = {
@@ -56,6 +66,28 @@ SKINS = {
         "aurora": ("Aurora", dict(
             rock=H("#3a4660", "#5c6a88", "#8a98b8", "#c4d0e6", "#f2f6ff"),
             ice="shimmer", eye=H("#8a2ad0", "#d070ff"))),
+    },
+    "volcobra": {
+        # blue-black obsidian coils burning with sapphire fire
+        "sapphire": ("Sapphire Blaze", dict(
+            rock=H("#0a0e1e", "#141c34", "#1e2a4a", "#26345a"),
+            magma=H("#002a8a", "#0050d0", "#1a8aff", "#6ad0ff", "#e0f8ff"),
+            head=H("#0a1a5a", "#1840a8"), tongue=H("#5a6ab0", "#a8c0ff"))),
+        # pale ash-stone coils with ghostly violet soulfire
+        "soulfire": ("Soulfire", dict(
+            rock=H("#5a5468", "#8a8498", "#b4aec2", "#cfc9da"),
+            magma=H("#3a0870", "#6a14b8", "#a040f0", "#d890ff", "#f6e8ff"),
+            head=H("#1a0a2a", "#34144e"), tongue=H("#7a5a9a", "#e0b8ff"))),
+    },
+    "aquivern": {
+        # deep-sea black body, glowing bioluminescent fins
+        "abyssal": ("Abyssal Glow", dict(
+            body=H("#06081a", "#0e1636", "#1a2a5a", "#3a5490"),
+            fins=H("#00806a", "#00d8a8", "#80ffe0"))),
+        # warm coral body with sunny golden fins
+        "coral": ("Coral Reef", dict(
+            body=H("#8a2a3a", "#c8566a", "#ff7a7a", "#ffc0b0"),
+            fins=H("#c07a10", "#ffc030", "#fff0a0"))),
     },
 }
 

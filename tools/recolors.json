@@ -1,28 +1,4 @@
 {
- "volcobra": [
-  {
-   "id": "glacier",
-   "name": "Frostbite",
-   "img": "assets/creatures/recolors/volcobra_glacier.png"
-  },
-  {
-   "id": "gilded",
-   "name": "Gilded",
-   "img": "assets/creatures/recolors/volcobra_gilded.png"
-  }
- ],
- "aquivern": [
-  {
-   "id": "sunset",
-   "name": "Sunset",
-   "img": "assets/creatures/recolors/aquivern_sunset.png"
-  },
-  {
-   "id": "midnight",
-   "name": "Midnight",
-   "img": "assets/creatures/recolors/aquivern_midnight.png"
-  }
- ],
  "thundroak": [
   {
    "id": "glacier",

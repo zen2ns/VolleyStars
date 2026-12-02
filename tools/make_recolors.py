@@ -30,12 +30,10 @@ STYLES = {
     "prism":    ("Prism",    None),  # rainbow across the body
 }
 
-# (Amethrax, Bramblehorn and Cryolith have hand-made skins: tools/make_amethrax_skins.py, tools/make_custom_skins.py)
+# (Amethrax, Bramblehorn, Cryolith, Volcobra and Aquivern have hand-made skins: tools/make_amethrax_skins.py, tools/make_custom_skins.py)
 # Which three skins each Star gets (hand-drawn recolors already in creatures.js count as one).
 # "light": also repaint white areas (for Stars that are mostly white).
 ASSIGN = {
-    "volcobra":    ["glacier", "gilded"],
-    "aquivern":    ["sunset", "midnight"],
     "thundroak":   ["glacier", "prism"],
     "desacti":     ["sunset", "phantom"],
     "bramblet":    ["glacier", "royal"],
@@ -69,7 +67,7 @@ LIGHT = {"ripplet", "moofle", "arbur"}
 NAMES = {
     ("carabix", "gilded"): "Golden Scarab", ("ripplet", "midnight"): "Nightmare", ("ripplet", "prism"): "Rainbow",
     ("moofle", "candy"): "Strawberry", ("moofle", "mint"): "Mint Choc", ("snumpkin", "phantom"): "Ghost Gourd",
-    ("thundroak", "prism"): "Storm Prism", ("volcobra", "glacier"): "Frostbite", ("arbur", "inferno"): "Meltdown",
+    ("thundroak", "prism"): "Storm Prism", ("arbur", "inferno"): "Meltdown",
     ("malull", "inferno"): "Hot Rock", ("embake", "glacier"): "Cold Snap",
     ("stook", "inferno"): "Little Devil", ("skippet", "inferno"): "Hot Foot", ("skippet", "glacier"): "Ice Skater", ("skippet", "prism"): "Rainbow Kick", ("punchimp", "glacier"): "Snow Monkey", ("punchimp", "inferno"): "Fire Fist", ("punchimp", "gilded"): "Golden Ape", ("flarrow", "glacier"): "Frostfeather", ("flarrow", "gilded"): "Sunbird", ("flarrow", "midnight"): "Night Flare", ("obsision", "phantom"): "Specter", ("lochlo", "galaxy"): "Starry Loch",
 }
