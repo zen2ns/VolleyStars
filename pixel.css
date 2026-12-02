@@ -395,8 +395,9 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 24px; background: v
 /* in-match lines pinned to the court's top-right (js/dialogue.js placeBark) */
 .bark.beside, .bark.inside { bottom: auto; }
 .bark.beside { right: auto; flex-direction: column; align-items: flex-start; max-width: none; gap: 0; }
-.bark.beside .bark-pt { width: 128px; height: 128px; margin-left: 10px; margin-bottom: -6px; }
+.bark.beside .bark-pt { width: 176px; height: 176px; margin-left: 10px; margin-bottom: -6px; }
 .bark.beside .bark-body { align-self: stretch; }
 .bark.inside { left: auto; max-width: none; align-items: flex-start; }
-.bark.inside .bark-pt { width: 96px; height: 96px; }
-.bark.inside .bark-body { font-size: 18px; }
+.bark.inside .bark-pt { width: 144px; height: 144px; }
+.bark.inside .bark-body { font-size: 24px; }
+.bark.beside .bark-body { font-size: 26px; line-height: 1.2; padding: 4px 12px 8px; }

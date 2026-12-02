@@ -337,12 +337,12 @@ const Dialogue = (() => {
     const room = vw - r.right - 24;
     if (room >= 230) {
       barkEl.classList.add("beside");
-      const w = Math.min(room, 330);
+      const w = Math.min(room, 440);
       st.width = w + "px"; st.left = (r.right + 12) + "px"; st.top = Math.max(8, r.top) + "px";
     } else {
       barkEl.classList.add("inside");
       st.right = (vw - r.right + 14) + "px"; st.top = (r.top + 14) + "px";
-      st.maxWidth = Math.min(440, r.width * 0.55) + "px";
+      st.maxWidth = Math.min(600, r.width * 0.65) + "px";
     }
   }
   window.addEventListener("resize", placeBark);
