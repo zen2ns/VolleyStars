@@ -467,6 +467,7 @@ function beginMatch(cfg) {
   $("log").innerHTML = "";
   $("builder").classList.add("hidden");
   $("match").classList.remove("hidden");
+  sizeMatch();
   Sound.music(battleMusic(), { restart: true }); // each match starts its track from the top
   buildCourt();
   applyCourt(cfg.court || "classic");
@@ -2296,7 +2297,22 @@ function backToBuilder() {
   renderBuilder();
   updateMusic();
 }
-window.addEventListener("resize", () => { if (M) { $("court").style.setProperty("--px", fxScale() + "px"); updateFlames(); } });
+// The match grows with the window as one piece: the court gets as big as fits, and the score bar,
+// buttons, name tags and pop-ups scale by the same factor (--ms), so nothing reflows.
+function sizeMatch() {
+  const m = $("match");
+  if (!m || m.classList.contains("hidden")) return;
+  const cs = getComputedStyle(m);
+  const W = m.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const H = window.innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const EXTRA = 145, REF = 1180; // room the score bar + buttons need at normal size (measured ~132px); court width they are drawn for
+  let w = Math.min(W, 2 * (H - EXTRA));
+  if (w > REF) w = Math.min(W, H / (0.5 + EXTRA / REF)); // bigger: the score bar and buttons grow too
+  const root = document.documentElement.style;
+  root.setProperty("--cw", Math.max(300, w) + "px");
+  root.setProperty("--ms", Math.max(1, w / REF).toFixed(3));
+}
+window.addEventListener("resize", () => { sizeMatch(); if (M) { $("court").style.setProperty("--px", fxScale() + "px"); updateFlames(); } });
 let endAction = { first: () => backToBuilder(), second: () => { backToBuilder(); showScreen("menu"); } };
 $("quitMatch").addEventListener("click", () => {
   if (M && M.online) {
