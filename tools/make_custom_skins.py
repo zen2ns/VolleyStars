@@ -143,6 +143,33 @@ PARTS = {
         "fur":    [(62, 39, 35), (66, 44, 39), (78, 52, 46), (93, 64, 55), (109, 76, 65), (121, 85, 72), (141, 110, 99)],
         "leaves": [(13, 83, 2), (5, 111, 0), (10, 126, 7)],
     },
+    "ripplet": {
+        "body":   [(158, 158, 158), (189, 189, 189), (211, 211, 211), (224, 224, 224), (238, 238, 238)],
+        "mane":   [(2, 119, 189), (37, 169, 230), (38, 174, 236), (41, 182, 246)],
+        "hooves": [(167, 141, 29), (213, 179, 33), (253, 216, 53)],
+    },
+    "carabix": {
+        "shell": [(56, 15, 106), (83, 19, 122), (74, 20, 140), (106, 27, 154)],
+        "spots": [(123, 31, 162), (142, 36, 170)],
+    },
+    "zigazolt": {
+        "body":  [(49, 49, 49), (70, 70, 70), (87, 87, 87), (88, 88, 88), (126, 126, 126), (178, 178, 178), (180, 180, 180)],
+        "bolt":  [(178, 169, 0), (255, 242, 0)],
+        "wings": [(178, 174, 132), (255, 249, 189)],
+    },
+    "bramblet": {
+        "branch": [(45, 19, 19), (64, 27, 27), (68, 38, 32), (91, 38, 38), (97, 55, 46), (130, 55, 55)],
+        "spikes": [(31, 68, 29), (45, 98, 41), (64, 140, 59), (135, 165, 134), (194, 237, 192)],
+        "body":   [(36, 48, 20), (52, 69, 29), (75, 99, 42), (77, 100, 47), (111, 143, 68)],
+    },
+    "desacti": {
+        "shell":  [(13, 48, 11), (20, 69, 17), (44, 97, 41), (64, 140, 59)],
+        "skin":   [(77, 99, 47), (111, 143, 68), (126, 164, 80), (181, 235, 115)],
+        "belly":  [(178, 155, 128), (255, 222, 184)],
+        "scarf":  [(120, 37, 37), (173, 54, 54)],
+        "spikes": [(148, 148, 148), (212, 212, 212)],
+        "flower": [(238, 240, 105)],
+    },
 }
 
 SKINS = {
@@ -325,6 +352,28 @@ SKINS = {
         "autumn": ("Autumn", dict(fur=H("#5a2410", "#62281a", "#7a3218", "#96421e", "#b05424", "#c0602a", "#d47a3c"), leaves=H("#a02a00", "#e05a00", "#ffa020"))),
         "sakura": ("Sakura", dict(fur=H("#a8a0a4", "#b2aaae", "#c4bcc0", "#d6ced2", "#e8e2e4", "#f2eef0", "#ffffff"), leaves=H("#c0407a", "#e870a8", "#ffb0d4"))),
         "grove": ("Shadow Grove", dict(fur=H("#0a0a0e", "#0e0e12", "#141418", "#1c1c22", "#26262e", "#2e2e38", "#3c3c48"), leaves=H("#008a7a", "#00d0b0", "#60ffe0"))),
+    },
+    "ripplet": {
+        "nightmare": ("Nightmare", dict(body=H("#121016", "#1c1a22", "#24222c", "#2c2a34", "#36343e"), mane=H("#8a0a00", "#d02a00", "#ff6010", "#ffa030"), hooves=H("#6a6e78", "#9aa0aa", "#d4d8e0"))),
+        "aurora": ("Aurora Mane", dict(body=H("#9aa4c4", "#b8c0da", "#cad0e6", "#d6dcee", "#eaeefa"), mane="shimmer", hooves=H("#6a50a8", "#8a6ad0", "#b89cf0"))),
+        "sunset": ("Sunset Mare", dict(body=H("#d4906a", "#e4a882", "#eeb894", "#f4c4a2", "#fcd6b8"), mane=H("#8a1a5a", "#d0306a", "#e84a6a", "#ff7a5a"), hooves=H("#6a2a6a", "#8a3a8a", "#b058b0"))),
+    },
+    "carabix": {
+        "scarab": ("Golden Scarab", dict(shell=H("#7a5000", "#a87000", "#c48a10", "#ecb830"), spots=H("#00a0a0", "#40e0d0"))),
+        "jewel": ("Jewel Beetle", dict(shell="shimmer", spots=H("#ffd040", "#fff4a0"))),
+        "ladybug": ("Ladybug", dict(shell=H("#6a0008", "#9a000e", "#c00a14", "#e81c22"), spots=H("#0e0a0c", "#1a1418"))),
+    },
+    "zigazolt": {
+        "storm": ("Storm Cloud", dict(body=H("#0e1424", "#1a2238", "#24304a", "#26324c", "#3a4a68", "#5a6e90", "#5c7092"), bolt=H("#00a8e0", "#60f0ff"), wings=H("#a8c0d8", "#f0f8ff"))),
+        "crimson": ("Crimson Surge", dict(body=H("#0c0a0c", "#181418", "#221c22", "#241e24", "#38303a", "#5a4c5c", "#5c4e5e"), bolt=H("#c0000e", "#ff3a3a"), wings=H("#d07a8a", "#ffc8d0"))),
+    },
+    "bramblet": {
+        "midnight": ("Midnight Bloom", dict(branch=H("#1a1424", "#241c32", "#2c2240", "#36294c", "#423258", "#56446e"), spikes=H("#8a0a5a", "#c0207a", "#ff50a8", "#c8a8e0", "#ece0ff"), body=H("#0e0e2a", "#16163c", "#20205a", "#22225e", "#343488"))),
+        "desert": ("Desert Thorn", dict(branch=H("#3a1408", "#4e1c0c", "#5a2410", "#6a2a14", "#7a3418", "#96401e"), spikes=H("#4a6a4a", "#5e8a5e", "#7aa87a", "#c8b890", "#f4ead0"), body=H("#7a6040", "#94764e", "#b89460", "#ba9662", "#dcb87a"))),
+    },
+    "desacti": {
+        "pear": ("Prickly Pear", dict(shell=H("#4a0a30", "#700e48", "#a01a66", "#d02a86"), skin=H("#4a7a3a", "#6a9a4a", "#7aaa56", "#b4e08a"), belly=H("#c8b090", "#fff0d4"), scarf=H("#c05a00", "#ff8a10"), spikes=H("#e0c070", "#fff4c0"), flower=H("#ffffff"))),
+        "moonlit": ("Moonlit Desert", dict(shell=H("#0a0c2a", "#121640", "#1c225a", "#283080"), skin=H("#5a5488", "#7a74a8", "#8a84b8", "#c0b8e8"), belly=H("#8a8cb0", "#d4d8f0"), scarf=H("#a07a00", "#e8b820"), spikes=H("#b8c4e0", "#f4f8ff"), flower=H("#a0f0ff"))),
     },
 }
 

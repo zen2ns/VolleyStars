@@ -314,6 +314,15 @@
 "sheet": "assets/anim/creatures/recolors/bramblehorn_volcanic.png?v=7b9f3c4d",
 "w": 355
 },
+"assets/creatures/recolors/bramblet_desert.png": {
+"cols": 12,
+"h": 124,
+"ms": 33.333,
+"n": 72,
+"pad": 21.5,
+"sheet": "assets/anim/creatures/recolors/bramblet_desert.png?v=a10329ca",
+"w": 142
+},
 "assets/creatures/recolors/bramblet_ember.png": {
 "cols": 12,
 "h": 124,
@@ -323,49 +332,40 @@
 "sheet": "assets/anim/creatures/recolors/bramblet_ember.png?v=e0e251d6",
 "w": 142
 },
-"assets/creatures/recolors/bramblet_glacier.png": {
+"assets/creatures/recolors/bramblet_midnight.png": {
 "cols": 12,
 "h": 124,
 "ms": 33.333,
 "n": 72,
 "pad": 21.5,
-"sheet": "assets/anim/creatures/recolors/bramblet_glacier.png?v=a74eca34",
+"sheet": "assets/anim/creatures/recolors/bramblet_midnight.png?v=c58ca1e5",
 "w": 142
 },
-"assets/creatures/recolors/bramblet_royal.png": {
-"cols": 12,
-"h": 124,
-"ms": 33.333,
-"n": 72,
-"pad": 21.5,
-"sheet": "assets/anim/creatures/recolors/bramblet_royal.png?v=ff728f23",
-"w": 142
-},
-"assets/creatures/recolors/carabix_galaxy.png": {
+"assets/creatures/recolors/carabix_jewel.png": {
 "cols": 12,
 "h": 88,
 "ms": 33.333,
 "n": 72,
 "pad": 17.0,
-"sheet": "assets/anim/creatures/recolors/carabix_galaxy.png?v=8dfabd95",
+"sheet": "assets/anim/creatures/recolors/carabix_jewel.png?v=51f39939",
 "w": 114
 },
-"assets/creatures/recolors/carabix_gilded.png": {
+"assets/creatures/recolors/carabix_ladybug.png": {
 "cols": 12,
 "h": 88,
 "ms": 33.333,
 "n": 72,
 "pad": 17.0,
-"sheet": "assets/anim/creatures/recolors/carabix_gilded.png?v=3f39d083",
+"sheet": "assets/anim/creatures/recolors/carabix_ladybug.png?v=b581ffba",
 "w": 114
 },
-"assets/creatures/recolors/carabix_inferno.png": {
+"assets/creatures/recolors/carabix_scarab.png": {
 "cols": 12,
 "h": 88,
 "ms": 33.333,
 "n": 72,
 "pad": 17.0,
-"sheet": "assets/anim/creatures/recolors/carabix_inferno.png?v=7aa7976b",
+"sheet": "assets/anim/creatures/recolors/carabix_scarab.png?v=0c9f626d",
 "w": 114
 },
 "assets/creatures/recolors/cryolith_aurora.png": {
@@ -404,22 +404,22 @@
 "sheet": "assets/anim/creatures/recolors/desacti_deepsea.png?v=803e0dfc",
 "w": 129
 },
-"assets/creatures/recolors/desacti_phantom.png": {
+"assets/creatures/recolors/desacti_moonlit.png": {
 "cols": 12,
 "h": 142,
 "ms": 33.333,
 "n": 72,
 "pad": 21.5,
-"sheet": "assets/anim/creatures/recolors/desacti_phantom.png?v=b45aaa64",
+"sheet": "assets/anim/creatures/recolors/desacti_moonlit.png?v=11d77040",
 "w": 129
 },
-"assets/creatures/recolors/desacti_sunset.png": {
+"assets/creatures/recolors/desacti_pear.png": {
 "cols": 12,
 "h": 142,
 "ms": 33.333,
 "n": 72,
 "pad": 21.5,
-"sheet": "assets/anim/creatures/recolors/desacti_sunset.png?v=89cf2ca8",
+"sheet": "assets/anim/creatures/recolors/desacti_pear.png?v=49d05df7",
 "w": 129
 },
 "assets/creatures/recolors/drylion_autumn.png": {
@@ -746,31 +746,31 @@
 "sheet": "assets/anim/creatures/recolors/rexlet_magma.png?v=0d6983f8",
 "w": 59
 },
-"assets/creatures/recolors/ripplet_candy.png": {
+"assets/creatures/recolors/ripplet_aurora.png": {
 "cols": 12,
 "h": 134,
 "ms": 33.333,
 "n": 72,
 "pad": 20.5,
-"sheet": "assets/anim/creatures/recolors/ripplet_candy.png?v=7d237b81",
+"sheet": "assets/anim/creatures/recolors/ripplet_aurora.png?v=a2a73095",
 "w": 138
 },
-"assets/creatures/recolors/ripplet_midnight.png": {
+"assets/creatures/recolors/ripplet_nightmare.png": {
 "cols": 12,
 "h": 134,
 "ms": 33.333,
 "n": 72,
 "pad": 20.5,
-"sheet": "assets/anim/creatures/recolors/ripplet_midnight.png?v=fc18ca52",
+"sheet": "assets/anim/creatures/recolors/ripplet_nightmare.png?v=b58a56b0",
 "w": 138
 },
-"assets/creatures/recolors/ripplet_prism.png": {
+"assets/creatures/recolors/ripplet_sunset.png": {
 "cols": 12,
 "h": 134,
 "ms": 33.333,
 "n": 72,
 "pad": 20.5,
-"sheet": "assets/anim/creatures/recolors/ripplet_prism.png?v=4abb73e1",
+"sheet": "assets/anim/creatures/recolors/ripplet_sunset.png?v=170ca69f",
 "w": 138
 },
 "assets/creatures/recolors/rokanock_cobalt.png": {
@@ -1016,6 +1016,15 @@
 "sheet": "assets/anim/creatures/recolors/zaplet_plasma.png?v=8f31425d",
 "w": 43
 },
+"assets/creatures/recolors/zigazolt_crimson.png": {
+"cols": 12,
+"h": 79,
+"ms": 33.333,
+"n": 72,
+"pad": 12.0,
+"sheet": "assets/anim/creatures/recolors/zigazolt_crimson.png?v=1e7c5721",
+"w": 63
+},
 "assets/creatures/recolors/zigazolt_ember.png": {
 "cols": 12,
 "h": 79,
@@ -1025,22 +1034,13 @@
 "sheet": "assets/anim/creatures/recolors/zigazolt_ember.png?v=07a46e8e",
 "w": 63
 },
-"assets/creatures/recolors/zigazolt_glacier.png": {
+"assets/creatures/recolors/zigazolt_storm.png": {
 "cols": 12,
 "h": 79,
 "ms": 33.333,
 "n": 72,
 "pad": 12.0,
-"sheet": "assets/anim/creatures/recolors/zigazolt_glacier.png?v=fe46b3f6",
-"w": 63
-},
-"assets/creatures/recolors/zigazolt_toxic.png": {
-"cols": 12,
-"h": 79,
-"ms": 33.333,
-"n": 72,
-"pad": 12.0,
-"sheet": "assets/anim/creatures/recolors/zigazolt_toxic.png?v=9603e7f9",
+"sheet": "assets/anim/creatures/recolors/zigazolt_storm.png?v=5dd306af",
 "w": 63
 },
 "assets/creatures/rexlet.png": {

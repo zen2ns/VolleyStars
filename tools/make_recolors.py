@@ -1,3 +1,5 @@
+# NOTE: every Star now uses hand-made skins (tools/make_custom_skins.py, tools/make_amethrax_skins.py),
+# so ASSIGN is empty. Kept for quick gradient experiments.
 # Generates recolor skins for the Stars (assets/creatures/recolors/<star>_<style>.png).
 # Outlines (very dark pixels) and bright whites/eye shines are kept; everything else is
 # re-painted with a themed palette ("gradient map") based on how light each pixel is,
@@ -34,16 +36,11 @@ STYLES = {
 # Which three skins each Star gets (hand-drawn recolors already in creatures.js count as one).
 # "light": also repaint white areas (for Stars that are mostly white).
 ASSIGN = {
-    "desacti":     ["sunset", "phantom"],
-    "bramblet":    ["glacier", "royal"],
-    "zigazolt":    ["glacier", "toxic"],
-    "carabix":     ["gilded", "galaxy", "inferno"],
-    "ripplet":     ["candy", "midnight", "prism"],
 }
 LIGHT = {"ripplet", "moofle", "arbur"}
 # fun one-off names for some combos (otherwise the style name is used)
 NAMES = {
-    ("carabix", "gilded"): "Golden Scarab", ("ripplet", "midnight"): "Nightmare", ("ripplet", "prism"): "Rainbow",
+    
     
     ("arbur", "inferno"): "Meltdown",
     

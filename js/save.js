@@ -52,6 +52,19 @@ const Story = (() => {
       }
       s.storyLayout = REGION_LAYOUT;
     }
+    // skins that no longer exist (the old auto-made recolors were redrawn): refund what they cost
+    const real = (c, rid) => (c.recolors || []).some((r) => r.id === rid);
+    (s.skinsOwned || []).slice().forEach((key) => {
+      const [cid, rid] = key.split(":"), c = CREATURES.find((x) => x.id === cid);
+      if (c && real(c, rid)) return;
+      s.skinsOwned = s.skinsOwned.filter((k) => k !== key);
+      if (c) s.tokens = (s.tokens || 0) + (STAR_TOKENS.price[c.rank] || 0);
+      s.skinRefund = (s.skinRefund || 0) + 1;
+    });
+    Object.keys(s.skins || {}).forEach((cid) => {
+      const c = CREATURES.find((x) => x.id === cid);
+      if (!c || !real(c, s.skins[cid])) delete s.skins[cid];
+    });
   } catch (e) { /* no save yet */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
   save();

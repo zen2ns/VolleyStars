@@ -58,7 +58,7 @@ const CREATURES = [
   },
   {
     id: "carabix", name: "Carabix", looks: ["assets/creatures/carabix.png"],
-    recolors: [{ id: "gilded", name: "Golden Scarab", img: "assets/creatures/recolors/carabix_gilded.png" }, { id: "galaxy", name: "Galaxy", img: "assets/creatures/recolors/carabix_galaxy.png" }, { id: "inferno", name: "Inferno", img: "assets/creatures/recolors/carabix_inferno.png" }],
+    recolors: [{ id: "scarab", name: "Golden Scarab", img: "assets/creatures/recolors/carabix_scarab.png" }, { id: "jewel", name: "Jewel Beetle", img: "assets/creatures/recolors/carabix_jewel.png" }, { id: "ladybug", name: "Ladybug", img: "assets/creatures/recolors/carabix_ladybug.png" }],
     classes: ["spiker"],
     rank: "C",
     tags: ["bug", "forest"],
@@ -78,7 +78,7 @@ const CREATURES = [
   },
   {
     id: "ripplet", name: "Ripplet", looks: ["assets/creatures/ripplet.png"],
-    recolors: [{ id: "candy", name: "Candy", img: "assets/creatures/recolors/ripplet_candy.png" }, { id: "midnight", name: "Nightmare", img: "assets/creatures/recolors/ripplet_midnight.png" }, { id: "prism", name: "Rainbow", img: "assets/creatures/recolors/ripplet_prism.png" }], faces: "right",
+    recolors: [{ id: "nightmare", name: "Nightmare", img: "assets/creatures/recolors/ripplet_nightmare.png" }, { id: "aurora", name: "Aurora Mane", img: "assets/creatures/recolors/ripplet_aurora.png" }, { id: "sunset", name: "Sunset Mare", img: "assets/creatures/recolors/ripplet_sunset.png" }], faces: "right",
     classes: ["setter"],
     rank: "C",
     tags: ["water", "beach"],
@@ -138,7 +138,7 @@ const CREATURES = [
   },
   {
     id: "desacti", name: "Desacti", looks: ["assets/creatures/desacti.png"],
-    recolors: [{ id: "deepsea", name: "Deep Sea", img: "assets/creatures/recolors/desacti_deepsea.png" }, { id: "sunset", name: "Sunset", img: "assets/creatures/recolors/desacti_sunset.png" }, { id: "phantom", name: "Phantom", img: "assets/creatures/recolors/desacti_phantom.png" }],
+    recolors: [{ id: "deepsea", name: "Deep Sea", img: "assets/creatures/recolors/desacti_deepsea.png" }, { id: "pear", name: "Prickly Pear", img: "assets/creatures/recolors/desacti_pear.png" }, { id: "moonlit", name: "Moonlit Desert", img: "assets/creatures/recolors/desacti_moonlit.png" }],
     classes: ["receiver"],
     rank: "B",
     tags: ["desert", "plant"],
@@ -178,7 +178,7 @@ const CREATURES = [
   },
   {
     id: "bramblet", name: "Bramblet", looks: ["assets/creatures/bramblet.png"],
-    recolors: [{ id: "ember", name: "Ember", img: "assets/creatures/recolors/bramblet_ember.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/bramblet_glacier.png" }, { id: "royal", name: "Royal", img: "assets/creatures/recolors/bramblet_royal.png" }], faces: "right",
+    recolors: [{ id: "ember", name: "Ember", img: "assets/creatures/recolors/bramblet_ember.png" }, { id: "midnight", name: "Midnight Bloom", img: "assets/creatures/recolors/bramblet_midnight.png" }, { id: "desert", name: "Desert Thorn", img: "assets/creatures/recolors/bramblet_desert.png" }], faces: "right",
     rank: "B",
     tags: ["forest", "plant"],
     classes: ["receiver"],
@@ -338,7 +338,7 @@ const CREATURES = [
   },
   {
     id: "zigazolt", name: "Zigazolt", looks: ["assets/creatures/zigazolt.png"],
-    recolors: [{ id: "ember", name: "Ember", img: "assets/creatures/recolors/zigazolt_ember.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/zigazolt_glacier.png" }, { id: "toxic", name: "Toxic", img: "assets/creatures/recolors/zigazolt_toxic.png" }], size: 1.3, faces: "right",
+    recolors: [{ id: "ember", name: "Ember", img: "assets/creatures/recolors/zigazolt_ember.png" }, { id: "storm", name: "Storm Cloud", img: "assets/creatures/recolors/zigazolt_storm.png" }, { id: "crimson", name: "Crimson Surge", img: "assets/creatures/recolors/zigazolt_crimson.png" }], size: 1.3, faces: "right",
     rank: "B",
     tags: ["electric"],
     classes: ["receiver"],
