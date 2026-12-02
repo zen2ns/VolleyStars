@@ -207,6 +207,16 @@ const CREATURES = [
     active: { id: "magmaSpit", name: "Magma Spit", text: "A scorching spike: whoever it's aimed at is Burned for this rally and the next two." },
   },
   {
+    id: "punchimp", name: "Punchimp", looks: ["assets/creatures/punchimp.png"],
+    recolors: [{ id: "glacier", name: "Snow Monkey", img: "assets/creatures/recolors/punchimp_glacier.png" }, { id: "inferno", name: "Fire Fist", img: "assets/creatures/recolors/punchimp_inferno.png" }, { id: "gilded", name: "Golden Ape", img: "assets/creatures/recolors/punchimp_gilded.png" }], size: 0.85, menuSize: 1,
+    classes: ["spiker"],
+    rank: "B",
+    tags: ["beast", "rock"],
+    str: 88, ctrl: 62, def: 56, per: 58,
+    passive: { id: "ironFists", name: "Iron Fists", text: "Punches almost as hard from the back row as from the front." },
+    active: { id: "haymaker", name: "Haymaker", text: "A huge wind-up punch: a much stronger spike, but blockers see it coming (easier to block)." },
+  },
+  {
     id: "frillet", name: "Frillet", looks: ["assets/creatures/frillet.png"],
     recolors: [{ id: "bog", name: "Bog", img: "assets/creatures/recolors/frillet_bog.png" }, { id: "candy", name: "Candy", img: "assets/creatures/recolors/frillet_candy.png" }, { id: "gilded", name: "Gilded", img: "assets/creatures/recolors/frillet_gilded.png" }],
     rank: "D",

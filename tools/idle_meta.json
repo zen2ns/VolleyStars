@@ -152,6 +152,15 @@
 "sheet": "assets/anim/creatures/obsision.png?v=2698ddda",
 "w": 84
 },
+"assets/creatures/punchimp.png": {
+"cols": 12,
+"h": 202,
+"ms": 33.333,
+"n": 72,
+"pad": 30.0,
+"sheet": "assets/anim/creatures/punchimp.png?v=9dc3ddec",
+"w": 170
+},
 "assets/creatures/recolors/aquero_gilded.png": {
 "cols": 12,
 "h": 78,
@@ -610,6 +619,33 @@
 "pad": 14.333333333333334,
 "sheet": "assets/anim/creatures/recolors/obsision_toxic.png?v=40496e27",
 "w": 84
+},
+"assets/creatures/recolors/punchimp_gilded.png": {
+"cols": 12,
+"h": 202,
+"ms": 33.333,
+"n": 72,
+"pad": 30.0,
+"sheet": "assets/anim/creatures/recolors/punchimp_gilded.png?v=bd461dec",
+"w": 170
+},
+"assets/creatures/recolors/punchimp_glacier.png": {
+"cols": 12,
+"h": 202,
+"ms": 33.333,
+"n": 72,
+"pad": 30.0,
+"sheet": "assets/anim/creatures/recolors/punchimp_glacier.png?v=1bb8f617",
+"w": 170
+},
+"assets/creatures/recolors/punchimp_inferno.png": {
+"cols": 12,
+"h": 202,
+"ms": 33.333,
+"n": 72,
+"pad": 30.0,
+"sheet": "assets/anim/creatures/recolors/punchimp_inferno.png?v=f228aa07",
+"w": 170
 },
 "assets/creatures/recolors/rexlet_glacier.png": {
 "cols": 12,

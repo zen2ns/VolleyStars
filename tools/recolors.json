@@ -396,5 +396,22 @@
    "name": "Rainbow Kick",
    "img": "assets/creatures/recolors/skippet_prism.png"
   }
+ ],
+ "punchimp": [
+  {
+   "id": "glacier",
+   "name": "Snow Monkey",
+   "img": "assets/creatures/recolors/punchimp_glacier.png"
+  },
+  {
+   "id": "inferno",
+   "name": "Fire Fist",
+   "img": "assets/creatures/recolors/punchimp_inferno.png"
+  },
+  {
+   "id": "gilded",
+   "name": "Golden Ape",
+   "img": "assets/creatures/recolors/punchimp_gilded.png"
+  }
  ]
 }

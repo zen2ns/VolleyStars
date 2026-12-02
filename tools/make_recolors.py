@@ -62,6 +62,7 @@ ASSIGN = {
     "zaplet":      ["glacier", "prism"],
     "rexlet":      ["glacier", "inferno"],
     "skippet":     ["inferno", "glacier", "prism"],
+    "punchimp":    ["glacier", "inferno", "gilded"],
 }
 LIGHT = {"ripplet", "moofle", "arbur"}
 # fun one-off names for some combos (otherwise the style name is used)
@@ -70,7 +71,7 @@ NAMES = {
     ("moofle", "candy"): "Strawberry", ("moofle", "mint"): "Mint Choc", ("snumpkin", "phantom"): "Ghost Gourd",
     ("thundroak", "prism"): "Storm Prism", ("volcobra", "glacier"): "Frostbite", ("arbur", "inferno"): "Meltdown",
     ("cryolith", "inferno"): "Magma Core", ("malull", "inferno"): "Hot Rock", ("embake", "glacier"): "Cold Snap",
-    ("stook", "inferno"): "Little Devil", ("skippet", "inferno"): "Hot Foot", ("skippet", "glacier"): "Ice Skater", ("skippet", "prism"): "Rainbow Kick", ("obsision", "phantom"): "Specter", ("lochlo", "galaxy"): "Starry Loch",
+    ("stook", "inferno"): "Little Devil", ("skippet", "inferno"): "Hot Foot", ("skippet", "glacier"): "Ice Skater", ("skippet", "prism"): "Rainbow Kick", ("punchimp", "glacier"): "Snow Monkey", ("punchimp", "inferno"): "Fire Fist", ("punchimp", "gilded"): "Golden Ape", ("obsision", "phantom"): "Specter", ("lochlo", "galaxy"): "Starry Loch",
 }
 
 def lerp_palette(stops, t):

@@ -23,6 +23,8 @@ const CONFIG = {
   windedMult: 0.8,          // a spiker who spiked recently hits weaker
   blitzDig: 0.92,            // Skippet's Blitz Kick: diggers read the ball this much worse
   blitzPower: 1.08,          // ...and it hits this much harder
+  ironFistsBack: 0.82,         // Punchimp: back-row spike power (everyone else: backRowSpikeMult)
+  haymaker: { power: 1.25, block: 1.4 }, // Punchimp: a much stronger spike that's easier to block
   wind: { hardCombo: 2, hardPower: 85, bigCombo: 4, bigPower: 110 }, // what counts as a tiring spike
 
   // Momentum: one shared tug-of-war meter per rally (-6 CPU ... +6 you).
@@ -198,6 +200,7 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "venomSpike":
     case "groundPound":
     case "blitzKick":
+    case "haymaker":
     case "shadowStrike": return holding && ctx.canSpike;
     case "lanternSet":
     case "joltSet":
@@ -475,13 +478,14 @@ Rules.aim = (atkSide, fromPos, defSide, targetPos) => {
 Rules.spikeBasePower = (atk, fromPos, inQ, combo, special) => {
   const c = atk.at[fromPos];
   let power = Rules.eff(atk, c, "str") * (0.6 + inQ / 250);
-  if (!Rules.isFront(fromPos)) power *= CONFIG.backRowSpikeMult;
+  if (!Rules.isFront(fromPos)) power *= c.passive.id === "ironFists" ? CONFIG.ironFistsBack : CONFIG.backRowSpikeMult; // Iron Fists: smaller back-row penalty
   if (c.winded > 0) power *= CONFIG.windedMult;
   if (special === "fireball") power *= 1.35;
   if (special === "venomSpike" || special === "magmaSpit") power *= 1.1;
   if (special === "eruption") power *= 1.6;
   if (special === "groundPound") power *= 1.3;
-  if (special === "blitzKick") power *= CONFIG.blitzPower; // Skippet: a little stronger, and harder to dig (CONFIG.blitzDig)
+  if (special === "blitzKick") power *= CONFIG.blitzPower;
+  if (special === "haymaker") power *= CONFIG.haymaker.power; // Skippet: a little stronger, and harder to dig (CONFIG.blitzDig)
   if (atk.buffs.slipBoost) power *= 1.25; // Aquivern's Slipstream
   if (c.passive.id === "kindling" && combo > 0) power *= 1.1;
   if (c.chill > 0) power *= 0.8;               // Chilled
@@ -584,6 +588,7 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0) =>
   const spooked = !!atk.buffs.spooked;
   if (special !== "shadowStrike") {
     const blocks = Rules.blockChances(atk, fromPos, def, targetPos, power);
+    if (special === "haymaker") blocks.forEach((b) => { b.chance = Math.min(0.95, b.chance * CONFIG.haymaker.block); });
     atk.buffs.spooked = false;
     if (blocks.length && c.passive.id === "menacing") passives.push("Menacing");
     atk.buffs.thunder = false;
@@ -613,6 +618,7 @@ Rules.killChance = (atk, fromPos, inQ, def, targetPos, combo, special) => {
   if (special === "blitzKick") a.aimMult *= CONFIG.blitzDig;
   const out = Rules.spikeOutChance(atk, fromPos, inQ, a.risk, "good");
   const blocks = special === "shadowStrike" ? [] : Rules.blockChances(atk, fromPos, def, targetPos, power);
+  if (special === "haymaker") blocks.forEach((b) => { b.chance = Math.min(0.95, b.chance * CONFIG.haymaker.block); });
   const notBlocked = blocks.reduce((s, b) => s * (1 - b.chance), 1);
   return {
     kill: (1 - out) * notBlocked * Rules.shankChance(def, targetPos, power, "spike", a.aimMult),
