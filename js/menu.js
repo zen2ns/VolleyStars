@@ -91,6 +91,11 @@ function redeemGift() {
   const msg = $("giftMsg");
   msg.className = "gift-msg small";
   if (!code) return;
+  if (code === "DEV") { // developer code: 6 of every Star, usable any number of times
+    Story.fillCollection(6);
+    msg.textContent = "DEV: you now have 6 of every Star in Story mode.";
+    msg.classList.add("good"); Sound.play("ult"); $("giftInput").value = ""; return;
+  }
   if (!(code in GIFT_CODES)) { msg.textContent = "That code doesn't exist."; msg.classList.add("bad"); Sound.play("shank"); return; }
   if (Story.redeemed(code)) { msg.textContent = "You've already redeemed that code."; msg.classList.add("bad"); Sound.play("shank"); return; }
   Story.redeem(code, GIFT_CODES[code]);

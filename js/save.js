@@ -60,6 +60,8 @@ const Story = (() => {
     isNew: () => isNew,
     owned: (id) => s.collection[id] || 0,
     collection: () => ({ ...s.collection }),
+    // DEV gift code: own at least `n` of every Star
+    fillCollection(n) { CREATURES.forEach((c) => { s.collection[c.id] = Math.max(s.collection[c.id] || 0, n); }); save(); },
     add(id) { s.collection[id] = (s.collection[id] || 0) + 1; s.recruits++; save(); },
     progress: (r) => s.progress[r] || 0,
     regionOpen: (r) => r === 0 || (s.progress[r - 1] || 0) >= REGIONS[r - 1].battles.length,
