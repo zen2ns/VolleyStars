@@ -96,6 +96,29 @@ PARTS = {
         "snake":   [(13, 83, 2), (5, 111, 0), (10, 126, 7)],
         "bow":     [(240, 98, 146), (244, 143, 177)],
     },
+    "toxipine": {
+        "body":   [(62, 39, 35), (78, 52, 46), (93, 64, 55), (109, 76, 65), (121, 85, 72), (141, 110, 99)],
+        "quills": [(74, 20, 140), (93, 25, 134), (106, 27, 154)],
+    },
+    "moofle": {
+        "spots": [(20, 20, 20), (33, 33, 33)],
+        "fur":   [(224, 224, 224), (238, 238, 238)],
+        "nose":  [(136, 14, 79), (240, 98, 146), (244, 143, 177)],
+    },
+    "obsision": {
+        "body":  [(20, 0, 67), (50, 13, 94), (74, 20, 140)],
+        "limbs": [(44, 44, 44), (50, 49, 49)],
+        "face":  [(236, 64, 122), (240, 98, 146), (244, 143, 177)],
+    },
+    "embake": {
+        "body":   [(109, 9, 3), (136, 7, 0), (176, 18, 10), (196, 20, 17), (208, 23, 22), (221, 25, 29)],
+        "flame":  [(191, 54, 12), (216, 67, 21), (255, 112, 67), (255, 138, 101)],
+        "tongue": [(236, 64, 122), (240, 98, 146)],
+    },
+    "timbolt": {
+        "wood": [(118, 84, 46), (169, 121, 67), (242, 174, 97)],
+        "bolt": [(74, 136, 160), (106, 195, 230)],
+    },
 }
 
 SKINS = {
@@ -234,7 +257,32 @@ SKINS = {
         "poison": ("Poison Gourd", dict(pumpkin=H("#2a0a40", "#40105e", "#5a1a80", "#7024a0"), snake=H("#2a8a00", "#40c000", "#80ff20"), bow=H("#1a1a1a", "#3a3a3a"))),
         "harvest": ("Golden Harvest", dict(pumpkin=H("#b07a00", "#d8a010", "#f4c430", "#ffe070"), snake=H("#4a0a10", "#6a1018", "#901a24"), bow=H("#e0e0e0", "#ffffff"))),
     },
+    "toxipine": {
+        "venom": ("Venom Quill", dict(body=H("#0a0a0c", "#141416", "#1e1e22", "#282830", "#32323c", "#44444e"), quills=H("#30a000", "#60e000", "#a0ff40"))),
+        "arctic": ("Arctic Quill", dict(body=H("#8a9ab0", "#a4b4c8", "#bccada", "#ccd8e6", "#dce6f0", "#f4f8fc"), quills=H("#0a5ab0", "#1a8ae0", "#50c8ff"))),
+        "bloom": ("Desert Bloom", dict(body=H("#7a5a30", "#94703e", "#ae884e", "#bc965a", "#cca468", "#e8c890"), quills=H("#b0106a", "#e02a8a", "#ff60b0"))),
+    },
+    "moofle": {
+        "highland": ("Highland", dict(spots=H("#3a1a08", "#4e260e"), fur=H("#d06a20", "#e8883a"), nose=H("#8a3a2a", "#e0907a", "#f4b8a0"))),
+        "moonmoo": ("Moonmoo", dict(spots=H("#1a1650", "#262070"), fur=H("#c4c0ec", "#dcdaf8"), nose=H("#8a5a00", "#f0b020", "#ffd860"))),
+    },
+    "obsision": {
+        "crimson": ("Crimson Specter", dict(body=H("#3a0008", "#7a0010", "#c0101e"), limbs=H("#0e0a0a", "#161212"), face=H("#ff9a9a", "#ffd0d0", "#ffffff"))),
+        "spectral": ("Spectral", dict(body=H("#005a6a", "#00a8c0", "#40f0ff"), limbs=H("#0a1430", "#101c3e"), face=H("#a0ffe0", "#d0fff0", "#ffffff"))),
+        "golden": ("Golden Shade", dict(body=H("#6a4600", "#b08000", "#f0c020"), limbs=H("#121014", "#1a181c"), face=H("#b00010", "#e02030", "#ff6060"))),
+    },
+    "embake": {
+        "blue": ("Blue Ember", dict(body=H("#061440", "#0a1e5a", "#10307a", "#163c94", "#1a46a8", "#2050c0"), flame=H("#0090d0", "#20c0ff", "#80e8ff", "#c8f6ff"), tongue=H("#a0c0ff", "#d0e0ff"))),
+        "ghost": ("Ghostfire", dict(body=H("#7a8290", "#9aa2ae", "#b8bec8", "#ccd2da", "#dce0e6", "#eef0f4"), flame=H("#00a040", "#20d060", "#80ff9a", "#c8ffd0"), tongue=H("#40d080", "#90f0b0"))),
+        "shadow": ("Shadowflame", dict(body=H("#0e0a12", "#1a1220", "#24182e", "#2e1e3a", "#382446", "#442c56"), flame=H("#5a10b0", "#8a30e8", "#c070ff", "#e8c0ff"), tongue=H("#b040ff", "#d890ff"))),
+    },
+    "timbolt": {
+        "sakura": ("Sakura", dict(wood=H("#a04a70", "#d07aa0", "#ffc0d8"), bolt=H("#d02a8a", "#ff70c8"))),
+        "ebony": ("Ebony Spark", dict(wood=H("#120c0a", "#261a14", "#4a3628"), bolt=H("#e0a000", "#ffe040"))),
+    },
 }
+
+SRC_FILE = {"moofle": "moofle_female.png"}  # Stars whose picture isn't named after their id
 
 def lum(c): return colorsys.rgb_to_hls(*[v / 255 for v in c])[1]
 
@@ -249,7 +297,7 @@ def shimmer(x, y, t):  # aurora / opal: hue drifts green -> teal -> violet acros
     return (int(r * 255), int(g * 255), int(b * 255))
 
 def build(star, sid, pal):
-    im = Image.open(os.path.join(SRC, f"{star}.png")).convert("RGBA")
+    im = Image.open(os.path.join(SRC, SRC_FILE.get(star, f"{star}.png"))).convert("RGBA")
     px = im.load()
     lookup = {}
     for part, cols in PARTS[star].items():

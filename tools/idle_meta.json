@@ -449,31 +449,31 @@
 "sheet": "assets/anim/creatures/recolors/drylion_midnight.png?v=d4b50002",
 "w": 104
 },
-"assets/creatures/recolors/embake_gilded.png": {
+"assets/creatures/recolors/embake_blue.png": {
 "cols": 12,
 "h": 62,
 "ms": 33.333,
 "n": 72,
 "pad": 9.5,
-"sheet": "assets/anim/creatures/recolors/embake_gilded.png?v=3064dd81",
+"sheet": "assets/anim/creatures/recolors/embake_blue.png?v=02e4bb3b",
 "w": 64
 },
-"assets/creatures/recolors/embake_glacier.png": {
+"assets/creatures/recolors/embake_ghost.png": {
 "cols": 12,
 "h": 62,
 "ms": 33.333,
 "n": 72,
 "pad": 9.5,
-"sheet": "assets/anim/creatures/recolors/embake_glacier.png?v=9d6d8ff3",
+"sheet": "assets/anim/creatures/recolors/embake_ghost.png?v=500a1281",
 "w": 64
 },
-"assets/creatures/recolors/embake_toxic.png": {
+"assets/creatures/recolors/embake_shadow.png": {
 "cols": 12,
 "h": 62,
 "ms": 33.333,
 "n": 72,
 "pad": 9.5,
-"sheet": "assets/anim/creatures/recolors/embake_toxic.png?v=28f39c33",
+"sheet": "assets/anim/creatures/recolors/embake_shadow.png?v=1e29ba8e",
 "w": 64
 },
 "assets/creatures/recolors/felimelon_glacier.png": {
@@ -638,15 +638,6 @@
 "sheet": "assets/anim/creatures/recolors/malull_mossy.png?v=79203c1e",
 "w": 33
 },
-"assets/creatures/recolors/moofle_candy.png": {
-"cols": 12,
-"h": 88,
-"ms": 33.333,
-"n": 72,
-"pad": 15.333333333333334,
-"sheet": "assets/anim/creatures/recolors/moofle_candy.png?v=5216fd26",
-"w": 102
-},
 "assets/creatures/recolors/moofle_cocoa.png": {
 "cols": 12,
 "h": 88,
@@ -656,40 +647,49 @@
 "sheet": "assets/anim/creatures/recolors/moofle_cocoa.png?v=6b9fd8a2",
 "w": 102
 },
-"assets/creatures/recolors/moofle_mint.png": {
+"assets/creatures/recolors/moofle_highland.png": {
 "cols": 12,
 "h": 88,
 "ms": 33.333,
 "n": 72,
 "pad": 15.333333333333334,
-"sheet": "assets/anim/creatures/recolors/moofle_mint.png?v=a3a9fb9a",
+"sheet": "assets/anim/creatures/recolors/moofle_highland.png?v=ec395dd8",
 "w": 102
 },
-"assets/creatures/recolors/obsision_inferno.png": {
+"assets/creatures/recolors/moofle_moonmoo.png": {
+"cols": 12,
+"h": 88,
+"ms": 33.333,
+"n": 72,
+"pad": 15.333333333333334,
+"sheet": "assets/anim/creatures/recolors/moofle_moonmoo.png?v=77826e05",
+"w": 102
+},
+"assets/creatures/recolors/obsision_crimson.png": {
 "cols": 12,
 "h": 96,
 "ms": 33.333,
 "n": 72,
 "pad": 14.333333333333334,
-"sheet": "assets/anim/creatures/recolors/obsision_inferno.png?v=7cb1382a",
+"sheet": "assets/anim/creatures/recolors/obsision_crimson.png?v=d1bf704d",
 "w": 84
 },
-"assets/creatures/recolors/obsision_phantom.png": {
+"assets/creatures/recolors/obsision_golden.png": {
 "cols": 12,
 "h": 96,
 "ms": 33.333,
 "n": 72,
 "pad": 14.333333333333334,
-"sheet": "assets/anim/creatures/recolors/obsision_phantom.png?v=625341f4",
+"sheet": "assets/anim/creatures/recolors/obsision_golden.png?v=a2acc7e9",
 "w": 84
 },
-"assets/creatures/recolors/obsision_toxic.png": {
+"assets/creatures/recolors/obsision_spectral.png": {
 "cols": 12,
 "h": 96,
 "ms": 33.333,
 "n": 72,
 "pad": 14.333333333333334,
-"sheet": "assets/anim/creatures/recolors/obsision_toxic.png?v=40496e27",
+"sheet": "assets/anim/creatures/recolors/obsision_spectral.png?v=e1a4fcf8",
 "w": 84
 },
 "assets/creatures/recolors/punchimp_lava.png": {
@@ -917,49 +917,49 @@
 "sheet": "assets/anim/creatures/recolors/timbolt_copper.png?v=2bac84ff",
 "w": 70
 },
-"assets/creatures/recolors/timbolt_galaxy.png": {
+"assets/creatures/recolors/timbolt_ebony.png": {
 "cols": 12,
 "h": 89,
 "ms": 33.333,
 "n": 72,
 "pad": 13.333333333333334,
-"sheet": "assets/anim/creatures/recolors/timbolt_galaxy.png?v=e22f9d73",
+"sheet": "assets/anim/creatures/recolors/timbolt_ebony.png?v=f5e223ac",
 "w": 70
 },
-"assets/creatures/recolors/timbolt_glacier.png": {
+"assets/creatures/recolors/timbolt_sakura.png": {
 "cols": 12,
 "h": 89,
 "ms": 33.333,
 "n": 72,
 "pad": 13.333333333333334,
-"sheet": "assets/anim/creatures/recolors/timbolt_glacier.png?v=84c787b8",
+"sheet": "assets/anim/creatures/recolors/timbolt_sakura.png?v=33cde991",
 "w": 70
 },
-"assets/creatures/recolors/toxipine_gilded.png": {
+"assets/creatures/recolors/toxipine_arctic.png": {
 "cols": 12,
 "h": 104,
 "ms": 33.333,
 "n": 72,
 "pad": 17.5,
-"sheet": "assets/anim/creatures/recolors/toxipine_gilded.png?v=c4a3efbd",
+"sheet": "assets/anim/creatures/recolors/toxipine_arctic.png?v=060870b7",
 "w": 116
 },
-"assets/creatures/recolors/toxipine_glacier.png": {
+"assets/creatures/recolors/toxipine_bloom.png": {
 "cols": 12,
 "h": 104,
 "ms": 33.333,
 "n": 72,
 "pad": 17.5,
-"sheet": "assets/anim/creatures/recolors/toxipine_glacier.png?v=38d4acee",
+"sheet": "assets/anim/creatures/recolors/toxipine_bloom.png?v=6bc7d41c",
 "w": 116
 },
-"assets/creatures/recolors/toxipine_inferno.png": {
+"assets/creatures/recolors/toxipine_venom.png": {
 "cols": 12,
 "h": 104,
 "ms": 33.333,
 "n": 72,
 "pad": 17.5,
-"sheet": "assets/anim/creatures/recolors/toxipine_inferno.png?v=a57ff9d5",
+"sheet": "assets/anim/creatures/recolors/toxipine_venom.png?v=3f083683",
 "w": 116
 },
 "assets/creatures/recolors/volcobra_jade.png": {

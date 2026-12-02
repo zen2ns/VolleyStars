@@ -44,20 +44,15 @@ ASSIGN = {
     "aquero":      ["inferno", "gilded"],
     "rokanock":    ["glacier", "toxic"],
     "frostone":    ["gilded", "toxic"],
-    "timbolt":     ["glacier", "galaxy"],
-    "embake":      ["glacier", "toxic", "gilded"],
-    "obsision":    ["toxic", "inferno", "phantom"],
-    "moofle":      ["candy", "mint"],
-    "toxipine":    ["inferno", "glacier", "gilded"],
 }
 LIGHT = {"ripplet", "moofle", "arbur"}
 # fun one-off names for some combos (otherwise the style name is used)
 NAMES = {
     ("carabix", "gilded"): "Golden Scarab", ("ripplet", "midnight"): "Nightmare", ("ripplet", "prism"): "Rainbow",
-    ("moofle", "candy"): "Strawberry", ("moofle", "mint"): "Mint Choc", 
+    
     ("arbur", "inferno"): "Meltdown",
-    ("embake", "glacier"): "Cold Snap",
-    ("obsision", "phantom"): "Specter", 
+    
+    
 }
 
 def lerp_palette(stops, t):

@@ -38,7 +38,7 @@ const RANKS = {
 const CREATURES = [
   {
     id: "embake", name: "Embake", looks: ["assets/creatures/embake.png"],
-    recolors: [{ id: "glacier", name: "Cold Snap", img: "assets/creatures/recolors/embake_glacier.png" }, { id: "toxic", name: "Toxic", img: "assets/creatures/recolors/embake_toxic.png" }, { id: "gilded", name: "Gilded", img: "assets/creatures/recolors/embake_gilded.png" }], size: 0.55,
+    recolors: [{ id: "blue", name: "Blue Ember", img: "assets/creatures/recolors/embake_blue.png" }, { id: "ghost", name: "Ghostfire", img: "assets/creatures/recolors/embake_ghost.png" }, { id: "shadow", name: "Shadowflame", img: "assets/creatures/recolors/embake_shadow.png" }], size: 0.55,
     classes: ["spiker"],
     rank: "D",
     tags: ["fire"],
@@ -48,7 +48,7 @@ const CREATURES = [
   },
   {
     id: "obsision", name: "Obsision", looks: ["assets/creatures/obsision.png"],
-    recolors: [{ id: "toxic", name: "Toxic", img: "assets/creatures/recolors/obsision_toxic.png" }, { id: "inferno", name: "Inferno", img: "assets/creatures/recolors/obsision_inferno.png" }, { id: "phantom", name: "Specter", img: "assets/creatures/recolors/obsision_phantom.png" }],
+    recolors: [{ id: "crimson", name: "Crimson Specter", img: "assets/creatures/recolors/obsision_crimson.png" }, { id: "spectral", name: "Spectral", img: "assets/creatures/recolors/obsision_spectral.png" }, { id: "golden", name: "Golden Shade", img: "assets/creatures/recolors/obsision_golden.png" }],
     classes: ["spiker"],
     rank: "D",
     tags: ["shadow"],
@@ -108,7 +108,7 @@ const CREATURES = [
   },
   {
     id: "moofle", name: "Moofle", looks: ["assets/creatures/moofle_female.png"],
-    recolors: [{ id: "cocoa", name: "Cocoa", img: "assets/creatures/recolors/moofle_cocoa.png" }, { id: "candy", name: "Strawberry", img: "assets/creatures/recolors/moofle_candy.png" }, { id: "mint", name: "Mint Choc", img: "assets/creatures/recolors/moofle_mint.png" }],
+    recolors: [{ id: "cocoa", name: "Cocoa", img: "assets/creatures/recolors/moofle_cocoa.png" }, { id: "highland", name: "Highland", img: "assets/creatures/recolors/moofle_highland.png" }, { id: "moonmoo", name: "Moonmoo", img: "assets/creatures/recolors/moofle_moonmoo.png" }],
     classes: ["receiver"],
     rank: "D",
     tags: ["farm", "beast"],
@@ -118,7 +118,7 @@ const CREATURES = [
   },
   {
     id: "toxipine", name: "Toxipine", looks: ["assets/creatures/toxipine.png"],
-    recolors: [{ id: "inferno", name: "Inferno", img: "assets/creatures/recolors/toxipine_inferno.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/toxipine_glacier.png" }, { id: "gilded", name: "Gilded", img: "assets/creatures/recolors/toxipine_gilded.png" }],
+    recolors: [{ id: "venom", name: "Venom Quill", img: "assets/creatures/recolors/toxipine_venom.png" }, { id: "arctic", name: "Arctic Quill", img: "assets/creatures/recolors/toxipine_arctic.png" }, { id: "bloom", name: "Desert Bloom", img: "assets/creatures/recolors/toxipine_bloom.png" }],
     classes: ["spiker"],
     rank: "D",
     tags: ["forest", "poison"],
@@ -268,7 +268,7 @@ const CREATURES = [
   },
   {
     id: "timbolt", name: "Timbolt", looks: ["assets/creatures/timbolt.png"],
-    recolors: [{ id: "copper", name: "Copper", img: "assets/creatures/recolors/timbolt_copper.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/timbolt_glacier.png" }, { id: "galaxy", name: "Galaxy", img: "assets/creatures/recolors/timbolt_galaxy.png" }],
+    recolors: [{ id: "copper", name: "Copper", img: "assets/creatures/recolors/timbolt_copper.png" }, { id: "sakura", name: "Sakura", img: "assets/creatures/recolors/timbolt_sakura.png" }, { id: "ebony", name: "Ebony Spark", img: "assets/creatures/recolors/timbolt_ebony.png" }],
     rank: "C",
     tags: ["electric"],
     classes: ["setter"],
