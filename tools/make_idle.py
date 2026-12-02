@@ -65,7 +65,7 @@ RIGS = {
     "punchimp":    dict(kind="breathe", A=0.03, S=0.015),
     "flarrow":     dict(kind="float", A=0.035, S=0.012),
     "amethrax":    dict(kind="breathe", A=0.028, S=0.014),
-    "obsiblade":   dict(kind="pieces", A=0.05, S=0.03, main_breathe=dict(A=0.02, S=0.01)),  # body planted and breathing, shards drift
+    "obsiblade":   dict(kind="pieces", A=0.03, S=0.018, main_breathe=dict(A=0.02, S=0.01)),  # body planted and breathing, shards drift
 }
 
 DEFAULT_RIG = dict(kind="breathe", A=0.028, S=0.014)
