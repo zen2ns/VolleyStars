@@ -49,13 +49,6 @@ def build(style):
             elif c in GEM:
                 i = GEM.index(c)
                 px[x, y] = (opal(x, y, i) if pal["gem"] == "opal" else pal["gem"][i]) + (a,)
-    if style == "opal":                            # a sprinkle of stars across the shell
-        import random
-        rnd = random.Random(7)
-        shell_px = [(x, y) for y in range(im.height) for x in range(im.width)
-                    if px[x, y][3] and px[x, y][:3] in [tuple(c) for c in pal["shell"][1:]]]
-        for x, y in rnd.sample(shell_px, 9):
-            px[x, y] = (rnd.choice([(255, 255, 255), (255, 220, 250), (200, 240, 255)])) + (255,)
     im.save(os.path.join(OUT, f"amethrax_{style}.png"))
 
 for s in SKINS: build(s)
