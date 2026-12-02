@@ -28,6 +28,7 @@ TAU = 2 * math.pi
 #        serpent  - like breathe, with a bigger S-shaped sway that lags down the body
 #        float    - hovers: the whole body bobs, with a slight breath
 #        pieces   - separate floating parts bob out of step
+#                   (main_breathe: the biggest part stays on its feet and breathes instead)
 # A = rise (fraction of height), S = sway (fraction of width)
 # flame: pixels that flicker (component numbers, biggest = 0, or a colour rule)
 # glow:  pixels that pulse brighter (colour rule)
@@ -64,7 +65,7 @@ RIGS = {
     "punchimp":    dict(kind="breathe", A=0.03, S=0.015),
     "flarrow":     dict(kind="float", A=0.035, S=0.012),
     "amethrax":    dict(kind="breathe", A=0.028, S=0.014),
-    "obsiblade":   dict(kind="float", A=0.03, S=0.012),
+    "obsiblade":   dict(kind="pieces", A=0.05, S=0.03, main_breathe=dict(A=0.02, S=0.01)),  # body planted and breathing, shards drift
 }
 
 DEFAULT_RIG = dict(kind="breathe", A=0.028, S=0.014)
@@ -257,9 +258,10 @@ class Rig:
         c[P:P + img.shape[0], P:P + img.shape[1]] = img
         return c
 
-    def body_shift(self, y, t):
+    def body_shift(self, y, t, cfg=None):
         """Row displacement (dx, dy) for the breathing/swaying body at canvas row y."""
-        cfg, kind = self.cfg, self.cfg["kind"]
+        cfg = cfg or self.cfg
+        kind = cfg["kind"]
         A, S = MOTION * cfg["A"] * self.hgt, MOTION * cfg["S"] * self.wid
         h = smooth((self.bot - y) / self.hgt)          # 0 at the feet, 1 at the top
         up = (self.bot - y) / self.hgt
@@ -292,7 +294,24 @@ class Rig:
         body[self.flame] = 0
         if kind == "pieces":
             offs = self.piece_offsets(t)
+            mb = self.cfg.get("main_breathe")
+            sizes = [(self.comp == k).sum() for k in range(self.ncomp)]
+            main = int(np.argmax(sizes))
             for k in sorted(range(self.ncomp), key=lambda k: -(self.comp == k).sum()):
+                if mb and k == main:          # the body: planted feet, gentle breathing
+                    bcfg = dict(kind="breathe", **mb)
+                    mbody = body.copy(); mbody[self.comp != main] = 0
+                    for y in range(self.H):
+                        dx, dy = self.body_shift(y, t, bcfg)
+                        sy = int(round(y - dy))
+                        if not 0 <= sy < self.H: continue
+                        sx = int(round(dx)); row = mbody[sy]
+                        if sx > 0: src_row = np.concatenate([np.zeros_like(row[:sx]), row[:self.W - sx]])
+                        elif sx < 0: src_row = np.concatenate([row[-sx:], np.zeros_like(row[:(-sx)])])
+                        else: src_row = row
+                        on = src_row[:, 3] > 0
+                        out[y][on] = src_row[on]
+                    continue
                 ox, oy = offs[k]
                 m = (self.comp == k) & ~self.flame
                 ys, xs = np.where(m)

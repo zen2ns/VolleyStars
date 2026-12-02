@@ -167,7 +167,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 16.5,
-"sheet": "assets/anim/creatures/obsiblade.png?v=1421d2d7",
+"sheet": "assets/anim/creatures/obsiblade.png?v=4a3858f5",
 "w": 110
 },
 "assets/creatures/obsision.png": {
@@ -680,7 +680,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 16.5,
-"sheet": "assets/anim/creatures/recolors/obsiblade_crimson.png?v=912e657d",
+"sheet": "assets/anim/creatures/recolors/obsiblade_crimson.png?v=0a765017",
 "w": 110
 },
 "assets/creatures/recolors/obsiblade_frost.png": {
@@ -689,7 +689,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 16.5,
-"sheet": "assets/anim/creatures/recolors/obsiblade_frost.png?v=311c85fd",
+"sheet": "assets/anim/creatures/recolors/obsiblade_frost.png?v=a6912668",
 "w": 110
 },
 "assets/creatures/recolors/obsiblade_venom.png": {
@@ -698,7 +698,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 16.5,
-"sheet": "assets/anim/creatures/recolors/obsiblade_venom.png?v=4b61b191",
+"sheet": "assets/anim/creatures/recolors/obsiblade_venom.png?v=e7558da2",
 "w": 110
 },
 "assets/creatures/recolors/obsision_crimson.png": {
