@@ -298,7 +298,7 @@ const CREATURES = [
   },
   {
     id: "flarrow", name: "Flarrow", looks: ["assets/creatures/flarrow.png"],
-    recolors: [{ id: "glacier", name: "Frostfeather", img: "assets/creatures/recolors/flarrow_glacier.png" }, { id: "gilded", name: "Sunbird", img: "assets/creatures/recolors/flarrow_gilded.png" }, { id: "midnight", name: "Night Flare", img: "assets/creatures/recolors/flarrow_midnight.png" }], size: 0.75, menuSize: 1,
+    recolors: [{ id: "glacier", name: "Frostfeather", img: "assets/creatures/recolors/flarrow_glacier.png" }, { id: "gilded", name: "Sunbird", img: "assets/creatures/recolors/flarrow_gilded.png" }, { id: "midnight", name: "Night Flare", img: "assets/creatures/recolors/flarrow_midnight.png" }], size: 0.75, menuSize: 1, faces: "right",
     classes: ["setter"],
     rank: "B",
     tags: ["fire", "bird"],
