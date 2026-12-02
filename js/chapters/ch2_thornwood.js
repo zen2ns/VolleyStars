@@ -141,6 +141,7 @@ moss: Let's see if you can wait for yours.
 @right moss
 moss: Hm. You didn't rush. Not even when you were behind.
 > He presses a mossy green stamp onto your map. TRIAL OF PATIENCE.
+@music heartfelt
 moss: Gus Holloway still kicking? Grumpy fella? Bad knee?
 player(surprised): You know Gus?!
 moss: Played him in the regionals. Long time ago. He was different then. Laughed a lot.
@@ -188,6 +189,7 @@ player(happy): Because its teammate needed help!
 hazel(excited): Writing that down! "A team is Stars who look out for each other." Here's your stamp!
 > TRIAL OF TEAMWORK.
 hazel(worried): Oh! Before you go... can you look at something?
+@music mystery
 > She holds up a jar. Inside is a scrap of dark purple cloth. The glass around it is cold, and it's... humming?
 hazel(worried): I found it at the east camp, right where those Stars went missing. It's not from any plant or bug I know.
 player(surprised): Purple... like the hood I saw on the beach back home.
@@ -230,10 +232,12 @@ player: And?
 sterling(angry): She gave me a badge for "Asking Politely" and told me to do the Trials like everybody else!
 sterling(smug): So I'll just beat you first. As a warm-up.
 > Something's off. He keeps glancing at the trees. There's an empty spot on his team's bench.
+@music heartfelt
 player: Sterling... where's your Desacti?
 sterling(shocked): It's—! That's none of your business!
 sterling(angry): It wandered off. Two nights ago. Silly thing probably found a cactus it liked better.
 sterling(sad): ...Not that I care. It was just expensive. Very, very expensive.
+@music cheerful
 sterling(angry): Let's PLAY!
 `,
         win: `
@@ -241,6 +245,7 @@ sterling(angry): Let's PLAY!
 @right sterling angry
 sterling(angry): Fine! You win! AGAIN! Are you happy?!
 > His Stars don't look at him. They're staring at the forest too.
+@music heartfelt
 sterling(sad): Everyone keeps saying Stars are disappearing. I thought it was just a story. To sell newspapers.
 sterling(sad): I looked everywhere. I even held the flashlight MYSELF.
 player(determined): Then let's look together.
@@ -279,6 +284,7 @@ sterling(sad): ...You didn't happen to see a Desacti on the way here, did you? N
       draftText: "The freed Stars are a long way from home. A few of them want to come with you.",
       scenes: {
         pre: `
+@music mystery
 @bg forest_night
 > That night, you can't sleep. Neither can your Stars.
 > A purple light flickers between the trees, out by the east camp.
@@ -301,6 +307,7 @@ hush: Go back to bed, child. Or I'll show you what a perfect team looks like.
 player(determined): Show me, then.
 `,
         win: `
+@music mystery
 @bg forest_night
 @right hush
 hush: ...Impossible. Shadow Stars do not lose.
@@ -308,6 +315,7 @@ hush: ...Impossible. Shadow Stars do not lose.
 > Your Moofle walks right up to the shadowed Desacti... and boops it on the nose.
 @flash
 > The shadows crack like ice and blow away. The Stars shake themselves off, look around... and start bouncing.
+@music heartfelt
 hush: Unacceptable. Coach Vex will hear about this.
 > A puff of purple smoke. When it clears, Agent Hush is gone.
 @leave right
@@ -322,6 +330,7 @@ player(happy): Saw what?
 `,
         lose: `
 @right hush
+@music mystery
 hush: As expected. Feelings are a weakness, child.
 > The Shadow Stars march deeper into the dark. You can still catch up. You have to.
 `,
@@ -495,10 +504,12 @@ player(determined): That's why I came. Fern, we found them. At the east camp. Te
 fern(shocked): You... found them?
 player: They're free now. Some went home, some came with me. Sterling's Desacti is back with him.
 fern(shocked): ...
+@music heartfelt
 fern(sad): I've been out there alone every night. It never even occurred to me to ask anyone for help.
 fern(sad): Some ranger I am. Three hundred badges, and I forgot the very first one. "Ask for Help."
 fern(determined): Okay. Okay! Thank you, {coach}. Truly.
 fern(stern): But a Champion doesn't hand out badges for being nice. Well, there IS a badge for being nice. But not THAT badge.
+@music cheerful
 fern(cheerful): Guardians! Formation! Let's show {coach} what a real team looks like!
 `,
         win: `
@@ -526,6 +537,7 @@ fern(cheerful): Good effort! Badge for Participation! Now go get some sleep. ...
         after: `
 @bg forest
 @left gus grumpy
+@music heartfelt
 gus(grumpy): Kid. That agent in the woods. Did they say a name?
 player: Hush called their boss "Coach Vex."
 gus(sad): ...

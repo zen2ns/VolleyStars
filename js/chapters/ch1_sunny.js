@@ -38,11 +38,13 @@ const CHAPTER_SUNNY = {
       ult: null,
       scenes: {
         pre: `
+@music heartfelt
 @bg village
 @card Chapter 1 | Sunny Shores
 > Sunny Shores. A sleepy fishing village where nothing much happens.
 > You grew up here, watching every Grand Cup on the fuzzy TV at the bait shop.
 > Today, you're holding a flyer you tore off the bulletin board.
+@music cheerful
 @bg farm
 @left player determined
 player: "COACH WANTED. TEAM INCLUDED. NO WHINERS."
@@ -346,6 +348,7 @@ brick(flex): Then SHOW ME, little coach!
 brick(crying): You... you beat us with... with TEAMWORK?!
 brick(crying): That's beautiful, man. That's so beautiful.
 @leave right
+@music mystery
 > As you head back up the beach, something moves on the dunes.
 @right stranger neutral
 > A figure in a dark hood. Next to them, a Star... but its colours are wrong. Dark. Its eyes glow.
@@ -465,6 +468,7 @@ kai(grin): Good waves, little wave. Come back anytime. I'll probably be napping.
         after: `
 @bg farm
 @left gus grumpy
+@music heartfelt
 gus(grumpy): Thornwood's next. Forest folk. Ranger Fern's their Champion.
 gus: She's... a lot. You'll see.
 gus(grumpy): And kid. That hooded weirdo on the dunes. If you see 'em again...

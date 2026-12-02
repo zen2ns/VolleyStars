@@ -123,7 +123,7 @@ const Dialogue = (() => {
   }
 
   // ---------- the scene player ----------
-  let ui = null, active = false, scene = false;
+  let ui = null, active = false, scene = false, sceneMusic = "cheerful";
   function build() {
     if (ui) return ui;
     const root = document.createElement("div");
@@ -167,6 +167,10 @@ const Dialogue = (() => {
       U.root.classList.remove("out");
       U.root.classList.toggle("overlay", !!opts.overlay);
       scene = !opts.overlay;
+      // scene music: an  @music  line before the first spoken line sets it, otherwise the cheerful theme
+      const firstLine = steps.findIndex((s) => !s.cmd);
+      const lead = steps.slice(0, firstLine < 0 ? steps.length : firstLine).find((s) => s.cmd === "music");
+      sceneMusic = (lead && lead.args[0]) || opts.music || "cheerful";
       if (scene && typeof updateMusic === "function") updateMusic(); // story scenes: story music
       U.bg.style.background = opts.overlay ? "#0009" : bgCss("farm");
       U.left.innerHTML = U.right.innerHTML = "";
@@ -238,6 +242,7 @@ const Dialogue = (() => {
             case "shake": U.root.classList.remove("shake"); void U.root.offsetWidth; U.root.classList.add("shake"); Sound.play("block"); break;
             case "flash": U.root.classList.remove("dlg-flash"); void U.root.offsetWidth; U.root.classList.add("dlg-flash"); break;
             case "sfx": Sound.play(a[0]); break;
+            case "music": sceneMusic = a[0] || "cheerful"; if (typeof updateMusic === "function") updateMusic(); break;
             case "wait": U.box.classList.add("hidden"); waitTimer = setTimeout(step, Number(a[0]) || 500); return;
             case "card": {
               const [title, sub] = s.raw.split("|").map((t) => t.trim());
@@ -318,5 +323,5 @@ const Dialogue = (() => {
   }
   function hideBark() { if (barkEl) barkEl.classList.add("hidden"); clearTimeout(barkTimer); }
 
-  return { play, parse, bark, hideBark, active: () => active, scene: () => active && scene, portrait };
+  return { play, parse, bark, hideBark, active: () => active, scene: () => active && scene, sceneMusic: () => sceneMusic, portrait };
 })();

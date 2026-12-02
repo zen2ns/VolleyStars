@@ -17,7 +17,7 @@ function showScreen(id) {
 }
 
 // ---------- which music is playing ----------
-// story scenes: OrangeTown · story map/setup: OrangeTown · matches: battle, or Champion Clash for
+// story scenes: cheerful by default, or the scene's  @music  · story map/setup: OrangeTown · matches: battle, or Champion Clash for
 // important story battles (champions, or any battle with  important: true ) · everything else: menu.
 // A story battle can also name its own track:  music: "assets/music/whatever.ogg"
 function battleMusic() {
@@ -28,7 +28,7 @@ function battleMusic() {
 }
 function updateMusic() {
   if (typeof Sound === "undefined") return;
-  if (Dialogue.scene()) return Sound.music("story");
+  if (Dialogue.scene()) return Sound.music(Dialogue.sceneMusic());
   const inMatch = M && !$("match").classList.contains("hidden");
   if (inMatch) {
     if (!M.ended) return Sound.music(battleMusic());

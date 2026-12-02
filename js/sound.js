@@ -10,7 +10,10 @@ const Sound = (() => {
   // which file each music name plays (add more here, or pass a file path straight to Sound.music)
   const TRACKS = {
     menu: "assets/music/menu.ogg",          // main menu, customize, settings, free play setup
-    story: "assets/music/orangetown.ogg",   // story map and story scenes
+    story: "assets/music/orangetown.ogg",   // story map and story setup
+    heartfelt: "assets/music/orangetown.ogg", // emotional story moments (@music heartfelt)
+    cheerful: "assets/music/scene_cheerful.ogg", // story scenes (the default)
+    mystery: "assets/music/scene_mystery.ogg",   // Team Eclipse, night, spooky (@music mystery)
     battle: "assets/music/battle.ogg",      // normal matches
     clash: "assets/music/clash.ogg",        // important story battles (champions, rivals, Team Eclipse)
   };
@@ -42,7 +45,8 @@ const Sound = (() => {
     if (ctx && ctx.state === "suspended") ctx.resume();
     if (!unlocked) { unlocked = true; if (wanted) music(wanted.name, wanted.opts); }
   }
-  ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, init, { passive: true }));
+  // listen at the very top (capture), so a click or key that something else swallows still unlocks audio
+  ["pointerdown", "keydown", "touchstart"].forEach((ev) => window.addEventListener(ev, init, { capture: true, passive: true }));
 
   function impulse(secs, decay) {
     const n = Math.floor(ctx.sampleRate * secs), b = ctx.createBuffer(2, n, ctx.sampleRate);
@@ -181,12 +185,13 @@ const Sound = (() => {
   let current = null, currentName = null, wanted = null, unlocked = false, fader = null;
   const level = () => (musicOn ? MUSIC_LEVEL * musicVol : 0);
   function player(name) {
-    if (!players[name]) {
-      const a = new Audio(TRACKS[name] || name);
+    const src = TRACKS[name] || name; // one player per file, so two names for the same song just keep playing
+    if (!players[src]) {
+      const a = new Audio(src);
       a.loop = true; a.preload = "auto"; a.volume = 0; a._lvl = 0;
-      players[name] = a;
+      players[src] = a;
     }
-    return players[name];
+    return players[src];
   }
   // fade every track toward its target: the current one up, the rest down (then pause)
   function fade() {
