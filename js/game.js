@@ -35,16 +35,16 @@ function tooltipHTML(c) {
     `<div class="tip-ab"><i>Active · ${c.active.name}:</i> ${c.active.text}</div>` + live;
 }
 function attachTooltip(el, getCreature) {
-  // Keep the whole box on screen: it sits below-right of the cursor, flips above or to the
-  // left when it would run off an edge, and is clamped inside the window as a last resort.
+  // The box stays right beside the cursor: just right of it (left of it near the right edge),
+  // starting at the cursor's height and sliding up only as far as it needs to fit on screen.
   const move = (e) => {
-    const W = window.innerWidth, H = window.innerHeight, gap = 14, pad = 8;
+    const W = window.innerWidth, H = window.innerHeight, gap = 16, pad = 8;
     const w = tip.offsetWidth, h = tip.offsetHeight;
-    let x = e.clientX + gap, y = e.clientY + gap;
-    if (x + w > W - pad) x = e.clientX - gap - w;
-    if (y + h > H - pad) y = e.clientY - gap - h;
-    tip.style.left = Math.max(pad, Math.min(x, W - w - pad)) + "px";
-    tip.style.top = Math.max(pad, Math.min(y, H - h - pad)) + "px";
+    let x = e.clientX + gap;
+    if (x + w > W - pad) x = e.clientX - gap - w;          // no room on the right: sit on the left
+    const y = Math.min(e.clientY + gap, H - h - pad);        // slide up just enough to fit
+    tip.style.left = Math.max(pad, x) + "px";
+    tip.style.top = Math.max(pad, y) + "px";
   };
   el.addEventListener("mouseenter", (e) => {
     const c = getCreature();
