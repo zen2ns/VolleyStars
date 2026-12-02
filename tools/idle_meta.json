@@ -161,6 +161,15 @@
 "sheet": "assets/anim/creatures/moofle_female.png?v=951bdc58",
 "w": 102
 },
+"assets/creatures/obsiblade.png": {
+"cols": 12,
+"h": 109,
+"ms": 33.333,
+"n": 72,
+"pad": 16.5,
+"sheet": "assets/anim/creatures/obsiblade.png?v=1421d2d7",
+"w": 110
+},
 "assets/creatures/obsision.png": {
 "cols": 12,
 "h": 96,
@@ -664,6 +673,33 @@
 "pad": 15.333333333333334,
 "sheet": "assets/anim/creatures/recolors/moofle_moonmoo.png?v=77826e05",
 "w": 102
+},
+"assets/creatures/recolors/obsiblade_crimson.png": {
+"cols": 12,
+"h": 109,
+"ms": 33.333,
+"n": 72,
+"pad": 16.5,
+"sheet": "assets/anim/creatures/recolors/obsiblade_crimson.png?v=912e657d",
+"w": 110
+},
+"assets/creatures/recolors/obsiblade_frost.png": {
+"cols": 12,
+"h": 109,
+"ms": 33.333,
+"n": 72,
+"pad": 16.5,
+"sheet": "assets/anim/creatures/recolors/obsiblade_frost.png?v=311c85fd",
+"w": 110
+},
+"assets/creatures/recolors/obsiblade_venom.png": {
+"cols": 12,
+"h": 109,
+"ms": 33.333,
+"n": 72,
+"pad": 16.5,
+"sheet": "assets/anim/creatures/recolors/obsiblade_venom.png?v=4b61b191",
+"w": 110
 },
 "assets/creatures/recolors/obsision_crimson.png": {
 "cols": 12,

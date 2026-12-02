@@ -991,6 +991,7 @@ function abilityFx(side, team, pos) {
   log(`<span class="abil">${who(side, c)} used ${c.active.name}!</span>`);
   switch (c.active.id) {
     case "fireball": playSprite("puff_fire", h.x, h.y + 4); streaks(h.x, h.y + 6, "#ffc83a", 8, 5); break;
+    case "shardStorm": playSprite("puff_shadow", h.x, h.y + 4, { scale: fxScale() + 1 }); streaks(h.x, h.y + 6, "#a050ff", 12, 7); streaks(h.x, h.y + 2, "#ff70c0", 7, 5); courtShake("s"); break;
     case "shadowStrike": playSprite("puff_shadow", h.x, h.y + 4); streaks(h.x, h.y + 6, "#c58bff", 8, 5); break;
     case "venomSpike": playSprite("puff_toxic", h.x, h.y + 4); streaks(h.x, h.y + 6, "#9dff5a", 8, 5); break;
     case "tidalSet": playSprite("puff_tidal", f.x, f.y, { anchor: "bottom" }); ripple(f.x, f.y, "#4fc3ff", 14); break;
@@ -1360,8 +1361,8 @@ function ultFx(side, u) {
 
 // ---------- abilities (player) ----------
 const ARMABLE = ["fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "tidalSet", "lanternSet", "sneakySeed", "joltSet", "thunderSet", "headbutt",
-  "frostfireSet", "undertowSet", "groundPound", "blitzKick", "haymaker", "updraftSet", "crystalLash"];
-const SPIKE_ABILITIES = ["fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "groundPound", "blitzKick", "haymaker", "crystalLash"];
+  "frostfireSet", "undertowSet", "groundPound", "blitzKick", "haymaker", "updraftSet", "crystalLash", "shardStorm"];
+const SPIKE_ABILITIES = ["fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "groundPound", "blitzKick", "haymaker", "crystalLash", "shardStorm"];
 const SET_ABILITIES = ["tidalSet", "lanternSet", "joltSet", "thunderSet", "frostfireSet", "undertowSet", "updraftSet"];
 
 function abilityCtx() {
@@ -1579,7 +1580,7 @@ function refreshControls() {
 function showBlockers(side, c) {
   const p = M && M.pending;
   if (!p || side !== "cpu" || p.serve || !p.canSpike || M.freeOn) return;
-  if (M.armed && M.armed.id === "shadowStrike") return;
+  if (M.armed && (M.armed.id === "shadowStrike" || M.armed.id === "shardStorm")) return;
   const target = posOf(M.cpu, c);
   const hitter = M.player.at[p.holderPos];
   Rules.blockChances(M.player, p.holderPos, M.cpu, target, hitter.str * 0.9).forEach((b) => {
@@ -1787,7 +1788,7 @@ async function matchLoop(token) {
   }
 }
 
-const FX_OF = { updraftSet: "fire", fireball: "fire", shadowStrike: "shadow", tidalSet: "tidal", sneakySeed: "seed", venomSpike: "toxic", lanternSet: "lantern", eruption: "fire", magmaSpit: "fire", joltSet: "volt", thunderSet: "volt", frostfireSet: "fire", undertowSet: "tidal" };
+const FX_OF = { updraftSet: "fire", shardStorm: "shadow", fireball: "fire", shadowStrike: "shadow", tidalSet: "tidal", sneakySeed: "seed", venomSpike: "toxic", lanternSet: "lantern", eruption: "fire", magmaSpit: "fire", joltSet: "volt", thunderSet: "volt", frostfireSet: "fire", undertowSet: "tidal" };
 
 // Plays one rally. Returns { winner, reason }.
 async function playRally() {
@@ -2082,7 +2083,7 @@ async function playRally() {
     }
     if (action.special) {
       Rules.useAbility(T, holder);
-      Sound.play({ fireball: "fire", eruption: "fire", magmaSpit: "fire", tidalSet: "water", venomSpike: "poison", lanternSet: "spook", hornWall: "shield", blitzKick: "whoosh", haymaker: "block", updraftSet: "fire", crystalLash: "whoosh" }[action.special] || "ability");
+      Sound.play({ fireball: "fire", eruption: "fire", magmaSpit: "fire", tidalSet: "water", venomSpike: "poison", lanternSet: "spook", hornWall: "shield", blitzKick: "whoosh", haymaker: "block", updraftSet: "fire", crystalLash: "whoosh", shardStorm: "whoosh" }[action.special] || "ability");
       abilityFx(side, T, holder);
       setBallFx([...M.fx, FX_OF[action.special]]);
       if (action.special !== "sneakySeed") swing(side, 1, holder);

@@ -227,6 +227,16 @@ const CREATURES = [
     active: { id: "crystalLash", name: "Crystal Lash", text: "A sweeping tail spike: stronger, and the amethyst tail whips around the block (much harder to block)." },
   },
   {
+    id: "obsiblade", name: "Obsiblade", looks: ["assets/creatures/obsiblade.png"],
+    recolors: [{ id: "crimson", name: "Crimson Edge", img: "assets/creatures/recolors/obsiblade_crimson.png" }, { id: "frost", name: "Frostblade", img: "assets/creatures/recolors/obsiblade_frost.png" }, { id: "venom", name: "Venom Edge", img: "assets/creatures/recolors/obsiblade_venom.png" }], size: 1.2, menuSize: 1.1, faces: "right",
+    classes: ["spiker"],
+    rank: "A",
+    tags: ["shadow"],
+    str: 95, ctrl: 84, def: 58, per: 70,
+    passive: { id: "razorEdge", name: "Razor Edge", text: "Its spikes slice through the air: much harder to dig." },
+    active: { id: "shardStorm", name: "Shard Storm", text: "A storm of obsidian shards: a stronger spike that can't be blocked." },
+  },
+  {
     id: "frillet", name: "Frillet", looks: ["assets/creatures/frillet.png"],
     recolors: [{ id: "bog", name: "Bog", img: "assets/creatures/recolors/frillet_bog.png" }, { id: "lava", name: "Lava Newt", img: "assets/creatures/recolors/frillet_lava.png" }, { id: "ghost", name: "Ghost Newt", img: "assets/creatures/recolors/frillet_ghost.png" }],
     rank: "D",

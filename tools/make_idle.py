@@ -64,6 +64,7 @@ RIGS = {
     "punchimp":    dict(kind="breathe", A=0.03, S=0.015),
     "flarrow":     dict(kind="float", A=0.035, S=0.012),
     "amethrax":    dict(kind="breathe", A=0.028, S=0.014),
+    "obsiblade":   dict(kind="float", A=0.03, S=0.012),
 }
 
 DEFAULT_RIG = dict(kind="breathe", A=0.028, S=0.014)

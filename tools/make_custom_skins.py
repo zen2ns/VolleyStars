@@ -170,6 +170,11 @@ PARTS = {
         "spikes": [(148, 148, 148), (212, 212, 212)],
         "flower": [(238, 240, 105)],
     },
+    "obsiblade": {
+        "blades": [(32, 8, 60), (46, 13, 86), (74, 20, 140)],
+        "body":   [(33, 33, 33)],
+        "glow":   [(236, 64, 122), (240, 98, 146), (244, 143, 177)],
+    },
 }
 
 SKINS = {
@@ -374,6 +379,11 @@ SKINS = {
     "desacti": {
         "pear": ("Prickly Pear", dict(shell=H("#4a0a30", "#700e48", "#a01a66", "#d02a86"), skin=H("#4a7a3a", "#6a9a4a", "#7aaa56", "#b4e08a"), belly=H("#c8b090", "#fff0d4"), scarf=H("#c05a00", "#ff8a10"), spikes=H("#e0c070", "#fff4c0"), flower=H("#ffffff"))),
         "moonlit": ("Moonlit Desert", dict(shell=H("#0a0c2a", "#121640", "#1c225a", "#283080"), skin=H("#5a5488", "#7a74a8", "#8a84b8", "#c0b8e8"), belly=H("#8a8cb0", "#d4d8f0"), scarf=H("#a07a00", "#e8b820"), spikes=H("#b8c4e0", "#f4f8ff"), flower=H("#a0f0ff"))),
+    },
+    "obsiblade": {
+        "crimson": ("Crimson Edge", dict(blades=H("#3a0006", "#7a000e", "#c8101c"), body=H("#120c0e", "#120c0e"), glow=H("#ffffff", "#ffe0e0", "#ffc0c0"))),
+        "frost": ("Frostblade", dict(blades=H("#0a2a6a", "#1a6ac0", "#50c8ff"), body=H("#0e1630", "#0e1630"), glow=H("#a0f8ff", "#d0fcff", "#ffffff"))),
+        "venom": ("Venom Edge", dict(blades=H("#0e3a00", "#2a8a00", "#70e020"), body=H("#141018", "#141018"), glow=H("#c040ff", "#d880ff", "#ecc0ff"))),
     },
 }
 
