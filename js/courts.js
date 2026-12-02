@@ -9,6 +9,10 @@ const COURTS = [
   { id: "classic",  name: "Classic Gym",     img: null,                          price: 0,    text: "The good old wooden floor." },
   { id: "beach",    name: "Sunny Beach",     img: "assets/courts/beach.png",     price: 400,  text: "Warm sand, shells and the odd crab." },
   { id: "grass",    name: "Thornwood Field", img: "assets/courts/grass.png",     price: 400,  text: "Freshly mowed stripes, a little muddy." },
+  { id: "forest",   name: "Deepwood Floor",  img: "assets/courts/forest.png",    price: 400,  text: "Moss, mushrooms and fallen logs." },
+  { id: "swamp",    name: "Bog Court",       img: "assets/courts/swamp.png",     price: 400,  text: "Mud islands in murky water. Mind the lily pads." },
+  { id: "cavern",   name: "Crystal Cavern",  img: "assets/courts/cavern.png",    price: 400,  text: "Glowing crystals deep underground." },
+  { id: "desert",   name: "Dusty Dunes",     img: "assets/courts/desert.png",    price: 400,  text: "Cracked sand, cacti and a scorching sun." },
   { id: "candy",    name: "Candy Court",     img: "assets/courts/candy.png",     price: 400,  text: "Checkered frosting and peppermints." },
   { id: "space",    name: "Cosmic Court",    img: "assets/courts/space.png",     price: 400,  text: "Volleyball among the stars." },
   { id: "ice",      name: "Frozen Rink",     img: "assets/courts/ice.png",       price: 400,  text: "Slick ice with skate marks." },
@@ -22,7 +26,7 @@ const courtById = (id) => COURTS.find((c) => c.id === id) || COURTS[0];
 const STORY_COURTS = [
   ["classic", "beach", "beach", "beach"],         // Sunny Shores (battle 1 stays on the classic floor)
   ["grass", "grass", "grass", "grass"],            // Thornwood
-  ["space", "candy", "space", "space"],            // Gloom Marsh (Pumpkin Patch plays on candy)
+  ["swamp", "candy", "swamp", "swamp"],            // Gloom Marsh (Pumpkin Patch plays on candy)
   ["ice", "ice", "ice", "ice"],                    // Frostwater Bay
   ["mountain", "lava", "mountain", "lava"],        // Magma Summit
 ];

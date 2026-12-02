@@ -17,7 +17,7 @@ const CHAPTER_GLOOM = {
   color: "#b14dff",
   blurb: "Fog, pumpkins, a haunted opera house... and the truth about Shadow Stars.",
   wild: { C: 4, B: 7, A: 1 },
-  court: "classic",
+  court: "swamp",
   sceneMusic: "spooky",
   battles: [
     // ------------------------------------------------------------------ 1
@@ -116,7 +116,7 @@ dale(confident): A NORMAL TEAM WORKS! Write it down! Tell everyone! I invented t
 
     // ------------------------------------------------------------------ 3
     {
-      id: "mirelle", coach: "mirelle", name: "Crystal Gazers", logo: "eye", color: "#7a4ab0",
+      id: "mirelle", coach: "mirelle", name: "Crystal Gazers", logo: "eye", color: "#7a4ab0", court: "cavern",
       summary: "A fortune teller who has never once been right.",
       team: { ranks: ["B", "C"], tags: ["spooky", "shadow", "poison"], need: { setter: 1, spiker: 2 } },
       ult: "nuclear",
@@ -221,7 +221,7 @@ gourd: Fifty-one years! Have a muffin, dearie. Losing is easier with muffins.
 
     // ------------------------------------------------------------------ 5  TEAM ECLIPSE
     {
-      id: "murk", coach: "murk", name: "Team Eclipse", logo: "moon", color: "#5a2a8a",
+      id: "murk", coach: "murk", name: "Team Eclipse", logo: "moon", color: "#5a2a8a", court: "cavern",
       summary: "A figure with a lantern at Hollow Pond. Now you'll see how Shadowing works.",
       team: { ranks: ["B", "C"], tags: ["water", "spooky", "plant"], need: { setter: 1, spiker: 2 } },
       shadow: true,
@@ -384,7 +384,7 @@ rowan: The End! Ooooooh! ...Come back for another story sometime. And another ma
 
     // ------------------------------------------------------------------ 8  TEAM ECLIPSE: HUSH RETURNS
     {
-      id: "hush2", coach: "hush", name: "Team Eclipse", logo: "moon", color: "#5a2a8a",
+      id: "hush2", coach: "hush", name: "Team Eclipse", logo: "moon", color: "#5a2a8a", court: "cavern",
       summary: "Agent Hush is back, with a stronger Shadow team and a message from Vex.",
       team: { ranks: ["B", "C"], copies: 1, signature: ["arbur"], need: { setter: 1, spiker: 2, receiver: 2 } },
       shadow: true,

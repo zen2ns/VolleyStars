@@ -23,7 +23,7 @@ const CHAPTER_THORN = {
   battles: [
     // ------------------------------------------------------------------ 1
     {
-      id: "juniper", coach: "juniper", name: "Trailblazers", logo: "leaf", color: "#5aa04a",
+      id: "juniper", coach: "juniper", name: "Trailblazers", logo: "leaf", color: "#5aa04a", court: "forest",
       summary: "A Junior Ranger who needs exactly one more badge.",
       team: { ranks: ["D", "C"], tags: ["forest"], need: { setter: 1 } },
       ult: null,
@@ -75,7 +75,7 @@ juniper(excited): I WON?! Badge forty-two! ...Wait, does it count if you went ea
 
     // ------------------------------------------------------------------ 2
     {
-      id: "dale2", coach: "dale", name: "The Unbeatables II", logo: "bolt", color: "#9a9a3a",
+      id: "dale2", coach: "dale", name: "The Unbeatables II", logo: "bolt", color: "#9a9a3a", court: "forest",
       summary: "Dale is back, with Strategy Number Two.",
       team: { ranks: ["D", "C"], need: { setter: 4 }, copies: 2 },
       ult: null,
@@ -117,7 +117,7 @@ dale(confident): HA! Two strategies, one win! That's a fifty percent success rat
 
     // ------------------------------------------------------------------ 3
     {
-      id: "moss", coach: "moss", name: "Hollow Oak", logo: "mushroom", color: "#6a8a3a",
+      id: "moss", coach: "moss", name: "Hollow Oak", logo: "mushroom", color: "#6a8a3a", court: "forest",
       summary: "Trial of Patience. A hermit who's never been in a hurry.",
       team: { ranks: ["C", "D"], tags: ["forest", "beast"], need: { receiver: 3 } },
       ult: "fortress",
@@ -274,7 +274,7 @@ sterling(sad): ...You didn't happen to see a Desacti on the way here, did you? N
 
     // ------------------------------------------------------------------ 6  TEAM ECLIPSE
     {
-      id: "hush", coach: "hush", name: "Team Eclipse", logo: "moon", color: "#5a2a8a", court: "grass",
+      id: "hush", coach: "hush", name: "Team Eclipse", logo: "moon", color: "#5a2a8a", court: "forest",
       summary: "Purple lights in the woods at night. Somebody's taking Stars.",
       team: { ranks: ["C"], tags: ["forest", "bug", "plant"], signature: ["desacti"], need: { setter: 1, spiker: 2 } },
       shadow: true,
@@ -395,7 +395,7 @@ milo(excited): I BEAT THE MOOFLE CHAMPION?! Wait, no, I don't want that. Can we 
 
     // ------------------------------------------------------------------ 8
     {
-      id: "bruno", coach: "bruno", name: "Lumber Camp", logo: "paw", color: "#b03a2e",
+      id: "bruno", coach: "bruno", name: "Lumber Camp", logo: "paw", color: "#b03a2e", court: "forest",
       summary: "Trial of Strength. A lumberjack who also makes pancakes.",
       team: { ranks: ["C"], tags: ["forest", "beast"], need: { spiker: 3, setter: 1 } },
       ult: "nuclear",
