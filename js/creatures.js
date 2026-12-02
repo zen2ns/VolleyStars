@@ -218,7 +218,7 @@ const CREATURES = [
   },
   {
     id: "amethrax", name: "Amethrax", looks: ["assets/creatures/amethrax.png"],
-    recolors: [{ id: "inferno", name: "Magma Rock", img: "assets/creatures/recolors/amethrax_inferno.png" }, { id: "glacier", name: "Ice Geode", img: "assets/creatures/recolors/amethrax_glacier.png" }, { id: "gilded", name: "Gold Vein", img: "assets/creatures/recolors/amethrax_gilded.png" }], size: 1, menuSize: 1.15,
+    recolors: [{ id: "ruby", name: "Obsidian Ruby", img: "assets/creatures/recolors/amethrax_ruby.png" }, { id: "emerald", name: "Emerald Grotto", img: "assets/creatures/recolors/amethrax_emerald.png" }, { id: "opal", name: "Opal Nebula", img: "assets/creatures/recolors/amethrax_opal.png" }], size: 1.35, menuSize: 1.15, // big and imposing on court
     classes: ["spiker"],
     rank: "A",
     tags: ["rock", "dino"],

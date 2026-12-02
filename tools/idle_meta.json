@@ -179,6 +179,33 @@
 "sheet": "assets/anim/creatures/punchimp.png?v=9dc3ddec",
 "w": 170
 },
+"assets/creatures/recolors/amethrax_emerald.png": {
+"cols": 12,
+"h": 116,
+"ms": 33.333,
+"n": 72,
+"pad": 17.5,
+"sheet": "assets/anim/creatures/recolors/amethrax_emerald.png?v=4fa60813",
+"w": 96
+},
+"assets/creatures/recolors/amethrax_opal.png": {
+"cols": 12,
+"h": 116,
+"ms": 33.333,
+"n": 72,
+"pad": 17.5,
+"sheet": "assets/anim/creatures/recolors/amethrax_opal.png?v=b3c6950b",
+"w": 96
+},
+"assets/creatures/recolors/amethrax_ruby.png": {
+"cols": 12,
+"h": 116,
+"ms": 33.333,
+"n": 72,
+"pad": 17.5,
+"sheet": "assets/anim/creatures/recolors/amethrax_ruby.png?v=e376f754",
+"w": 96
+},
 "assets/creatures/recolors/aquero_gilded.png": {
 "cols": 12,
 "h": 78,

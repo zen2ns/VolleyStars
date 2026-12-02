@@ -430,22 +430,5 @@
    "name": "Night Flare",
    "img": "assets/creatures/recolors/flarrow_midnight.png"
   }
- ],
- "amethrax": [
-  {
-   "id": "inferno",
-   "name": "Magma Rock",
-   "img": "assets/creatures/recolors/amethrax_inferno.png"
-  },
-  {
-   "id": "glacier",
-   "name": "Ice Geode",
-   "img": "assets/creatures/recolors/amethrax_glacier.png"
-  },
-  {
-   "id": "gilded",
-   "name": "Gold Vein",
-   "img": "assets/creatures/recolors/amethrax_gilded.png"
-  }
  ]
 }
