@@ -26,12 +26,12 @@ const Dialogue = (() => {
     sunset:  "linear-gradient(#3a2a6a 0 20%, #8a3a7a 20% 38%, #e8646a 38% 52%, #ffb35a 52% 60%, #2f6aa8 60% 70%, #f0d090 70%)",
     stadium: "linear-gradient(#1a1f3a 0 30%, #2a3060 30% 55%, #c9973f 55% 60%, #d4a860 60%)",
     night:   "linear-gradient(#0a0c20 0 50%, #151a38 50% 70%, #26305a 70%)",
-    // Thornwood (placeholders until the art exists: assets/backgrounds/<name>.png)
+    // Thornwood (fallbacks; the art is in assets/backgrounds)
     forest:  "linear-gradient(#9fd8a0 0 22%, #3f8a4a 22% 50%, #2e6a3a 50% 72%, #7a5a34 72% 78%, #4f8a3a 78%)",
     camp:    "linear-gradient(#a8dcf0 0 30%, #4f9a50 30% 52%, #c8a060 52% 60%, #e8c890 60% 64%, #6aaa4a 64%)",
     grove:   "linear-gradient(#ffe6a0 0 18%, #8acb6a 18% 40%, #3f8a46 40% 66%, #2a5a30 66%)",
     forest_night: "linear-gradient(#0c0a20 0 30%, #1a2238 30% 52%, #142a24 52% 75%, #0e1c18 75%)",
-    // Gloom Marsh (placeholders)
+    // Gloom Marsh (fallbacks; the art is in assets/backgrounds)
     marsh:   "linear-gradient(#6a6a86 0 30%, #8a8aa0 30% 45%, #4a5a4a 45% 62%, #3a4a3e 62% 78%, #5a4a3a 78%)",
     marsh_night: "linear-gradient(#0e0a1e 0 35%, #2a2448 35% 48%, #1a2a24 48% 74%, #14201c 74%)",
     festival: "linear-gradient(#2a1a48 0 40%, #f08a2a 40% 44%, #3a2a5a 44% 70%, #e86aa0 70% 74%, #5a3a2a 74%)",
