@@ -175,6 +175,11 @@ PARTS = {
         "body":   [(33, 33, 33)],
         "glow":   [(236, 64, 122), (240, 98, 146), (244, 143, 177)],
     },
+    "ringraff": {
+        "body":  [(255, 160, 0), (255, 179, 0), (255, 213, 79), (255, 224, 130)],
+        "spots": [(230, 81, 0), (255, 111, 0)],
+        "tube":  [(176, 18, 10), (208, 23, 22)],
+    },
 }
 
 SKINS = {
@@ -384,6 +389,11 @@ SKINS = {
         "crimson": ("Crimson Edge", dict(blades=H("#3a0006", "#7a000e", "#c8101c"), body=H("#120c0e", "#120c0e"), glow=H("#ffffff", "#ffe0e0", "#ffc0c0"))),
         "frost": ("Frostblade", dict(blades=H("#0a2a6a", "#1a6ac0", "#50c8ff"), body=H("#0e1630", "#0e1630"), glow=H("#a0f8ff", "#d0fcff", "#ffffff"))),
         "venom": ("Venom Edge", dict(blades=H("#0e3a00", "#2a8a00", "#70e020"), body=H("#141018", "#141018"), glow=H("#c040ff", "#d880ff", "#ecc0ff"))),
+    },
+    "ringraff": {
+        "midnight": ("Midnight Swim", dict(body=H("#1a2050", "#242c6a", "#3a4490", "#5260b0"), spots=H("#00a8c0", "#40f0ff"), tube=H("#6a10a0", "#9a30d0"))),
+        "melon": ("Watermelon Float", dict(body=H("#e8607a", "#ff7a92", "#ffa0b2", "#ffc0cc"), spots=H("#1a6a1a", "#2a9a2a"), tube=H("#1a7a2a", "#30a840"))),
+        "snow": ("Snow Giraffe", dict(body=H("#c8d0dc", "#e4eaf2", "#f4f8fc", "#ffffff"), spots=H("#5a6a88", "#7a8aaa"), tube=H("#d06000", "#ff8a10"))),
     },
 }
 

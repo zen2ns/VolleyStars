@@ -237,6 +237,16 @@ const CREATURES = [
     active: { id: "shardStorm", name: "Shard Storm", text: "A storm of obsidian shards: a stronger spike that can't be blocked." },
   },
   {
+    id: "ringraff", name: "Ringraff", looks: ["assets/creatures/ringraff.png"],
+    recolors: [{ id: "midnight", name: "Midnight Swim", img: "assets/creatures/recolors/ringraff_midnight.png" }, { id: "melon", name: "Watermelon Float", img: "assets/creatures/recolors/ringraff_melon.png" }, { id: "snow", name: "Snow Giraffe", img: "assets/creatures/recolors/ringraff_snow.png" }], faces: "right", size: 1.25, menuSize: 1.1, // tall giraffe: a bit taller than other small Stars
+    classes: ["spiker"],
+    rank: "C",
+    tags: ["beach", "beast"],
+    str: 84, ctrl: 64, def: 50, per: 58,
+    passive: { id: "longNeck", name: "Long Neck", text: "Its head pokes up over the net: blockers facing its spikes are weaker." },
+    active: { id: "tubeBounce", name: "Tube Bounce", text: "A wobbly spike off the beach tube: stronger, and a bit harder to dig." },
+  },
+  {
     id: "frillet", name: "Frillet", looks: ["assets/creatures/frillet.png"],
     recolors: [{ id: "bog", name: "Bog", img: "assets/creatures/recolors/frillet_bog.png" }, { id: "lava", name: "Lava Newt", img: "assets/creatures/recolors/frillet_lava.png" }, { id: "ghost", name: "Ghost Newt", img: "assets/creatures/recolors/frillet_ghost.png" }],
     rank: "D",

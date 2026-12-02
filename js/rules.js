@@ -29,7 +29,9 @@ const CONFIG = {
   crystalLash: { power: 1.12, block: 0.55 }, // Amethrax: a stronger spike that whips around blockers
   rockShell: 1.2,
   razorEdge: 0.93,           // Obsiblade: diggers read its spikes this much worse
-  shardStorm: 1.15,          // Obsiblade's Shard Storm: unblockable and this much stronger            // Amethrax: digs spikes this much better
+  shardStorm: 1.15,
+  longNeck: 0.85,            // Ringraff: blockers facing its spikes
+  tubeBounce: { power: 1.15, dig: 0.95 }, // Ringraff's Tube Bounce          // Obsiblade's Shard Storm: unblockable and this much stronger            // Amethrax: digs spikes this much better
   wind: { hardCombo: 2, hardPower: 85, bigCombo: 4, bigPower: 110 }, // what counts as a tiring spike
 
   // Momentum: one shared tug-of-war meter per rally (-6 CPU ... +6 you).
@@ -209,6 +211,7 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "haymaker":
     case "crystalLash":
     case "shardStorm":
+    case "tubeBounce":
     case "shadowStrike": return holding && ctx.canSpike;
     case "lanternSet":
     case "joltSet":
@@ -503,6 +506,7 @@ Rules.spikeBasePower = (atk, fromPos, inQ, combo, special) => {
   if (special === "blitzKick") power *= CONFIG.blitzPower;
   if (special === "crystalLash") power *= CONFIG.crystalLash.power;
   if (special === "shardStorm") power *= CONFIG.shardStorm;
+  if (special === "tubeBounce") power *= CONFIG.tubeBounce.power;
   if (special === "haymaker") power *= CONFIG.haymaker.power; // Skippet: a little stronger, and harder to dig (CONFIG.blitzDig)
   if (atk.buffs.slipBoost) power *= 1.25; // Aquivern's Slipstream
   if (c.passive.id === "kindling" && combo > 0) power *= 1.1;
@@ -546,6 +550,7 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power) => {
     if (b.active.id === "hornWall" && def.buffs.hornWall) chance *= 1.35;
     if (def.buffs.thornWall) chance *= CONFIG.thornWall.block; // Bramblet's vines back up whoever blocks
     if (spiker.passive.id === "menacing") chance *= 0.65;
+    if (spiker.passive.id === "longNeck") chance *= CONFIG.longNeck;
     if (!Rules.isFront(fromPos)) chance *= 0.8;
     chance *= Rules.isFront(targetPos) ? 1.1 : 0.9;
     if (fortress) chance = Math.max(chance * 1.25, 0.55);
@@ -601,6 +606,7 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0) =>
   if (special === "blitzKick") { a.aimMult *= CONFIG.blitzDig; passives.push("Blitz Kick!"); }
   if (c.passive.id === "razorEdge") a.aimMult *= CONFIG.razorEdge;
   if (special === "shardStorm") passives.push("Shard Storm!");
+  if (special === "tubeBounce") { a.aimMult *= CONFIG.tubeBounce.dig; passives.push("Tube Bounce!"); }
   // a PERFECT on the timing bar never goes out
   if (timing !== "perfect" && Rules.random() < Rules.spikeOutChance(atk, fromPos, inQ, a.risk, timing) * (atk.nuke ? 0.5 : 1)) {
     return { out: true, power, aimMult: a.aimMult, passives };
@@ -638,6 +644,7 @@ Rules.killChance = (atk, fromPos, inQ, def, targetPos, combo, special) => {
   const a = Rules.aim(atk.side, fromPos, def.side, targetPos);
   if (special === "blitzKick") a.aimMult *= CONFIG.blitzDig;
   if (atk.at[fromPos].passive.id === "razorEdge") a.aimMult *= CONFIG.razorEdge;
+  if (special === "tubeBounce") a.aimMult *= CONFIG.tubeBounce.dig;
   const out = Rules.spikeOutChance(atk, fromPos, inQ, a.risk, "good");
   const blocks = special === "shadowStrike" || special === "shardStorm" ? [] : Rules.blockChances(atk, fromPos, def, targetPos, power);
   if (special === "haymaker") blocks.forEach((b) => { b.chance = Math.min(0.95, b.chance * CONFIG.haymaker.block); });

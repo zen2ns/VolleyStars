@@ -782,6 +782,33 @@
 "sheet": "assets/anim/creatures/recolors/rexlet_magma.png?v=0d6983f8",
 "w": 59
 },
+"assets/creatures/recolors/ringraff_melon.png": {
+"cols": 12,
+"h": 63,
+"ms": 33.333,
+"n": 72,
+"pad": 9.5,
+"sheet": "assets/anim/creatures/recolors/ringraff_melon.png?v=36d3e177",
+"w": 54
+},
+"assets/creatures/recolors/ringraff_midnight.png": {
+"cols": 12,
+"h": 63,
+"ms": 33.333,
+"n": 72,
+"pad": 9.5,
+"sheet": "assets/anim/creatures/recolors/ringraff_midnight.png?v=377840f7",
+"w": 54
+},
+"assets/creatures/recolors/ringraff_snow.png": {
+"cols": 12,
+"h": 63,
+"ms": 33.333,
+"n": 72,
+"pad": 9.5,
+"sheet": "assets/anim/creatures/recolors/ringraff_snow.png?v=d425544f",
+"w": 54
+},
 "assets/creatures/recolors/ripplet_aurora.png": {
 "cols": 12,
 "h": 134,
@@ -1087,6 +1114,15 @@
 "pad": 8.75,
 "sheet": "assets/anim/creatures/rexlet.png?v=2f973530",
 "w": 59
+},
+"assets/creatures/ringraff.png": {
+"cols": 12,
+"h": 63,
+"ms": 33.333,
+"n": 72,
+"pad": 9.5,
+"sheet": "assets/anim/creatures/ringraff.png?v=2fe04b4a",
+"w": 54
 },
 "assets/creatures/ripplet.png": {
 "cols": 12,
