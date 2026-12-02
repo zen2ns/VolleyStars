@@ -217,6 +217,16 @@ const CREATURES = [
     active: { id: "haymaker", name: "Haymaker", text: "A huge wind-up punch: a much stronger spike, but blockers see it coming (easier to block)." },
   },
   {
+    id: "amethrax", name: "Amethrax", looks: ["assets/creatures/amethrax.png"],
+    recolors: [{ id: "inferno", name: "Magma Rock", img: "assets/creatures/recolors/amethrax_inferno.png" }, { id: "glacier", name: "Ice Geode", img: "assets/creatures/recolors/amethrax_glacier.png" }, { id: "gilded", name: "Gold Vein", img: "assets/creatures/recolors/amethrax_gilded.png" }], size: 1, menuSize: 1.15,
+    classes: ["spiker"],
+    rank: "A",
+    tags: ["rock", "dino"],
+    str: 94, ctrl: 80, def: 72, per: 74,
+    passive: { id: "rockShell", name: "Rock Shell", text: "Hard spikes bounce off its shell: digs spikes much better than other spikers." },
+    active: { id: "crystalLash", name: "Crystal Lash", text: "A sweeping tail spike: stronger, and the amethyst tail whips around the block (much harder to block)." },
+  },
+  {
     id: "frillet", name: "Frillet", looks: ["assets/creatures/frillet.png"],
     recolors: [{ id: "bog", name: "Bog", img: "assets/creatures/recolors/frillet_bog.png" }, { id: "candy", name: "Candy", img: "assets/creatures/recolors/frillet_candy.png" }, { id: "gilded", name: "Gilded", img: "assets/creatures/recolors/frillet_gilded.png" }],
     rank: "D",

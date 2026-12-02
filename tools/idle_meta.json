@@ -1,4 +1,13 @@
 {
+"assets/creatures/amethrax.png": {
+"cols": 12,
+"h": 116,
+"ms": 33.333,
+"n": 72,
+"pad": 17.5,
+"sheet": "assets/anim/creatures/amethrax.png?v=1d9c25e2",
+"w": 96
+},
 "assets/creatures/aquero.png": {
 "cols": 12,
 "h": 78,
@@ -662,7 +671,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 30.0,
-"sheet": "assets/anim/creatures/recolors/punchimp_gilded.png?v=bd461dec",
+"sheet": "assets/anim/creatures/recolors/punchimp_gilded.png?v=0dc58f10",
 "w": 170
 },
 "assets/creatures/recolors/punchimp_glacier.png": {
@@ -671,7 +680,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 30.0,
-"sheet": "assets/anim/creatures/recolors/punchimp_glacier.png?v=1bb8f617",
+"sheet": "assets/anim/creatures/recolors/punchimp_glacier.png?v=db85dcab",
 "w": 170
 },
 "assets/creatures/recolors/punchimp_inferno.png": {
@@ -680,7 +689,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 30.0,
-"sheet": "assets/anim/creatures/recolors/punchimp_inferno.png?v=f228aa07",
+"sheet": "assets/anim/creatures/recolors/punchimp_inferno.png?v=ab4aebbd",
 "w": 170
 },
 "assets/creatures/recolors/rexlet_glacier.png": {
@@ -770,7 +779,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 36.0,
-"sheet": "assets/anim/creatures/recolors/skippet_glacier.png?v=ba45e1d6",
+"sheet": "assets/anim/creatures/recolors/skippet_glacier.png?v=6d9879ff",
 "w": 114
 },
 "assets/creatures/recolors/skippet_inferno.png": {
@@ -779,7 +788,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 36.0,
-"sheet": "assets/anim/creatures/recolors/skippet_inferno.png?v=2f1d453b",
+"sheet": "assets/anim/creatures/recolors/skippet_inferno.png?v=3cd2dd8e",
 "w": 114
 },
 "assets/creatures/recolors/skippet_prism.png": {
@@ -788,7 +797,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 36.0,
-"sheet": "assets/anim/creatures/recolors/skippet_prism.png?v=98cd0a41",
+"sheet": "assets/anim/creatures/recolors/skippet_prism.png?v=58a4dada",
 "w": 114
 },
 "assets/creatures/recolors/snumpkin_midnight.png": {

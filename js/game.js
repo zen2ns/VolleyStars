@@ -1032,6 +1032,7 @@ function abilityFx(side, team, pos) {
     case "groundPound": playSprite("puff_dust", f.x, f.y, { anchor: "bottom" }); ripple(f.x, f.y, "#c9a56a", 14); courtShake("s"); break;
     case "updraftSet": playSprite("puff_fire", h.x, h.y + 4); streaks(h.x, h.y - 2, "#ff8a3a", 10, 6); streaks(h.x, h.y - 6, "#ffd24a", 6, 4); break;
     case "haymaker": playSprite("puff_dust", h.x, h.y + 4); streaks(h.x, h.y + 6, "#9fb4c4", 9, 6); courtShake("s"); break;
+    case "crystalLash": playSprite("puff_dust", h.x, h.y + 4); streaks(h.x, h.y + 6, "#c070ff", 11, 7); streaks(h.x, h.y + 2, "#f0c8ff", 6, 4); break;
     case "blitzKick": playSprite("puff_dust", f.x, f.y, { anchor: "bottom" }); streaks(h.x, f.y - 2, "#b8f27a", 10, 6); streaks(h.x, f.y - 4, "#ffe24a", 6, 4); break;
     case "jumpstart": case "overcharge": playSprite("puff_volt", h.x, h.y + 4); streaks(h.x, h.y + 6, "#fff27a", 8, 5); break;
     case "eruption":
@@ -1359,8 +1360,8 @@ function ultFx(side, u) {
 
 // ---------- abilities (player) ----------
 const ARMABLE = ["fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "tidalSet", "lanternSet", "sneakySeed", "joltSet", "thunderSet", "headbutt",
-  "frostfireSet", "undertowSet", "groundPound", "blitzKick", "haymaker", "updraftSet"];
-const SPIKE_ABILITIES = ["fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "groundPound", "blitzKick", "haymaker"];
+  "frostfireSet", "undertowSet", "groundPound", "blitzKick", "haymaker", "updraftSet", "crystalLash"];
+const SPIKE_ABILITIES = ["fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "groundPound", "blitzKick", "haymaker", "crystalLash"];
 const SET_ABILITIES = ["tidalSet", "lanternSet", "joltSet", "thunderSet", "frostfireSet", "undertowSet", "updraftSet"];
 
 function abilityCtx() {
@@ -2081,7 +2082,7 @@ async function playRally() {
     }
     if (action.special) {
       Rules.useAbility(T, holder);
-      Sound.play({ fireball: "fire", eruption: "fire", magmaSpit: "fire", tidalSet: "water", venomSpike: "poison", lanternSet: "spook", hornWall: "shield", blitzKick: "whoosh", haymaker: "block", updraftSet: "fire" }[action.special] || "ability");
+      Sound.play({ fireball: "fire", eruption: "fire", magmaSpit: "fire", tidalSet: "water", venomSpike: "poison", lanternSet: "spook", hornWall: "shield", blitzKick: "whoosh", haymaker: "block", updraftSet: "fire", crystalLash: "whoosh" }[action.special] || "ability");
       abilityFx(side, T, holder);
       setBallFx([...M.fx, FX_OF[action.special]]);
       if (action.special !== "sneakySeed") swing(side, 1, holder);

@@ -26,6 +26,8 @@ const CONFIG = {
   ironFistsBack: 0.82,         // Punchimp: back-row spike power (everyone else: backRowSpikeMult)
   updraft: 1.1,              // Flarrow's Updraft Set: next spike power (and no back-row penalty)
   haymaker: { power: 1.25, block: 1.4 }, // Punchimp: a much stronger spike that's easier to block
+  crystalLash: { power: 1.12, block: 0.55 }, // Amethrax: a stronger spike that whips around blockers
+  rockShell: 1.2,            // Amethrax: digs spikes this much better
   wind: { hardCombo: 2, hardPower: 85, bigCombo: 4, bigPower: 110 }, // what counts as a tiring spike
 
   // Momentum: one shared tug-of-war meter per rally (-6 CPU ... +6 you).
@@ -203,6 +205,7 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "groundPound":
     case "blitzKick":
     case "haymaker":
+    case "crystalLash":
     case "shadowStrike": return holding && ctx.canSpike;
     case "lanternSet":
     case "joltSet":
@@ -328,6 +331,7 @@ function receiveSkill(team, pos, kind) {
   let skill = Rules.eff(team, c, stat) * 0.7 + Rules.eff(team, c, "ctrl") * 0.3;
   let rooted = false;
   if (c.passive.id === "rooted" && !Rules.isFront(pos) && kind === "spike") { skill *= 1.15; rooted = true; }
+  if (c.passive.id === "rockShell" && kind === "spike") skill *= CONFIG.rockShell; // Amethrax's shell
   if (team.buffs.stampede) skill *= 1.15;
   if (team.buffs.highTide) skill *= 1.12;
   if (team.buffs.rattled) skill *= 0.85; // Rexlet's Ground Pound
@@ -375,6 +379,7 @@ function receiveBall(team, pos, power, kind, aimMult) {
   if (c.burn > 0) passives.push("Burned…");
   if (c.passive.id === "slippery" && kind !== "spike") passives.push("Slippery");
   if (r.rooted) passives.push("Rooted");
+  if (c.passive.id === "rockShell" && kind === "spike") passives.push("Rock Shell");
   if (STEADY.includes(c.passive.id)) passives.push(c.passive.name);
   const relief = aceRelief(team, kind);
   if (relief) passives.push("Reading the serve!");
@@ -493,6 +498,7 @@ Rules.spikeBasePower = (atk, fromPos, inQ, combo, special) => {
   if (special === "eruption") power *= 1.6;
   if (special === "groundPound") power *= 1.3;
   if (special === "blitzKick") power *= CONFIG.blitzPower;
+  if (special === "crystalLash") power *= CONFIG.crystalLash.power;
   if (special === "haymaker") power *= CONFIG.haymaker.power; // Skippet: a little stronger, and harder to dig (CONFIG.blitzDig)
   if (atk.buffs.slipBoost) power *= 1.25; // Aquivern's Slipstream
   if (c.passive.id === "kindling" && combo > 0) power *= 1.1;
@@ -597,6 +603,7 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0) =>
   if (special !== "shadowStrike") {
     const blocks = Rules.blockChances(atk, fromPos, def, targetPos, power);
     if (special === "haymaker") blocks.forEach((b) => { b.chance = Math.min(0.95, b.chance * CONFIG.haymaker.block); });
+    if (special === "crystalLash") { blocks.forEach((b) => { b.chance *= CONFIG.crystalLash.block; }); passives.push("Crystal Lash!"); }
     atk.buffs.spooked = false;
     if (blocks.length && c.passive.id === "menacing") passives.push("Menacing");
     atk.buffs.thunder = false;
@@ -627,6 +634,7 @@ Rules.killChance = (atk, fromPos, inQ, def, targetPos, combo, special) => {
   const out = Rules.spikeOutChance(atk, fromPos, inQ, a.risk, "good");
   const blocks = special === "shadowStrike" ? [] : Rules.blockChances(atk, fromPos, def, targetPos, power);
   if (special === "haymaker") blocks.forEach((b) => { b.chance = Math.min(0.95, b.chance * CONFIG.haymaker.block); });
+  if (special === "crystalLash") blocks.forEach((b) => { b.chance *= CONFIG.crystalLash.block; });
   const notBlocked = blocks.reduce((s, b) => s * (1 - b.chance), 1);
   return {
     kill: (1 - out) * notBlocked * Rules.shankChance(def, targetPos, power, "spike", a.aimMult),

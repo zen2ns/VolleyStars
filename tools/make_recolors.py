@@ -64,6 +64,7 @@ ASSIGN = {
     "skippet":     ["inferno", "glacier", "prism"],
     "punchimp":    ["glacier", "inferno", "gilded"],
     "flarrow":     ["glacier", "gilded", "midnight"],
+    "amethrax":    ["inferno", "glacier", "gilded"],
 }
 LIGHT = {"ripplet", "moofle", "arbur"}
 # fun one-off names for some combos (otherwise the style name is used)
@@ -72,7 +73,7 @@ NAMES = {
     ("moofle", "candy"): "Strawberry", ("moofle", "mint"): "Mint Choc", ("snumpkin", "phantom"): "Ghost Gourd",
     ("thundroak", "prism"): "Storm Prism", ("volcobra", "glacier"): "Frostbite", ("arbur", "inferno"): "Meltdown",
     ("cryolith", "inferno"): "Magma Core", ("malull", "inferno"): "Hot Rock", ("embake", "glacier"): "Cold Snap",
-    ("stook", "inferno"): "Little Devil", ("skippet", "inferno"): "Hot Foot", ("skippet", "glacier"): "Ice Skater", ("skippet", "prism"): "Rainbow Kick", ("punchimp", "glacier"): "Snow Monkey", ("punchimp", "inferno"): "Fire Fist", ("punchimp", "gilded"): "Golden Ape", ("flarrow", "glacier"): "Frostfeather", ("flarrow", "gilded"): "Sunbird", ("flarrow", "midnight"): "Night Flare", ("obsision", "phantom"): "Specter", ("lochlo", "galaxy"): "Starry Loch",
+    ("stook", "inferno"): "Little Devil", ("skippet", "inferno"): "Hot Foot", ("skippet", "glacier"): "Ice Skater", ("skippet", "prism"): "Rainbow Kick", ("punchimp", "glacier"): "Snow Monkey", ("punchimp", "inferno"): "Fire Fist", ("punchimp", "gilded"): "Golden Ape", ("flarrow", "glacier"): "Frostfeather", ("flarrow", "gilded"): "Sunbird", ("flarrow", "midnight"): "Night Flare", ("amethrax", "inferno"): "Magma Rock", ("amethrax", "glacier"): "Ice Geode", ("amethrax", "gilded"): "Gold Vein", ("obsision", "phantom"): "Specter", ("lochlo", "galaxy"): "Starry Loch",
 }
 
 def lerp_palette(stops, t):
