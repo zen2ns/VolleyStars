@@ -24,6 +24,7 @@ const CONFIG = {
   blitzDig: 0.92,            // Skippet's Blitz Kick: diggers read the ball this much worse
   blitzPower: 1.08,          // ...and it hits this much harder
   ironFistsBack: 0.82,         // Punchimp: back-row spike power (everyone else: backRowSpikeMult)
+  updraft: 1.1,              // Flarrow's Updraft Set: next spike power (and no back-row penalty)
   haymaker: { power: 1.25, block: 1.4 }, // Punchimp: a much stronger spike that's easier to block
   wind: { hardCombo: 2, hardPower: 85, bigCombo: 4, bigPower: 110 }, // what counts as a tiring spike
 
@@ -136,6 +137,7 @@ Rules.has = (c, cls) => c.classes.includes(cls);
 // Poison / Burn a creature (Thick Hide is immune). Returns true if it stuck.
 Rules.afflict = (c, kind, rallies = 3) => {
   if (c.passive.id === "thickHide" && kind !== "chill") return false;
+  if (c.passive.id === "warmFeathers" && kind === "chill") return false; // Flarrow can't be Chilled
   c[kind] = Math.max(c[kind] || 0, rallies); // a shorter one never cuts a longer one short
   return true;
 };
@@ -207,6 +209,7 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "thunderSet":
     case "frostfireSet":
     case "undertowSet":
+    case "updraftSet":
     case "headbutt":
     case "tidalSet":     return holding && ctx.touch === 2;
     case "sneakySeed":   return holding && ctx.touch === 2;
@@ -430,10 +433,14 @@ Rules.set = (team, from, to, inQ, tidal = false, lantern = false, special = null
   if (special === "joltSet") team.buffs.jolt = true;
   team.lastSet = c;
   if (special === "frostfireSet") { team.buffs.frostfire = true; return { quality: 100, passives: [] }; }
+  // Flarrow: its sets thaw a Chilled spiker
+  const thawed = c.passive.id === "warmFeathers" && team.at[to] && team.at[to].chill > 0;
+  if (thawed) team.at[to].chill = 0;
+  if (special === "updraftSet") { team.buffs.updraft = true; return { quality: 100, passives: thawed ? ["Warm Feathers"] : [] }; }
   if (special === "undertowSet") team.buffs.undertow = true; // their block goes up late
   if (tidal) { team.buffs.tidal = true; return { quality: 100, passives: [] }; }
   if (lantern) team.buffs.spooked = true; // the other team's blockers are too scared to block
-  const passives = [];
+  const passives = thawed ? ["Warm Feathers"] : [];
   if (c.passive.id === "longBody" && Rules.dist(team.side, from, to) > 1) passives.push("Long Body");
   const cls = Rules.has(c, "setter") ? CONFIG.classBonus : CONFIG.classPenalty;
   let q = (inQ * 0.4 + Rules.eff(team, c, "ctrl") * 0.6) * cls - farPenalty(team, c, from, to);
@@ -478,7 +485,8 @@ Rules.aim = (atkSide, fromPos, defSide, targetPos) => {
 Rules.spikeBasePower = (atk, fromPos, inQ, combo, special) => {
   const c = atk.at[fromPos];
   let power = Rules.eff(atk, c, "str") * (0.6 + inQ / 250);
-  if (!Rules.isFront(fromPos)) power *= c.passive.id === "ironFists" ? CONFIG.ironFistsBack : CONFIG.backRowSpikeMult; // Iron Fists: smaller back-row penalty
+  if (atk.buffs.updraft) power *= Rules.isFront(fromPos) ? CONFIG.updraft : 1; // Updraft Set: stronger, and no back-row penalty
+  else if (!Rules.isFront(fromPos)) power *= c.passive.id === "ironFists" ? CONFIG.ironFistsBack : CONFIG.backRowSpikeMult; // Iron Fists: smaller back-row penalty
   if (c.winded > 0) power *= CONFIG.windedMult;
   if (special === "fireball") power *= 1.35;
   if (special === "venomSpike" || special === "magmaSpit") power *= 1.1;
@@ -570,7 +578,7 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0) =>
     const fp = Rules.POSITIONS.find((p) => def.at[p].active.id === "snowdrift");
     if (fp && Rules.lane(def.side, fp) === Rules.lane(def.side, targetPos)) { power *= 0.75; passives.push("Snowdrift!"); }
   }
-  atk.buffs.jolt = false; atk.buffs.conductor = false; atk.buffs.overcharge = false;
+  atk.buffs.jolt = false; atk.buffs.conductor = false; atk.buffs.overcharge = false; atk.buffs.updraft = false;
   const frostfire = !!atk.buffs.frostfire; atk.buffs.frostfire = false;
   const setBy = atk.lastSet; atk.lastSet = null;
   if (special === "groundPound") { def.buffs.rattled = true; passives.push("Ground Pound!"); }
@@ -793,7 +801,7 @@ AI.decide = (team, opp, holder, touch, inIsSet, inQ, combo, smart) => {
       if (sc > bestScore) { bestScore = sc; best = p; }
     });
   }
-  const setAbility = ["tidalSet", "lanternSet", "joltSet", "thunderSet", "frostfireSet", "undertowSet"].includes(c.active.id) && Rules.abilityReady(team, holder, ctx) && Math.random() < smart;
+  const setAbility = ["tidalSet", "lanternSet", "joltSet", "thunderSet", "frostfireSet", "undertowSet", "updraftSet"].includes(c.active.id) && Rules.abilityReady(team, holder, ctx) && Math.random() < smart;
   return { type: "set", target: best, special: setAbility ? c.active.id : null };
 };
 

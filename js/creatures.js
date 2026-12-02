@@ -297,6 +297,16 @@ const CREATURES = [
     active: { id: "frostfireSet", name: "Frostfire Set", text: "A perfect set. The spike Burns whoever it's hit at; if it gets blocked, the blocker is Chilled instead." },
   },
   {
+    id: "flarrow", name: "Flarrow", looks: ["assets/creatures/flarrow.png"],
+    recolors: [{ id: "glacier", name: "Frostfeather", img: "assets/creatures/recolors/flarrow_glacier.png" }, { id: "gilded", name: "Sunbird", img: "assets/creatures/recolors/flarrow_gilded.png" }, { id: "midnight", name: "Night Flare", img: "assets/creatures/recolors/flarrow_midnight.png" }], size: 0.75, menuSize: 1,
+    classes: ["setter"],
+    rank: "B",
+    tags: ["fire", "bird"],
+    str: 58, ctrl: 88, def: 56, per: 72,
+    passive: { id: "warmFeathers", name: "Warm Feathers", text: "Can't be Chilled, and its sets thaw a Chilled spiker." },
+    active: { id: "updraftSet", name: "Updraft Set", text: "A perfect set on hot air: the spike after it is a bit stronger, and a back-row spiker hits at full front-row power." },
+  },
+  {
     id: "lochlo", name: "Lochlo", looks: ["assets/creatures/lochlo.png"],
     recolors: [{ id: "lime", name: "Lime", img: "assets/creatures/recolors/lochlo_lime.png" }, { id: "inferno", name: "Inferno", img: "assets/creatures/recolors/lochlo_inferno.png" }, { id: "galaxy", name: "Starry Loch", img: "assets/creatures/recolors/lochlo_galaxy.png" }], size: 0.85, faces: "right",
     rank: "D",

@@ -98,6 +98,15 @@
 "sheet": "assets/anim/creatures/felimelon.png?v=d903cef6",
 "w": 74
 },
+"assets/creatures/flarrow.png": {
+"cols": 12,
+"h": 214,
+"ms": 33.333,
+"n": 72,
+"pad": 38.0,
+"sheet": "assets/anim/creatures/flarrow.png?v=b718bbfa",
+"w": 254
+},
 "assets/creatures/frillet.png": {
 "cols": 12,
 "h": 36,
@@ -457,6 +466,33 @@
 "pad": 15.0,
 "sheet": "assets/anim/creatures/recolors/felimelon_sunset.png?v=3b5d51be",
 "w": 74
+},
+"assets/creatures/recolors/flarrow_gilded.png": {
+"cols": 12,
+"h": 214,
+"ms": 33.333,
+"n": 72,
+"pad": 38.0,
+"sheet": "assets/anim/creatures/recolors/flarrow_gilded.png?v=80cf942c",
+"w": 254
+},
+"assets/creatures/recolors/flarrow_glacier.png": {
+"cols": 12,
+"h": 214,
+"ms": 33.333,
+"n": 72,
+"pad": 38.0,
+"sheet": "assets/anim/creatures/recolors/flarrow_glacier.png?v=8a8f5853",
+"w": 254
+},
+"assets/creatures/recolors/flarrow_midnight.png": {
+"cols": 12,
+"h": 214,
+"ms": 33.333,
+"n": 72,
+"pad": 38.0,
+"sheet": "assets/anim/creatures/recolors/flarrow_midnight.png?v=8dc58a66",
+"w": 254
 },
 "assets/creatures/recolors/frillet_bog.png": {
 "cols": 12,

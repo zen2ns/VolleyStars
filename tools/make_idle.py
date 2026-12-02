@@ -62,6 +62,7 @@ RIGS = {
     "rexlet":      dict(kind="breathe", A=0.03, S=0.015),
     "skippet":     dict(kind="breathe", A=0.035, S=0.02),
     "punchimp":    dict(kind="breathe", A=0.03, S=0.015),
+    "flarrow":     dict(kind="float", A=0.035, S=0.012),
 }
 
 DEFAULT_RIG = dict(kind="breathe", A=0.028, S=0.014)

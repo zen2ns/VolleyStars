@@ -413,5 +413,22 @@
    "name": "Golden Ape",
    "img": "assets/creatures/recolors/punchimp_gilded.png"
   }
+ ],
+ "flarrow": [
+  {
+   "id": "glacier",
+   "name": "Frostfeather",
+   "img": "assets/creatures/recolors/flarrow_glacier.png"
+  },
+  {
+   "id": "gilded",
+   "name": "Sunbird",
+   "img": "assets/creatures/recolors/flarrow_gilded.png"
+  },
+  {
+   "id": "midnight",
+   "name": "Night Flare",
+   "img": "assets/creatures/recolors/flarrow_midnight.png"
+  }
  ]
 }
