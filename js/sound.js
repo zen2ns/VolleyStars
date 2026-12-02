@@ -15,7 +15,8 @@ const Sound = (() => {
     cheerful: "assets/music/scene_cheerful.ogg", // story scenes (the default)
     mystery: "assets/music/scene_mystery.ogg",   // Team Eclipse, night, spooky (@music mystery)
     battle: "assets/music/battle.ogg",      // normal matches
-    clash: "assets/music/clash.ogg",        // important story battles (champions, rivals, Team Eclipse)
+    clash: "assets/music/clash.ogg",        // important story battles (champions, rivals)
+    eclipse: "assets/music/eclipse.ogg",    // Team Eclipse battles (any battle with Shadow Stars)
   };
   const MUSIC_LEVEL = 0.4;                  // music loudness at 100% (tracks are mastered loud; kept under the effects)
 

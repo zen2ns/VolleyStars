@@ -17,13 +17,14 @@ function showScreen(id) {
 }
 
 // ---------- which music is playing ----------
-// story scenes: cheerful by default, or the scene's  @music  · story map/setup: menu theme · matches: battle, or Champion Clash for
+// story scenes: cheerful by default, or the scene's  @music  · story map/setup: menu theme
+// Team Eclipse battles (Shadow Stars): the Eclipse theme · matches: battle, or Champion Clash for
 // important story battles (champions, or any battle with  important: true ) · everything else: menu.
 // A story battle can also name its own track:  music: "assets/music/whatever.ogg"
 function battleMusic() {
   if (!M) return "battle";
   const bt = M.mode === "story" && REGIONS[M.region] && REGIONS[M.region].battles[M.battle];
-  if (bt) return bt.music || (bt.champion || bt.important ? "clash" : "battle");
+  if (bt) return bt.music || (bt.shadow ? "eclipse" : bt.champion || bt.important ? "clash" : "battle");
   return "battle";
 }
 function updateMusic() {
