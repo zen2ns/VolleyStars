@@ -46,6 +46,10 @@ const Story = (() => {
         const p = s.progress[1] || 0;
         s.progress[1] = p >= 5 ? REGIONS[1].battles.length : 0;
       }
+      if (["ch1", "ch2"].includes(s.storyLayout) || s.storyLayout === undefined) { // Gloom Marsh -> chapter 3
+        const p = s.progress[2] || 0;
+        s.progress[2] = p >= 5 ? REGIONS[2].battles.length : 0;
+      }
       s.storyLayout = REGION_LAYOUT;
     }
   } catch (e) { /* no save yet */ }

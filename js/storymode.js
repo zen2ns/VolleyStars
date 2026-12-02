@@ -210,7 +210,7 @@ async function playStoryScene(r, b, kind, force = false) {
   const key = storySceneKey(r, b, kind);
   if (Story.seen(key) && !force) return;
   Story.markSeen(key);
-  await Dialogue.play(text);
+  await Dialogue.play(text, { music: REGIONS[r].chapter && REGIONS[r].chapter.sceneMusic });
 }
 
 async function showStoryEnd(won) {

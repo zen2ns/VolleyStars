@@ -1,5 +1,5 @@
 // =====================================================================
-//  VolleyStars story mode data: 5 regions. Regions 1-2 are full chapters (js/chapters/);
+//  VolleyStars story mode data: 5 regions. Regions 1-3 are full chapters (js/chapters/);
 //  the others are still placeholder battle lists (last battle = championship).
 //  All teams are tentative: edit freely as new creatures arrive.
 //  team = creature id for each court position (1 serves first, 2-4 front row, 5-6 back row).
@@ -28,7 +28,7 @@ function storyTokens(r, champion, firstTime) {
 }
 
 // Bump this when a region's battle list changes shape (old saves get moved over).
-const REGION_LAYOUT = "ch2";
+const REGION_LAYOUT = "ch3";
 
 // A story chapter (js/chapters/) becomes a region: teams are built from each coach's rules.
 function chapterRegion(ch) {
@@ -46,18 +46,7 @@ function chapterRegion(ch) {
 const REGIONS = [
   chapterRegion(CHAPTER_SUNNY),
   chapterRegion(CHAPTER_THORN),
-  {
-    name: "Gloom Marsh", color: "#b14dff",
-    blurb: "Foggy bogs where poison and pumpkins lurk.",
-    wild: { C: 6, B: 4, A: 1 },
-    battles: [
-      { name: "Bog Hoppers", logo: "moon", color: "#6b7f2e", ult: "comboStar", team: { 1: "aquero", 2: "rokanock", 3: "toxipine", 4: "snumpkin", 5: "drylion", 6: "zigazolt" } },
-      { name: "Pumpkin Patch", logo: "pumpkin", color: "#e87a14", ult: "nuclear", team: { 1: "felimelon", 2: "rokanock", 3: "carabix", 4: "snumpkin", 5: "frostone", 6: "snumpkin" } },
-      { name: "Night Crawlers", logo: "eye", color: "#7044c4", ult: "fortress", team: { 1: "timbolt", 2: "obsision", 3: "toxipine", 4: "obsision", 5: "zigazolt", 6: "bramblet" } },
-      { name: "Venom Pit", logo: "skull", color: "#5fa82e", ult: "nuclear", team: { 1: "arbur", 2: "toxipine", 3: "rokanock", 4: "toxipine", 5: "desacti", 6: "desacti" } },
-      { name: "Marsh Monarchs", logo: "crown", color: "#9235c8", champion: true, ult: "comboStar", team: { 1: "timbolt", 2: "rokanock", 3: "aquivern", 4: "rokanock", 5: "frostone", 6: "bramblet" } },
-    ],
-  },
+  chapterRegion(CHAPTER_GLOOM),
   {
     name: "Frostwater Bay", color: "#4fc3ff",
     blurb: "An icy pirate harbour. Fast currents and slippery, powerful swimmers.",

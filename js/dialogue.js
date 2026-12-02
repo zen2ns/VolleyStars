@@ -31,6 +31,11 @@ const Dialogue = (() => {
     camp:    "linear-gradient(#a8dcf0 0 30%, #4f9a50 30% 52%, #c8a060 52% 60%, #e8c890 60% 64%, #6aaa4a 64%)",
     grove:   "linear-gradient(#ffe6a0 0 18%, #8acb6a 18% 40%, #3f8a46 40% 66%, #2a5a30 66%)",
     forest_night: "linear-gradient(#0c0a20 0 30%, #1a2238 30% 52%, #142a24 52% 75%, #0e1c18 75%)",
+    // Gloom Marsh (placeholders)
+    marsh:   "linear-gradient(#6a6a86 0 30%, #8a8aa0 30% 45%, #4a5a4a 45% 62%, #3a4a3e 62% 78%, #5a4a3a 78%)",
+    marsh_night: "linear-gradient(#0e0a1e 0 35%, #2a2448 35% 48%, #1a2a24 48% 74%, #14201c 74%)",
+    festival: "linear-gradient(#2a1a48 0 40%, #f08a2a 40% 44%, #3a2a5a 44% 70%, #e86aa0 70% 74%, #5a3a2a 74%)",
+    theater: "linear-gradient(#1a0a14 0 12%, #6a1a2a 12% 70%, #3a2a1a 70% 74%, #2a1a10 74%)",
     black:   "#000",
   };
   const bgCss = (name) => {

@@ -56,6 +56,18 @@ const CAST = {
   milo:     { name: "Milo",               title: "Moofle Fan Club President", color: "#e86aa0", voice: 720, side: "right", art: "coach12", shirt: "#e86aa0", exprs: ["determined"] },
   bruno:    { name: "Bruno",              title: "Lumberjack",              color: "#b03a2e", voice: 160, side: "right", art: "coach15", shirt: "#b03a2e", exprs: ["determined"] },
   willow:   { name: "Willow",             title: "Assistant Ranger",        color: "#3a7a5a", voice: 470, side: "right", art: "coach16", shirt: "#3a7a5a", exprs: ["determined"] },
+
+  // ----- Gloom Marsh -----
+  vesper:   { name: "Vesper",             title: "Gloom Marsh Champion",    color: "#b14dff", voice: 520, side: "right",
+              exprs: ["neutral", "happy", "sad", "angry", "surprised", "determined"],
+              alias: { dramatic: "surprised", worried: "sad", proud: "determined" } },
+  vex:      { name: "Vex",                title: "Coach of Team Eclipse",   color: "#7a3ad8", voice: 90,  side: "right", art: "coach19", silhouette: true, exprs: ["determined"] },
+  murk:     { name: "Murk",               title: "Team Eclipse Agent",      color: "#5a2a8a", voice: 150, side: "right", art: "coach11", shirt: "#2a1846", exprs: ["determined"] },
+  ferris:   { name: "Ferris",             title: "Marsh Ferryman",          color: "#4a6a7a", voice: 120, side: "right", art: "coach19", shirt: "#4a6a7a", exprs: ["determined"] },
+  mirelle:  { name: "Madame Mirelle",     title: "Fortune Teller",          color: "#7a4ab0", voice: 430, side: "right", art: "coach04", shirt: "#7a4ab0", exprs: ["determined"] },
+  gourd:    { name: "Granny Gourd",       title: "Pumpkin Patch Host",      color: "#e87a14", voice: 520, side: "right", art: "coach10", shirt: "#e87a14", exprs: ["determined"] },
+  rowan:    { name: "Rowan",              title: "Campfire Storyteller",    color: "#d4692a", voice: 480, side: "right", art: "coach07", shirt: "#d4692a", exprs: ["determined"] },
+  bartholomew: { name: "Bartholomew",     title: "Stage Manager & Butler",  color: "#6a5a7a", voice: 140, side: "right", art: "coach20", shirt: "#4a3a5a", exprs: ["determined"] },
 };
 
 const castOf = (id) => CAST[id] || { name: id, title: "", color: "#888", voice: 300, side: "right", exprs: ["neutral"] };

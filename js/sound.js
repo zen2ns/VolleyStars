@@ -14,6 +14,7 @@ const Sound = (() => {
     heartfelt: "assets/music/orangetown.ogg", // emotional story moments (@music heartfelt)
     cheerful: "assets/music/scene_cheerful.ogg", // story scenes (the default)
     mystery: "assets/music/scene_mystery.ogg",   // Team Eclipse, night, spooky (@music mystery)
+    spooky: "assets/music/scene_spooky.ogg",     // Gloom Marsh scenes: a silly Halloween waltz (@music spooky)
     battle: "assets/music/battle.ogg",      // normal matches
     clash: "assets/music/clash.ogg",        // important story battles (champions, rivals)
     eclipse: "assets/music/eclipse.ogg",    // Team Eclipse battles (any battle with Shadow Stars)
