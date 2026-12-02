@@ -68,7 +68,7 @@ const CREATURES = [
   },
   {
     id: "skippet", name: "Skippet", looks: ["assets/creatures/skippet.png"],
-    recolors: [{ id: "inferno", name: "Hot Foot", img: "assets/creatures/recolors/skippet_inferno.png" }, { id: "glacier", name: "Ice Skater", img: "assets/creatures/recolors/skippet_glacier.png" }, { id: "prism", name: "Rainbow Kick", img: "assets/creatures/recolors/skippet_prism.png" }], size: 0.7, menuSize: 1.2, // tall and thin: shrunk on court, bigger on cards
+    recolors: [{ id: "inferno", name: "Hot Foot", img: "assets/creatures/recolors/skippet_inferno.png" }, { id: "glacier", name: "Ice Skater", img: "assets/creatures/recolors/skippet_glacier.png" }, { id: "prism", name: "Rainbow Kick", img: "assets/creatures/recolors/skippet_prism.png" }], size: 0.7, menuSize: 1.12, // tall and thin: shrunk on court, bigger on cards
     classes: ["spiker"],
     rank: "C",
     tags: ["forest", "water"],
