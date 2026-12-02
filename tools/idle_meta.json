@@ -287,31 +287,31 @@
 "sheet": "assets/anim/creatures/recolors/arbur_midnight.png?v=4ed7f741",
 "w": 191
 },
-"assets/creatures/recolors/bramblehorn_gilded.png": {
+"assets/creatures/recolors/bramblehorn_emperor.png": {
 "cols": 12,
 "h": 206,
 "ms": 33.333,
 "n": 72,
 "pad": 53.0,
-"sheet": "assets/anim/creatures/recolors/bramblehorn_gilded.png?v=638db438",
+"sheet": "assets/anim/creatures/recolors/bramblehorn_emperor.png?v=f8b65b33",
 "w": 355
 },
-"assets/creatures/recolors/bramblehorn_inferno.png": {
+"assets/creatures/recolors/bramblehorn_frost.png": {
 "cols": 12,
 "h": 206,
 "ms": 33.333,
 "n": 72,
 "pad": 53.0,
-"sheet": "assets/anim/creatures/recolors/bramblehorn_inferno.png?v=c027be3c",
+"sheet": "assets/anim/creatures/recolors/bramblehorn_frost.png?v=ecd6d7b1",
 "w": 355
 },
-"assets/creatures/recolors/bramblehorn_phantom.png": {
+"assets/creatures/recolors/bramblehorn_volcanic.png": {
 "cols": 12,
 "h": 206,
 "ms": 33.333,
 "n": 72,
 "pad": 53.0,
-"sheet": "assets/anim/creatures/recolors/bramblehorn_phantom.png?v=65d9fbe8",
+"sheet": "assets/anim/creatures/recolors/bramblehorn_volcanic.png?v=7b9f3c4d",
 "w": 355
 },
 "assets/creatures/recolors/bramblet_ember.png": {
@@ -368,13 +368,22 @@
 "sheet": "assets/anim/creatures/recolors/carabix_inferno.png?v=7aa7976b",
 "w": 114
 },
-"assets/creatures/recolors/cryolith_inferno.png": {
+"assets/creatures/recolors/cryolith_aurora.png": {
 "cols": 12,
 "h": 78,
 "ms": 33.333,
 "n": 72,
 "pad": 11.666666666666666,
-"sheet": "assets/anim/creatures/recolors/cryolith_inferno.png?v=e0837a28",
+"sheet": "assets/anim/creatures/recolors/cryolith_aurora.png?v=5de30016",
+"w": 74
+},
+"assets/creatures/recolors/cryolith_molten.png": {
+"cols": 12,
+"h": 78,
+"ms": 33.333,
+"n": 72,
+"pad": 11.666666666666666,
+"sheet": "assets/anim/creatures/recolors/cryolith_molten.png?v=93a7f295",
 "w": 74
 },
 "assets/creatures/recolors/cryolith_rose.png": {
@@ -384,15 +393,6 @@
 "n": 72,
 "pad": 11.666666666666666,
 "sheet": "assets/anim/creatures/recolors/cryolith_rose.png?v=cff8751c",
-"w": 74
-},
-"assets/creatures/recolors/cryolith_toxic.png": {
-"cols": 12,
-"h": 78,
-"ms": 33.333,
-"n": 72,
-"pad": 11.666666666666666,
-"sheet": "assets/anim/creatures/recolors/cryolith_toxic.png?v=c4fbec67",
 "w": 74
 },
 "assets/creatures/recolors/desacti_deepsea.png": {

@@ -11,23 +11,6 @@
    "img": "assets/creatures/recolors/volcobra_gilded.png"
   }
  ],
- "bramblehorn": [
-  {
-   "id": "inferno",
-   "name": "Inferno",
-   "img": "assets/creatures/recolors/bramblehorn_inferno.png"
-  },
-  {
-   "id": "phantom",
-   "name": "Phantom",
-   "img": "assets/creatures/recolors/bramblehorn_phantom.png"
-  },
-  {
-   "id": "gilded",
-   "name": "Gilded",
-   "img": "assets/creatures/recolors/bramblehorn_gilded.png"
-  }
- ],
  "aquivern": [
   {
    "id": "sunset",
@@ -38,18 +21,6 @@
    "id": "midnight",
    "name": "Midnight",
    "img": "assets/creatures/recolors/aquivern_midnight.png"
-  }
- ],
- "cryolith": [
-  {
-   "id": "inferno",
-   "name": "Magma Core",
-   "img": "assets/creatures/recolors/cryolith_inferno.png"
-  },
-  {
-   "id": "toxic",
-   "name": "Toxic",
-   "img": "assets/creatures/recolors/cryolith_toxic.png"
   }
  ],
  "thundroak": [

@@ -188,7 +188,7 @@ const CREATURES = [
   },
   {
     id: "bramblehorn", name: "Bramblehorn", looks: ["assets/creatures/bramblehorn.png"],
-    recolors: [{ id: "inferno", name: "Inferno", img: "assets/creatures/recolors/bramblehorn_inferno.png" }, { id: "phantom", name: "Phantom", img: "assets/creatures/recolors/bramblehorn_phantom.png" }, { id: "gilded", name: "Gilded", img: "assets/creatures/recolors/bramblehorn_gilded.png" }],
+    recolors: [{ id: "volcanic", name: "Volcanic Titan", img: "assets/creatures/recolors/bramblehorn_volcanic.png" }, { id: "frost", name: "Frost Colossus", img: "assets/creatures/recolors/bramblehorn_frost.png" }, { id: "emperor", name: "Thorn Emperor", img: "assets/creatures/recolors/bramblehorn_emperor.png" }],
     rank: "S",
     tags: ["forest", "plant"],
     classes: ["receiver"],
@@ -258,7 +258,7 @@ const CREATURES = [
   },
   {
     id: "cryolith", name: "Cryolith", looks: ["assets/creatures/cryolith.png"],
-    recolors: [{ id: "rose", name: "Rose Quartz", img: "assets/creatures/recolors/cryolith_rose.png" }, { id: "inferno", name: "Magma Core", img: "assets/creatures/recolors/cryolith_inferno.png" }, { id: "toxic", name: "Toxic", img: "assets/creatures/recolors/cryolith_toxic.png" }], faces: "right",
+    recolors: [{ id: "rose", name: "Rose Quartz", img: "assets/creatures/recolors/cryolith_rose.png" }, { id: "molten", name: "Molten Heart", img: "assets/creatures/recolors/cryolith_molten.png" }, { id: "aurora", name: "Aurora", img: "assets/creatures/recolors/cryolith_aurora.png" }], faces: "right",
     rank: "A",
     tags: ["ice", "rock"],
     classes: ["receiver"],

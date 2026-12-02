@@ -423,6 +423,7 @@ if __name__ == "__main__":
     for s in stars:
         build(s, src, meta)
         print("done", s)
+    meta = {k: v for k, v in meta.items() if os.path.exists(os.path.join(ROOT, k))}  # drop deleted pictures
     json.dump(meta, open(meta_path, "w"), indent=0, sort_keys=True)
     with open(os.path.join(ROOT, "js/idle.js"), "w") as f:
         f.write("// Made by tools/make_idle.py - idle animation sprite sheets for every Star look and recolor.\n")
