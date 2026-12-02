@@ -322,8 +322,8 @@ const Dialogue = (() => {
     clearTimeout(barkTimer);
     barkTimer = setTimeout(() => barkEl.classList.add("hidden"), ms);
   }
-  // Lines sit at the court's top-left: beside the court when there's room on the left,
-  // otherwise tucked inside its top-left corner (clicks pass through). Falls back to the
+  // Lines sit at the court's top-right: beside the court when there's room on the right,
+  // otherwise tucked inside its top-right corner (clicks pass through). Falls back to the
   // bottom-right corner of the screen when no court is showing.
   function placeBark() {
     if (!barkEl || barkEl.classList.contains("hidden")) return;
@@ -333,14 +333,15 @@ const Dialogue = (() => {
     barkEl.classList.remove("beside", "inside");
     st.left = st.top = st.right = st.maxWidth = st.width = "";
     if (!r || !r.width) return;
-    const room = r.left - 24;
+    const vw = document.documentElement.clientWidth;
+    const room = vw - r.right - 24;
     if (room >= 230) {
       barkEl.classList.add("beside");
       const w = Math.min(room, 330);
-      st.width = w + "px"; st.left = (r.left - 12 - w) + "px"; st.top = Math.max(8, r.top) + "px";
+      st.width = w + "px"; st.left = (r.right + 12) + "px"; st.top = Math.max(8, r.top) + "px";
     } else {
       barkEl.classList.add("inside");
-      st.left = (r.left + 14) + "px"; st.top = (r.top + 14) + "px";
+      st.right = (vw - r.right + 14) + "px"; st.top = (r.top + 14) + "px";
       st.maxWidth = Math.min(440, r.width * 0.55) + "px";
     }
   }
