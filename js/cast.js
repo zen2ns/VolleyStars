@@ -46,7 +46,9 @@ const CAST = {
   brick:    { name: "Brick",              title: "Muscle Beach Regular",    color: "#c8612c", voice: 200, side: "right", art: "coach03", shirt: "#c8612c", exprs: ["determined"] },
 
   // ----- Thornwood -----
-  fern:     { name: "Fern",               title: "Thornwood Champion",      color: "#2a9a56", voice: 600, side: "right", exprs: ["cheerful", "stern", "shocked", "sad", "proud", "determined"] },
+  fern:     { name: "Fern",               title: "Thornwood Champion",      color: "#2a9a56", voice: 600, side: "right",
+              exprs: ["neutral", "happy", "sad", "angry", "surprised", "determined"],
+              alias: { cheerful: "happy", stern: "angry", shocked: "surprised", proud: "determined", worried: "sad" } },
   hush:     { name: "Hush",               title: "Team Eclipse Agent",      color: "#5a2a8a", voice: 110, side: "right", art: "coach13", shirt: "#2a1846", exprs: ["determined"] },
   juniper:  { name: "Juniper",            title: "Junior Ranger",           color: "#5aa04a", voice: 660, side: "right", art: "coach14", shirt: "#5aa04a", exprs: ["determined"] },
   moss:     { name: "Moss",               title: "Hermit of Hollow Oak",    color: "#6a8a3a", voice: 130, side: "right", art: "coach17", shirt: "#6a8a3a", exprs: ["determined"] },
