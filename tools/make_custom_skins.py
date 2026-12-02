@@ -45,6 +45,33 @@ PARTS = {
         "wood": [(118, 84, 47), (169, 121, 68), (242, 174, 97)],
         "bolt": [(0, 64, 87), (52, 95, 112), (0, 91, 124), (0, 131, 178), (0, 187, 255)],
     },
+    "skippet": {
+        "body":   [(124, 179, 66), (156, 204, 101), (174, 213, 129), (197, 225, 165)],
+        "shorts": [(13, 83, 2), (5, 111, 0)],
+        "capR":   [(124, 19, 14), (176, 18, 10)],
+        "capB":   [(26, 35, 126), (42, 54, 177)],
+        "capY":   [(175, 144, 44), (253, 216, 53)],
+    },
+    "punchimp": {
+        "fur":    [(78, 52, 46), (93, 64, 55), (121, 85, 72), (141, 110, 99)],
+        "face":   [(175, 134, 113), (161, 136, 127), (188, 170, 164)],
+        "plates": [(96, 125, 139), (120, 144, 156)],
+    },
+    "flarrow": {
+        "wing":  [(177, 25, 30), (229, 28, 35)],
+        "dark":  [(52, 8, 6), (96, 11, 7), (129, 15, 9), (176, 18, 10)],
+        "body":  [(243, 108, 96), (246, 153, 136)],
+        "head":  [(97, 97, 97), (117, 117, 117), (158, 158, 158)],
+    },
+    "rexlet": {
+        "body":   [(16, 86, 37), (23, 123, 53), (34, 177, 76)],
+        "spikes": [(117, 160, 20), (168, 230, 29)],
+        "belly":  [(147, 174, 131), (211, 249, 188)],
+    },
+    "zaplet": {
+        "bolt":  [(124, 118, 0), (178, 169, 0), (255, 242, 0)],
+        "white": [(126, 126, 126), (178, 178, 178), (180, 180, 180), (255, 255, 255)],
+    },
 }
 
 SKINS = {
@@ -116,6 +143,49 @@ SKINS = {
         "birch": ("Spectral Birch", dict(
             wood=H("#7a8288", "#c4ccd0", "#f4f8fa"),
             bolt=H("#004a20", "#0a6a30", "#00a040", "#20e060", "#a0ffb0"))),
+    },
+    "skippet": {
+        "neon": ("Neon Night", dict(
+            body=H("#1e1e48", "#2e2e6a", "#40409a", "#5656c0"), shorts=H("#a0086a", "#ff3ab0"),
+            capR=H("#008a9a", "#20f0ff"), capB=H("#8a0aa0", "#e040ff"), capY=H("#5aa000", "#b0ff30"))),
+        "sunburst": ("Sunburst", dict(
+            body=H("#c0500a", "#e07018", "#f49030", "#ffb45a"), shorts=H("#00504a", "#007a6a"),
+            capR=H("#a87400", "#ffd030"), capB=H("#0a5a60", "#10a0a0"), capY=H("#d0d0d0", "#ffffff"))),
+        "frost": ("Frost Kick", dict(
+            body=H("#9ab8d8", "#bcd4ec", "#d8e8f8", "#f2f8ff"), shorts=H("#0e1e50", "#1c3480"),
+            capR=H("#2a6ab0", "#4ab0ff"), capB=H("#5a6478", "#9aa4b8"), capY=H("#bfe8ff", "#ffffff"))),
+    },
+    "punchimp": {
+        "silverback": ("Silverback", dict(
+            fur=H("#121214", "#1c1c20", "#2a2a30", "#3e3e46"), face=H("#5a5a64", "#7a7a86", "#a8a8b4"),
+            plates=H("#b8c4d0", "#f4f8ff"))),
+        "lava": ("Lava Knuckles", dict(
+            fur=H("#2a0c08", "#3e120a", "#5a1a0e", "#782614"), face=H("#a04a2a", "#c06a40", "#e09a70"),
+            plates=H("#ff6a00", "#ffd040"))),
+        "yeti": ("Snow Yeti", dict(
+            fur=H("#9aaabc", "#bccada", "#dce6f0", "#f6faff"), face=H("#6a8aa8", "#8aaac6", "#b8d4ea"),
+            plates=H("#20a8e0", "#a0f0ff"))),
+    },
+    "flarrow": {
+        "blueblaze": ("Blue Blaze", dict(
+            wing=H("#0a4ad0", "#20a0ff"), dark=H("#020a30", "#061a60", "#0a2a90", "#0e3ab8"),
+            body=H("#7ad8ff", "#c8f0ff"), head=H("#3a4a60", "#56688a", "#8aa0c0"))),
+        "solar": ("Solar Flare", dict(
+            wing=H("#e08a00", "#ffc820"), dark=H("#3a1400", "#6a2600", "#9a3a00", "#c85a00"),
+            body=H("#fff0a0", "#fffbe0"), head=H("#5a3a1a", "#7a5428", "#a8803e"))),
+        "ash": ("Ash Raven", dict(
+            wing=H("#2a2a30", "#44444e"), dark=H("#0a0a0c", "#121216", "#1a1a20", "#22222a"),
+            body=H("#ff5a10", "#ffa040"), head=H("#16161a", "#22222a", "#3a3a44"))),
+    },
+    "rexlet": {
+        "fossil": ("Fossil", dict(
+            body=H("#8a7a5e", "#bcac8a", "#e8dcc0"), spikes=H("#5a4028", "#8a6440"), belly=H("#a89878", "#d4c6a6"))),
+        "magma": ("Magma Rex", dict(
+            body=H("#0c0a0c", "#1a1416", "#2c2226"), spikes=H("#e04a00", "#ffc020"), belly=H("#8a1a08", "#e05010"))),
+    },
+    "zaplet": {
+        "plasma": ("Plasma", dict(bolt=H("#8a0a6a", "#d0209a", "#ff58c8"), white=H("#a8789a", "#e0b4d0", "#e4b8d4", "#ffe6f6"))),
+        "blackout": ("Blackout", dict(bolt=H("#007a9a", "#00b8e0", "#40f0ff"), white=H("#141828", "#283048", "#2a324a", "#4a5678"))),
     },
 }
 

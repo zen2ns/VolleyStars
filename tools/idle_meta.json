@@ -503,31 +503,31 @@
 "sheet": "assets/anim/creatures/recolors/felimelon_sunset.png?v=3b5d51be",
 "w": 74
 },
-"assets/creatures/recolors/flarrow_gilded.png": {
+"assets/creatures/recolors/flarrow_ash.png": {
 "cols": 12,
 "h": 214,
 "ms": 33.333,
 "n": 72,
 "pad": 38.0,
-"sheet": "assets/anim/creatures/recolors/flarrow_gilded.png?v=80cf942c",
+"sheet": "assets/anim/creatures/recolors/flarrow_ash.png?v=27a92a97",
 "w": 254
 },
-"assets/creatures/recolors/flarrow_glacier.png": {
+"assets/creatures/recolors/flarrow_blueblaze.png": {
 "cols": 12,
 "h": 214,
 "ms": 33.333,
 "n": 72,
 "pad": 38.0,
-"sheet": "assets/anim/creatures/recolors/flarrow_glacier.png?v=8a8f5853",
+"sheet": "assets/anim/creatures/recolors/flarrow_blueblaze.png?v=5168cfe0",
 "w": 254
 },
-"assets/creatures/recolors/flarrow_midnight.png": {
+"assets/creatures/recolors/flarrow_solar.png": {
 "cols": 12,
 "h": 214,
 "ms": 33.333,
 "n": 72,
 "pad": 38.0,
-"sheet": "assets/anim/creatures/recolors/flarrow_midnight.png?v=8dc58a66",
+"sheet": "assets/anim/creatures/recolors/flarrow_solar.png?v=5e0e5ccf",
 "w": 254
 },
 "assets/creatures/recolors/frillet_bog.png": {
@@ -692,40 +692,40 @@
 "sheet": "assets/anim/creatures/recolors/obsision_toxic.png?v=40496e27",
 "w": 84
 },
-"assets/creatures/recolors/punchimp_gilded.png": {
+"assets/creatures/recolors/punchimp_lava.png": {
 "cols": 12,
 "h": 202,
 "ms": 33.333,
 "n": 72,
 "pad": 30.0,
-"sheet": "assets/anim/creatures/recolors/punchimp_gilded.png?v=0dc58f10",
+"sheet": "assets/anim/creatures/recolors/punchimp_lava.png?v=bbcd5d7b",
 "w": 170
 },
-"assets/creatures/recolors/punchimp_glacier.png": {
+"assets/creatures/recolors/punchimp_silverback.png": {
 "cols": 12,
 "h": 202,
 "ms": 33.333,
 "n": 72,
 "pad": 30.0,
-"sheet": "assets/anim/creatures/recolors/punchimp_glacier.png?v=db85dcab",
+"sheet": "assets/anim/creatures/recolors/punchimp_silverback.png?v=6b60f417",
 "w": 170
 },
-"assets/creatures/recolors/punchimp_inferno.png": {
+"assets/creatures/recolors/punchimp_yeti.png": {
 "cols": 12,
 "h": 202,
 "ms": 33.333,
 "n": 72,
 "pad": 30.0,
-"sheet": "assets/anim/creatures/recolors/punchimp_inferno.png?v=ab4aebbd",
+"sheet": "assets/anim/creatures/recolors/punchimp_yeti.png?v=9c8a99e8",
 "w": 170
 },
-"assets/creatures/recolors/rexlet_glacier.png": {
+"assets/creatures/recolors/rexlet_fossil.png": {
 "cols": 12,
 "h": 46,
 "ms": 33.333,
 "n": 72,
 "pad": 8.75,
-"sheet": "assets/anim/creatures/recolors/rexlet_glacier.png?v=34db0d72",
+"sheet": "assets/anim/creatures/recolors/rexlet_fossil.png?v=f3a00710",
 "w": 59
 },
 "assets/creatures/recolors/rexlet_grape.png": {
@@ -737,13 +737,13 @@
 "sheet": "assets/anim/creatures/recolors/rexlet_grape.png?v=6d70519b",
 "w": 59
 },
-"assets/creatures/recolors/rexlet_inferno.png": {
+"assets/creatures/recolors/rexlet_magma.png": {
 "cols": 12,
 "h": 46,
 "ms": 33.333,
 "n": 72,
 "pad": 8.75,
-"sheet": "assets/anim/creatures/recolors/rexlet_inferno.png?v=8a9fa3ed",
+"sheet": "assets/anim/creatures/recolors/rexlet_magma.png?v=0d6983f8",
 "w": 59
 },
 "assets/creatures/recolors/ripplet_candy.png": {
@@ -800,31 +800,31 @@
 "sheet": "assets/anim/creatures/recolors/rokanock_toxic.png?v=aa2ae2d4",
 "w": 83
 },
-"assets/creatures/recolors/skippet_glacier.png": {
+"assets/creatures/recolors/skippet_frost.png": {
 "cols": 12,
 "h": 242,
 "ms": 33.333,
 "n": 72,
 "pad": 36.0,
-"sheet": "assets/anim/creatures/recolors/skippet_glacier.png?v=6d9879ff",
+"sheet": "assets/anim/creatures/recolors/skippet_frost.png?v=11d8c2c6",
 "w": 114
 },
-"assets/creatures/recolors/skippet_inferno.png": {
+"assets/creatures/recolors/skippet_neon.png": {
 "cols": 12,
 "h": 242,
 "ms": 33.333,
 "n": 72,
 "pad": 36.0,
-"sheet": "assets/anim/creatures/recolors/skippet_inferno.png?v=3cd2dd8e",
+"sheet": "assets/anim/creatures/recolors/skippet_neon.png?v=db21303b",
 "w": 114
 },
-"assets/creatures/recolors/skippet_prism.png": {
+"assets/creatures/recolors/skippet_sunburst.png": {
 "cols": 12,
 "h": 242,
 "ms": 33.333,
 "n": 72,
 "pad": 36.0,
-"sheet": "assets/anim/creatures/recolors/skippet_prism.png?v=58a4dada",
+"sheet": "assets/anim/creatures/recolors/skippet_sunburst.png?v=77d9ddca",
 "w": 114
 },
 "assets/creatures/recolors/snumpkin_midnight.png": {
@@ -989,6 +989,15 @@
 "sheet": "assets/anim/creatures/recolors/volcobra_soulfire.png?v=49b1a0cb",
 "w": 174
 },
+"assets/creatures/recolors/zaplet_blackout.png": {
+"cols": 12,
+"h": 44,
+"ms": 33.333,
+"n": 72,
+"pad": 6.5,
+"sheet": "assets/anim/creatures/recolors/zaplet_blackout.png?v=3ca56b17",
+"w": 43
+},
 "assets/creatures/recolors/zaplet_ember.png": {
 "cols": 12,
 "h": 44,
@@ -998,22 +1007,13 @@
 "sheet": "assets/anim/creatures/recolors/zaplet_ember.png?v=41ba42c7",
 "w": 43
 },
-"assets/creatures/recolors/zaplet_glacier.png": {
+"assets/creatures/recolors/zaplet_plasma.png": {
 "cols": 12,
 "h": 44,
 "ms": 33.333,
 "n": 72,
 "pad": 6.5,
-"sheet": "assets/anim/creatures/recolors/zaplet_glacier.png?v=d863a88b",
-"w": 43
-},
-"assets/creatures/recolors/zaplet_prism.png": {
-"cols": 12,
-"h": 44,
-"ms": 33.333,
-"n": 72,
-"pad": 6.5,
-"sheet": "assets/anim/creatures/recolors/zaplet_prism.png?v=357608d8",
+"sheet": "assets/anim/creatures/recolors/zaplet_plasma.png?v=8f31425d",
 "w": 43
 },
 "assets/creatures/recolors/zigazolt_ember.png": {

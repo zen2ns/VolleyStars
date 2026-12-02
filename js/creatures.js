@@ -68,7 +68,7 @@ const CREATURES = [
   },
   {
     id: "skippet", name: "Skippet", looks: ["assets/creatures/skippet.png"],
-    recolors: [{ id: "inferno", name: "Hot Foot", img: "assets/creatures/recolors/skippet_inferno.png" }, { id: "glacier", name: "Ice Skater", img: "assets/creatures/recolors/skippet_glacier.png" }, { id: "prism", name: "Rainbow Kick", img: "assets/creatures/recolors/skippet_prism.png" }], size: 0.7, menuSize: 1.12, // tall and thin: shrunk on court, bigger on cards
+    recolors: [{ id: "neon", name: "Neon Night", img: "assets/creatures/recolors/skippet_neon.png" }, { id: "sunburst", name: "Sunburst", img: "assets/creatures/recolors/skippet_sunburst.png" }, { id: "frost", name: "Frost Kick", img: "assets/creatures/recolors/skippet_frost.png" }], size: 0.7, menuSize: 1.12, // tall and thin: shrunk on court, bigger on cards
     classes: ["spiker"],
     rank: "C",
     tags: ["forest", "water"],
@@ -208,7 +208,7 @@ const CREATURES = [
   },
   {
     id: "punchimp", name: "Punchimp", looks: ["assets/creatures/punchimp.png"],
-    recolors: [{ id: "glacier", name: "Snow Monkey", img: "assets/creatures/recolors/punchimp_glacier.png" }, { id: "inferno", name: "Fire Fist", img: "assets/creatures/recolors/punchimp_inferno.png" }, { id: "gilded", name: "Golden Ape", img: "assets/creatures/recolors/punchimp_gilded.png" }], size: 0.85, menuSize: 1,
+    recolors: [{ id: "silverback", name: "Silverback", img: "assets/creatures/recolors/punchimp_silverback.png" }, { id: "lava", name: "Lava Knuckles", img: "assets/creatures/recolors/punchimp_lava.png" }, { id: "yeti", name: "Snow Yeti", img: "assets/creatures/recolors/punchimp_yeti.png" }], size: 0.85, menuSize: 1,
     classes: ["spiker"],
     rank: "B",
     tags: ["beast", "rock"],
@@ -308,7 +308,7 @@ const CREATURES = [
   },
   {
     id: "flarrow", name: "Flarrow", looks: ["assets/creatures/flarrow.png"],
-    recolors: [{ id: "glacier", name: "Frostfeather", img: "assets/creatures/recolors/flarrow_glacier.png" }, { id: "gilded", name: "Sunbird", img: "assets/creatures/recolors/flarrow_gilded.png" }, { id: "midnight", name: "Night Flare", img: "assets/creatures/recolors/flarrow_midnight.png" }], size: 0.75, menuSize: 1, faces: "right",
+    recolors: [{ id: "blueblaze", name: "Blue Blaze", img: "assets/creatures/recolors/flarrow_blueblaze.png" }, { id: "solar", name: "Solar Flare", img: "assets/creatures/recolors/flarrow_solar.png" }, { id: "ash", name: "Ash Raven", img: "assets/creatures/recolors/flarrow_ash.png" }], size: 0.75, menuSize: 1, faces: "right",
     classes: ["setter"],
     rank: "B",
     tags: ["fire", "bird"],
@@ -328,7 +328,7 @@ const CREATURES = [
   },
   {
     id: "zaplet", name: "Zaplet", looks: ["assets/creatures/zaplet.png"],
-    recolors: [{ id: "ember", name: "Ember", img: "assets/creatures/recolors/zaplet_ember.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/zaplet_glacier.png" }, { id: "prism", name: "Prism", img: "assets/creatures/recolors/zaplet_prism.png" }], size: 0.78,
+    recolors: [{ id: "ember", name: "Ember", img: "assets/creatures/recolors/zaplet_ember.png" }, { id: "plasma", name: "Plasma", img: "assets/creatures/recolors/zaplet_plasma.png" }, { id: "blackout", name: "Blackout", img: "assets/creatures/recolors/zaplet_blackout.png" }], size: 0.78,
     rank: "D",
     tags: ["electric", "beach"],
     classes: ["receiver"],
@@ -348,7 +348,7 @@ const CREATURES = [
   },
   {
     id: "rexlet", name: "Rexlet", looks: ["assets/creatures/rexlet.png"],
-    recolors: [{ id: "grape", name: "Grape", img: "assets/creatures/recolors/rexlet_grape.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/rexlet_glacier.png" }, { id: "inferno", name: "Inferno", img: "assets/creatures/recolors/rexlet_inferno.png" }], size: 0.85,
+    recolors: [{ id: "grape", name: "Grape", img: "assets/creatures/recolors/rexlet_grape.png" }, { id: "fossil", name: "Fossil", img: "assets/creatures/recolors/rexlet_fossil.png" }, { id: "magma", name: "Magma Rex", img: "assets/creatures/recolors/rexlet_magma.png" }], size: 0.85,
     rank: "D",
     tags: ["dino", "forest"],
     classes: ["spiker"],
