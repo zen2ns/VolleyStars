@@ -88,7 +88,7 @@ const CREATURES = [
   },
   {
     id: "drylion", name: "Drylion", looks: ["assets/creatures/drylion.png"],
-    recolors: [{ id: "gilded", name: "Gilded", img: "assets/creatures/recolors/drylion_gilded.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/drylion_glacier.png" }, { id: "midnight", name: "Midnight", img: "assets/creatures/recolors/drylion_midnight.png" }],
+    recolors: [{ id: "autumn", name: "Autumn", img: "assets/creatures/recolors/drylion_autumn.png" }, { id: "sakura", name: "Sakura", img: "assets/creatures/recolors/drylion_sakura.png" }, { id: "grove", name: "Shadow Grove", img: "assets/creatures/recolors/drylion_grove.png" }],
     classes: ["receiver"],
     rank: "C",
     tags: ["forest", "beast"],
@@ -98,7 +98,7 @@ const CREATURES = [
   },
   {
     id: "felimelon", name: "Felimelon", looks: ["assets/creatures/felimelon.png"],
-    recolors: [{ id: "sunset", name: "Sunset", img: "assets/creatures/recolors/felimelon_sunset.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/felimelon_glacier.png" }, { id: "phantom", name: "Phantom", img: "assets/creatures/recolors/felimelon_phantom.png" }],
+    recolors: [{ id: "honeydew", name: "Honeydew", img: "assets/creatures/recolors/felimelon_honeydew.png" }, { id: "dragonfruit", name: "Dragonfruit", img: "assets/creatures/recolors/felimelon_dragonfruit.png" }, { id: "golden", name: "Golden Melon", img: "assets/creatures/recolors/felimelon_golden.png" }],
     classes: ["setter"],
     rank: "C",
     tags: ["forest", "plant"],
@@ -158,7 +158,7 @@ const CREATURES = [
   },
   {
     id: "aquero", name: "Aquero", looks: ["assets/creatures/aquero.png"],
-    recolors: [{ id: "reef", name: "Reef", img: "assets/creatures/recolors/aquero_reef.png" }, { id: "inferno", name: "Inferno", img: "assets/creatures/recolors/aquero_inferno.png" }, { id: "gilded", name: "Gilded", img: "assets/creatures/recolors/aquero_gilded.png" }],
+    recolors: [{ id: "reef", name: "Reef", img: "assets/creatures/recolors/aquero_reef.png" }, { id: "koi", name: "Koi", img: "assets/creatures/recolors/aquero_koi.png" }, { id: "lagoon", name: "Lagoon", img: "assets/creatures/recolors/aquero_lagoon.png" }],
     rank: "C",
     tags: ["water"],
     classes: ["receiver"],
@@ -198,7 +198,7 @@ const CREATURES = [
   },
   {
     id: "rokanock", name: "Rokanock", looks: ["assets/creatures/rokanock.png"],
-    recolors: [{ id: "shadow", name: "Shadow", img: "assets/creatures/recolors/rokanock_shadow.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/rokanock_glacier.png" }, { id: "toxic", name: "Toxic", img: "assets/creatures/recolors/rokanock_toxic.png" }], faces: "right",
+    recolors: [{ id: "shadow", name: "Shadow", img: "assets/creatures/recolors/rokanock_shadow.png" }, { id: "cobalt", name: "Cobalt Viper", img: "assets/creatures/recolors/rokanock_cobalt.png" }, { id: "ivory", name: "Ivory Cobra", img: "assets/creatures/recolors/rokanock_ivory.png" }], faces: "right",
     rank: "B",
     tags: ["fire", "rock"],
     classes: ["spiker"],
@@ -248,7 +248,7 @@ const CREATURES = [
   },
   {
     id: "frostone", name: "Frostone", looks: ["assets/creatures/frostone.png"],
-    recolors: [{ id: "rose", name: "Rose", img: "assets/creatures/recolors/frostone_rose.png" }, { id: "gilded", name: "Gilded", img: "assets/creatures/recolors/frostone_gilded.png" }, { id: "toxic", name: "Toxic", img: "assets/creatures/recolors/frostone_toxic.png" }],
+    recolors: [{ id: "rose", name: "Rose", img: "assets/creatures/recolors/frostone_rose.png" }, { id: "lava", name: "Lava Stone", img: "assets/creatures/recolors/frostone_lava.png" }, { id: "moonstone", name: "Moonstone", img: "assets/creatures/recolors/frostone_moonstone.png" }],
     rank: "C",
     tags: ["ice", "rock"],
     classes: ["receiver"],

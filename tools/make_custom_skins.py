@@ -119,6 +119,30 @@ PARTS = {
         "wood": [(118, 84, 46), (169, 121, 67), (242, 174, 97)],
         "bolt": [(74, 136, 160), (106, 195, 230)],
     },
+    "frostone": {
+        "rock": [(20, 20, 20), (34, 34, 34), (36, 36, 36), (46, 46, 46), (49, 49, 49), (70, 70, 70), (88, 88, 88), (126, 126, 126), (180, 180, 180)],
+        "face": [(75, 105, 114), (107, 151, 163), (153, 217, 234)],
+        "eyes": [(153, 0, 48)],
+    },
+    "rokanock": {
+        "body":   [(153, 0, 48)],
+        "belly":  [(59, 36, 27), (156, 90, 60)],
+        "helmet": [(43, 43, 43), (48, 48, 48), (70, 70, 70)],
+        "flame":  [(255, 0, 0), (250, 100, 100), (255, 163, 177)],
+    },
+    "aquero": {
+        "body": [(55, 53, 114), (80, 77, 164), (115, 111, 235), (137, 136, 167), (138, 136, 168), (197, 195, 240)],
+        "fins": [(118, 160, 176), (118, 161, 176), (169, 230, 252)],
+    },
+    "felimelon": {
+        "fur":   [(109, 76, 65), (121, 85, 72), (141, 110, 99)],
+        "rind":  [(13, 83, 2), (5, 111, 0), (10, 126, 7)],
+        "flesh": [(243, 108, 96), (246, 153, 136)],
+    },
+    "drylion": {
+        "fur":    [(62, 39, 35), (66, 44, 39), (78, 52, 46), (93, 64, 55), (109, 76, 65), (121, 85, 72), (141, 110, 99)],
+        "leaves": [(13, 83, 2), (5, 111, 0), (10, 126, 7)],
+    },
 }
 
 SKINS = {
@@ -279,6 +303,28 @@ SKINS = {
     "timbolt": {
         "sakura": ("Sakura", dict(wood=H("#a04a70", "#d07aa0", "#ffc0d8"), bolt=H("#d02a8a", "#ff70c8"))),
         "ebony": ("Ebony Spark", dict(wood=H("#120c0a", "#261a14", "#4a3628"), bolt=H("#e0a000", "#ffe040"))),
+    },
+    "frostone": {
+        "lava": ("Lava Stone", dict(rock=H("#0c0808", "#181010", "#1a1212", "#241818", "#281a1a", "#3a2626", "#4e3434", "#7a5048", "#b08068"), face=H("#c02a00", "#ff6a10", "#ffc040"), eyes=H("#fff080", "#fff080"))),
+        "moonstone": ("Moonstone", dict(rock=H("#4a4a62", "#5e5e78", "#62627c", "#74748e", "#787894", "#9a9ab4", "#b4b4cc", "#d2d2e4", "#f0f0fa"), face="shimmer", eyes=H("#7a1ab0", "#7a1ab0"))),
+    },
+    "rokanock": {
+        "cobalt": ("Cobalt Viper", dict(body=H("#1a3aa8", "#1a3aa8"), belly=H("#4a5a70", "#b8c8dc"), helmet=H("#141a2a", "#1c2438", "#2a3650"), flame=H("#00b0ff", "#70e0ff", "#d0f8ff"))),
+        "ivory": ("Ivory Cobra", dict(body=H("#ece4d0", "#ece4d0"), belly=H("#141214", "#3a3434"), helmet=H("#9a7000", "#b88800", "#e8b820"), flame=H("#d0001e", "#ff4a5a", "#ffa0a8"))),
+    },
+    "aquero": {
+        "koi": ("Koi", dict(body=H("#9a8a84", "#c4b8b0", "#ece4dc", "#d4c8c0", "#d6cac2", "#fffaf4"), fins=H("#c83a10", "#c83a10", "#ff8a3a"))),
+        "lagoon": ("Lagoon", dict(body=H("#0a4a44", "#0e6a5e", "#14a088", "#4aa094", "#4ca296", "#8ae8d0"), fins=H("#c0407a", "#c0407a", "#ffa0cc"))),
+    },
+    "felimelon": {
+        "honeydew": ("Honeydew", dict(fur=H("#c8b890", "#dccca4", "#f0e4c4"), rind=H("#5a8a2a", "#78a83a", "#94c050"), flesh=H("#a8e080", "#d4f4b0"))),
+        "dragonfruit": ("Dragonfruit", dict(fur=H("#141016", "#201a22", "#2e2632"), rind=H("#a0105a", "#d0207a", "#f04a9a"), flesh=H("#e8e8ee", "#ffffff"))),
+        "golden": ("Golden Melon", dict(fur=H("#a85a1a", "#c87428", "#e8943a"), rind=H("#0e3a10", "#145a18", "#1c6e20"), flesh=H("#f0b400", "#ffe060"))),
+    },
+    "drylion": {
+        "autumn": ("Autumn", dict(fur=H("#5a2410", "#62281a", "#7a3218", "#96421e", "#b05424", "#c0602a", "#d47a3c"), leaves=H("#a02a00", "#e05a00", "#ffa020"))),
+        "sakura": ("Sakura", dict(fur=H("#a8a0a4", "#b2aaae", "#c4bcc0", "#d6ced2", "#e8e2e4", "#f2eef0", "#ffffff"), leaves=H("#c0407a", "#e870a8", "#ffb0d4"))),
+        "grove": ("Shadow Grove", dict(fur=H("#0a0a0e", "#0e0e12", "#141418", "#1c1c22", "#26262e", "#2e2e38", "#3c3c48"), leaves=H("#008a7a", "#00d0b0", "#60ffe0"))),
     },
 }
 

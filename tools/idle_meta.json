@@ -206,22 +206,22 @@
 "sheet": "assets/anim/creatures/recolors/amethrax_ruby.png?v=e376f754",
 "w": 96
 },
-"assets/creatures/recolors/aquero_gilded.png": {
+"assets/creatures/recolors/aquero_koi.png": {
 "cols": 12,
 "h": 78,
 "ms": 33.333,
 "n": 72,
 "pad": 17.0,
-"sheet": "assets/anim/creatures/recolors/aquero_gilded.png?v=a3221e64",
+"sheet": "assets/anim/creatures/recolors/aquero_koi.png?v=95229e87",
 "w": 115
 },
-"assets/creatures/recolors/aquero_inferno.png": {
+"assets/creatures/recolors/aquero_lagoon.png": {
 "cols": 12,
 "h": 78,
 "ms": 33.333,
 "n": 72,
 "pad": 17.0,
-"sheet": "assets/anim/creatures/recolors/aquero_inferno.png?v=029d8c4b",
+"sheet": "assets/anim/creatures/recolors/aquero_lagoon.png?v=dbaaeffe",
 "w": 115
 },
 "assets/creatures/recolors/aquero_reef.png": {
@@ -422,31 +422,31 @@
 "sheet": "assets/anim/creatures/recolors/desacti_sunset.png?v=89cf2ca8",
 "w": 129
 },
-"assets/creatures/recolors/drylion_gilded.png": {
+"assets/creatures/recolors/drylion_autumn.png": {
 "cols": 12,
 "h": 112,
 "ms": 33.333,
 "n": 72,
 "pad": 17.0,
-"sheet": "assets/anim/creatures/recolors/drylion_gilded.png?v=5d93c7fb",
+"sheet": "assets/anim/creatures/recolors/drylion_autumn.png?v=e7e4d1bf",
 "w": 104
 },
-"assets/creatures/recolors/drylion_glacier.png": {
+"assets/creatures/recolors/drylion_grove.png": {
 "cols": 12,
 "h": 112,
 "ms": 33.333,
 "n": 72,
 "pad": 17.0,
-"sheet": "assets/anim/creatures/recolors/drylion_glacier.png?v=63abc91b",
+"sheet": "assets/anim/creatures/recolors/drylion_grove.png?v=2c612104",
 "w": 104
 },
-"assets/creatures/recolors/drylion_midnight.png": {
+"assets/creatures/recolors/drylion_sakura.png": {
 "cols": 12,
 "h": 112,
 "ms": 33.333,
 "n": 72,
 "pad": 17.0,
-"sheet": "assets/anim/creatures/recolors/drylion_midnight.png?v=d4b50002",
+"sheet": "assets/anim/creatures/recolors/drylion_sakura.png?v=90b345e7",
 "w": 104
 },
 "assets/creatures/recolors/embake_blue.png": {
@@ -476,31 +476,31 @@
 "sheet": "assets/anim/creatures/recolors/embake_shadow.png?v=1e29ba8e",
 "w": 64
 },
-"assets/creatures/recolors/felimelon_glacier.png": {
+"assets/creatures/recolors/felimelon_dragonfruit.png": {
 "cols": 12,
 "h": 100,
 "ms": 33.333,
 "n": 72,
 "pad": 15.0,
-"sheet": "assets/anim/creatures/recolors/felimelon_glacier.png?v=eaf92dc1",
+"sheet": "assets/anim/creatures/recolors/felimelon_dragonfruit.png?v=753aa358",
 "w": 74
 },
-"assets/creatures/recolors/felimelon_phantom.png": {
+"assets/creatures/recolors/felimelon_golden.png": {
 "cols": 12,
 "h": 100,
 "ms": 33.333,
 "n": 72,
 "pad": 15.0,
-"sheet": "assets/anim/creatures/recolors/felimelon_phantom.png?v=a96c6fca",
+"sheet": "assets/anim/creatures/recolors/felimelon_golden.png?v=cdee3f17",
 "w": 74
 },
-"assets/creatures/recolors/felimelon_sunset.png": {
+"assets/creatures/recolors/felimelon_honeydew.png": {
 "cols": 12,
 "h": 100,
 "ms": 33.333,
 "n": 72,
 "pad": 15.0,
-"sheet": "assets/anim/creatures/recolors/felimelon_sunset.png?v=3b5d51be",
+"sheet": "assets/anim/creatures/recolors/felimelon_honeydew.png?v=8dceeea7",
 "w": 74
 },
 "assets/creatures/recolors/flarrow_ash.png": {
@@ -557,13 +557,22 @@
 "sheet": "assets/anim/creatures/recolors/frillet_lava.png?v=2f51b774",
 "w": 59
 },
-"assets/creatures/recolors/frostone_gilded.png": {
+"assets/creatures/recolors/frostone_lava.png": {
 "cols": 12,
 "h": 49,
 "ms": 33.333,
 "n": 72,
 "pad": 7.25,
-"sheet": "assets/anim/creatures/recolors/frostone_gilded.png?v=cc5c79b0",
+"sheet": "assets/anim/creatures/recolors/frostone_lava.png?v=bf13044b",
+"w": 33
+},
+"assets/creatures/recolors/frostone_moonstone.png": {
+"cols": 12,
+"h": 49,
+"ms": 33.333,
+"n": 72,
+"pad": 7.25,
+"sheet": "assets/anim/creatures/recolors/frostone_moonstone.png?v=523f47d5",
 "w": 33
 },
 "assets/creatures/recolors/frostone_rose.png": {
@@ -573,15 +582,6 @@
 "n": 72,
 "pad": 7.25,
 "sheet": "assets/anim/creatures/recolors/frostone_rose.png?v=8853940a",
-"w": 33
-},
-"assets/creatures/recolors/frostone_toxic.png": {
-"cols": 12,
-"h": 49,
-"ms": 33.333,
-"n": 72,
-"pad": 7.25,
-"sheet": "assets/anim/creatures/recolors/frostone_toxic.png?v=dcf0e017",
 "w": 33
 },
 "assets/creatures/recolors/lochlo_abyss.png": {
@@ -773,13 +773,22 @@
 "sheet": "assets/anim/creatures/recolors/ripplet_prism.png?v=4abb73e1",
 "w": 138
 },
-"assets/creatures/recolors/rokanock_glacier.png": {
+"assets/creatures/recolors/rokanock_cobalt.png": {
 "cols": 12,
 "h": 88,
 "ms": 33.333,
 "n": 72,
 "pad": 13.333333333333334,
-"sheet": "assets/anim/creatures/recolors/rokanock_glacier.png?v=3616a5c2",
+"sheet": "assets/anim/creatures/recolors/rokanock_cobalt.png?v=243b35c6",
+"w": 83
+},
+"assets/creatures/recolors/rokanock_ivory.png": {
+"cols": 12,
+"h": 88,
+"ms": 33.333,
+"n": 72,
+"pad": 13.333333333333334,
+"sheet": "assets/anim/creatures/recolors/rokanock_ivory.png?v=280bdfbc",
 "w": 83
 },
 "assets/creatures/recolors/rokanock_shadow.png": {
@@ -789,15 +798,6 @@
 "n": 72,
 "pad": 13.333333333333334,
 "sheet": "assets/anim/creatures/recolors/rokanock_shadow.png?v=a2182f76",
-"w": 83
-},
-"assets/creatures/recolors/rokanock_toxic.png": {
-"cols": 12,
-"h": 88,
-"ms": 33.333,
-"n": 72,
-"pad": 13.333333333333334,
-"sheet": "assets/anim/creatures/recolors/rokanock_toxic.png?v=aa2ae2d4",
 "w": 83
 },
 "assets/creatures/recolors/skippet_frost.png": {

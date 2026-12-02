@@ -39,11 +39,6 @@ ASSIGN = {
     "zigazolt":    ["glacier", "toxic"],
     "carabix":     ["gilded", "galaxy", "inferno"],
     "ripplet":     ["candy", "midnight", "prism"],
-    "drylion":     ["gilded", "glacier", "midnight"],
-    "felimelon":   ["sunset", "glacier", "phantom"],
-    "aquero":      ["inferno", "gilded"],
-    "rokanock":    ["glacier", "toxic"],
-    "frostone":    ["gilded", "toxic"],
 }
 LIGHT = {"ripplet", "moofle", "arbur"}
 # fun one-off names for some combos (otherwise the style name is used)
