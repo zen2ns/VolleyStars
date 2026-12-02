@@ -269,22 +269,22 @@
 "sheet": "assets/anim/creatures/recolors/arbur_glacier.png?v=f73624e2",
 "w": 191
 },
-"assets/creatures/recolors/arbur_inferno.png": {
+"assets/creatures/recolors/arbur_obsidian.png": {
 "cols": 12,
 "h": 166,
 "ms": 33.333,
 "n": 72,
 "pad": 29.0,
-"sheet": "assets/anim/creatures/recolors/arbur_inferno.png?v=8b336ba2",
+"sheet": "assets/anim/creatures/recolors/arbur_obsidian.png?v=295229cc",
 "w": 191
 },
-"assets/creatures/recolors/arbur_midnight.png": {
+"assets/creatures/recolors/arbur_toxic.png": {
 "cols": 12,
 "h": 166,
 "ms": 33.333,
 "n": 72,
 "pad": 29.0,
-"sheet": "assets/anim/creatures/recolors/arbur_midnight.png?v=4ed7f741",
+"sheet": "assets/anim/creatures/recolors/arbur_toxic.png?v=7fb295bf",
 "w": 191
 },
 "assets/creatures/recolors/bramblehorn_emperor.png": {
@@ -881,22 +881,22 @@
 "sheet": "assets/anim/creatures/recolors/stook_royal.png?v=e16b11e9",
 "w": 57
 },
-"assets/creatures/recolors/thundroak_glacier.png": {
+"assets/creatures/recolors/thundroak_birch.png": {
 "cols": 12,
 "h": 177,
 "ms": 33.333,
 "n": 72,
 "pad": 27.0,
-"sheet": "assets/anim/creatures/recolors/thundroak_glacier.png?v=bfb5c358",
+"sheet": "assets/anim/creatures/recolors/thundroak_birch.png?v=7d8d9eaf",
 "w": 119
 },
-"assets/creatures/recolors/thundroak_prism.png": {
+"assets/creatures/recolors/thundroak_firestorm.png": {
 "cols": 12,
 "h": 177,
 "ms": 33.333,
 "n": 72,
 "pad": 27.0,
-"sheet": "assets/anim/creatures/recolors/thundroak_prism.png?v=14fc24c9",
+"sheet": "assets/anim/creatures/recolors/thundroak_firestorm.png?v=bea209d4",
 "w": 119
 },
 "assets/creatures/recolors/thundroak_violet.png": {

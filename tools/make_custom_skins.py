@@ -37,6 +37,14 @@ PARTS = {
         "body": [(80, 77, 164), (138, 136, 168), (115, 111, 235), (197, 195, 240)],
         "fins": [(82, 112, 123), (118, 161, 176), (169, 230, 252)],
     },
+    "arbur": {
+        "crystal": [(0, 128, 148), (153, 217, 234)],
+        "core":    [(79, 3, 3), (125, 0, 6), (237, 28, 36), (255, 0, 0), (255, 71, 71)],
+    },
+    "thundroak": {
+        "wood": [(118, 84, 47), (169, 121, 68), (242, 174, 97)],
+        "bolt": [(0, 64, 87), (52, 95, 112), (0, 91, 124), (0, 131, 178), (0, 187, 255)],
+    },
 }
 
 SKINS = {
@@ -88,6 +96,26 @@ SKINS = {
         "coral": ("Coral Reef", dict(
             body=H("#8a2a3a", "#c8566a", "#ff7a7a", "#ffc0b0"),
             fins=H("#c07a10", "#ffc030", "#fff0a0"))),
+    },
+    "arbur": {
+        # black volcanic glass with a molten gold core
+        "obsidian": ("Obsidian Ember", dict(
+            crystal=H("#140e1c", "#4a3c66"),
+            core=H("#5a1a00", "#b04000", "#ff9a10", "#ffd040", "#fff6b0"))),
+        # acid-green shard body around a violet core
+        "toxic": ("Toxic Shard", dict(
+            crystal=H("#1a500a", "#98e040"),
+            core=H("#2a0650", "#5a10a0", "#a030e8", "#c860ff", "#f0c8ff"))),
+    },
+    "thundroak": {
+        # charred black wood crackling with fire-lightning
+        "firestorm": ("Firestorm", dict(
+            wood=H("#141010", "#2e2624", "#4e423e"),
+            bolt=H("#5a0a00", "#8a1a00", "#c83a00", "#ff7a10", "#ffd040"))),
+        # pale ghostly birch with eerie green lightning
+        "birch": ("Spectral Birch", dict(
+            wood=H("#7a8288", "#c4ccd0", "#f4f8fa"),
+            bolt=H("#004a20", "#0a6a30", "#00a040", "#20e060", "#a0ffb0"))),
     },
 }
 

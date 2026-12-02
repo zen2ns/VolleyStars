@@ -278,7 +278,7 @@ const CREATURES = [
   },
   {
     id: "thundroak", name: "Thundroak", looks: ["assets/creatures/thundroak.png"],
-    recolors: [{ id: "violet", name: "Violet Storm", img: "assets/creatures/recolors/thundroak_violet.png" }, { id: "glacier", name: "Glacier", img: "assets/creatures/recolors/thundroak_glacier.png" }, { id: "prism", name: "Storm Prism", img: "assets/creatures/recolors/thundroak_prism.png" }],
+    recolors: [{ id: "violet", name: "Violet Storm", img: "assets/creatures/recolors/thundroak_violet.png" }, { id: "firestorm", name: "Firestorm", img: "assets/creatures/recolors/thundroak_firestorm.png" }, { id: "birch", name: "Spectral Birch", img: "assets/creatures/recolors/thundroak_birch.png" }],
     rank: "A",
     tags: ["electric"],
     classes: ["setter"],
@@ -298,7 +298,7 @@ const CREATURES = [
   },
   {
     id: "arbur", name: "Arbur", looks: ["assets/creatures/arbur.png"],
-    recolors: [{ id: "glacier", name: "Glacier", img: "assets/creatures/recolors/arbur_glacier.png" }, { id: "inferno", name: "Meltdown", img: "assets/creatures/recolors/arbur_inferno.png" }, { id: "midnight", name: "Midnight", img: "assets/creatures/recolors/arbur_midnight.png" }],
+    recolors: [{ id: "glacier", name: "Glacier", img: "assets/creatures/recolors/arbur_glacier.png" }, { id: "obsidian", name: "Obsidian Ember", img: "assets/creatures/recolors/arbur_obsidian.png" }, { id: "toxic", name: "Toxic Shard", img: "assets/creatures/recolors/arbur_toxic.png" }],
     rank: "B",
     tags: ["ice", "fire"],
     classes: ["setter"],
