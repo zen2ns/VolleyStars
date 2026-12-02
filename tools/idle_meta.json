@@ -539,22 +539,22 @@
 "sheet": "assets/anim/creatures/recolors/frillet_bog.png?v=ed88105a",
 "w": 59
 },
-"assets/creatures/recolors/frillet_candy.png": {
+"assets/creatures/recolors/frillet_ghost.png": {
 "cols": 12,
 "h": 36,
 "ms": 33.333,
 "n": 72,
 "pad": 8.75,
-"sheet": "assets/anim/creatures/recolors/frillet_candy.png?v=129b58a6",
+"sheet": "assets/anim/creatures/recolors/frillet_ghost.png?v=0c9aea2e",
 "w": 59
 },
-"assets/creatures/recolors/frillet_gilded.png": {
+"assets/creatures/recolors/frillet_lava.png": {
 "cols": 12,
 "h": 36,
 "ms": 33.333,
 "n": 72,
 "pad": 8.75,
-"sheet": "assets/anim/creatures/recolors/frillet_gilded.png?v=01e03d7c",
+"sheet": "assets/anim/creatures/recolors/frillet_lava.png?v=2f51b774",
 "w": 59
 },
 "assets/creatures/recolors/frostone_gilded.png": {
@@ -584,22 +584,22 @@
 "sheet": "assets/anim/creatures/recolors/frostone_toxic.png?v=dcf0e017",
 "w": 33
 },
-"assets/creatures/recolors/lochlo_galaxy.png": {
+"assets/creatures/recolors/lochlo_abyss.png": {
 "cols": 12,
 "h": 55,
 "ms": 33.333,
 "n": 72,
 "pad": 9.0,
-"sheet": "assets/anim/creatures/recolors/lochlo_galaxy.png?v=9df4c5d6",
+"sheet": "assets/anim/creatures/recolors/lochlo_abyss.png?v=a05fe211",
 "w": 60
 },
-"assets/creatures/recolors/lochlo_inferno.png": {
+"assets/creatures/recolors/lochlo_coral.png": {
 "cols": 12,
 "h": 55,
 "ms": 33.333,
 "n": 72,
 "pad": 9.0,
-"sheet": "assets/anim/creatures/recolors/lochlo_inferno.png?v=b71c165b",
+"sheet": "assets/anim/creatures/recolors/lochlo_coral.png?v=182a335a",
 "w": 60
 },
 "assets/creatures/recolors/lochlo_lime.png": {
@@ -620,22 +620,22 @@
 "sheet": "assets/anim/creatures/recolors/malull_bubblegum.png?v=8f4de489",
 "w": 33
 },
-"assets/creatures/recolors/malull_inferno.png": {
+"assets/creatures/recolors/malull_geode.png": {
 "cols": 12,
 "h": 27,
 "ms": 33.333,
 "n": 72,
 "pad": 5.0,
-"sheet": "assets/anim/creatures/recolors/malull_inferno.png?v=5dec185e",
+"sheet": "assets/anim/creatures/recolors/malull_geode.png?v=5e3f053b",
 "w": 33
 },
-"assets/creatures/recolors/malull_toxic.png": {
+"assets/creatures/recolors/malull_mossy.png": {
 "cols": 12,
 "h": 27,
 "ms": 33.333,
 "n": 72,
 "pad": 5.0,
-"sheet": "assets/anim/creatures/recolors/malull_toxic.png?v=33dc5ffa",
+"sheet": "assets/anim/creatures/recolors/malull_mossy.png?v=79203c1e",
 "w": 33
 },
 "assets/creatures/recolors/moofle_candy.png": {
@@ -827,31 +827,31 @@
 "sheet": "assets/anim/creatures/recolors/skippet_sunburst.png?v=77d9ddca",
 "w": 114
 },
-"assets/creatures/recolors/snumpkin_midnight.png": {
+"assets/creatures/recolors/snumpkin_harvest.png": {
 "cols": 12,
 "h": 64,
 "ms": 33.333,
 "n": 72,
 "pad": 11.0,
-"sheet": "assets/anim/creatures/recolors/snumpkin_midnight.png?v=cb1886a2",
+"sheet": "assets/anim/creatures/recolors/snumpkin_harvest.png?v=9f1b5aab",
 "w": 74
 },
-"assets/creatures/recolors/snumpkin_phantom.png": {
+"assets/creatures/recolors/snumpkin_moonlit.png": {
 "cols": 12,
 "h": 64,
 "ms": 33.333,
 "n": 72,
 "pad": 11.0,
-"sheet": "assets/anim/creatures/recolors/snumpkin_phantom.png?v=5457d385",
+"sheet": "assets/anim/creatures/recolors/snumpkin_moonlit.png?v=a1866311",
 "w": 74
 },
-"assets/creatures/recolors/snumpkin_toxic.png": {
+"assets/creatures/recolors/snumpkin_poison.png": {
 "cols": 12,
 "h": 64,
 "ms": 33.333,
 "n": 72,
 "pad": 11.0,
-"sheet": "assets/anim/creatures/recolors/snumpkin_toxic.png?v=73c8ea51",
+"sheet": "assets/anim/creatures/recolors/snumpkin_poison.png?v=5ce37f88",
 "w": 74
 },
 "assets/creatures/recolors/stook_aqua.png": {
@@ -863,22 +863,22 @@
 "sheet": "assets/anim/creatures/recolors/stook_aqua.png?v=704f3c81",
 "w": 57
 },
-"assets/creatures/recolors/stook_inferno.png": {
+"assets/creatures/recolors/stook_idol.png": {
 "cols": 12,
 "h": 66,
 "ms": 33.333,
 "n": 72,
 "pad": 10.0,
-"sheet": "assets/anim/creatures/recolors/stook_inferno.png?v=34d5cdc5",
+"sheet": "assets/anim/creatures/recolors/stook_idol.png?v=889d5a1e",
 "w": 57
 },
-"assets/creatures/recolors/stook_royal.png": {
+"assets/creatures/recolors/stook_shadow.png": {
 "cols": 12,
 "h": 66,
 "ms": 33.333,
 "n": 72,
 "pad": 10.0,
-"sheet": "assets/anim/creatures/recolors/stook_royal.png?v=e16b11e9",
+"sheet": "assets/anim/creatures/recolors/stook_shadow.png?v=eddd1108",
 "w": 57
 },
 "assets/creatures/recolors/thundroak_birch.png": {

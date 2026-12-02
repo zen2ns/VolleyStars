@@ -72,6 +72,30 @@ PARTS = {
         "bolt":  [(124, 118, 0), (178, 169, 0), (255, 242, 0)],
         "white": [(126, 126, 126), (178, 178, 178), (180, 180, 180), (255, 255, 255)],
     },
+    "lochlo": {
+        "body":   [(0, 183, 239)],
+        "legs":   [(77, 109, 243)],
+        "spikes": [(110, 148, 22), (168, 230, 29)],
+    },
+    "stook": {
+        "body":  [(34, 177, 76), (120, 163, 20), (168, 230, 29)],
+        "arms":  [(211, 249, 188)],
+        "horns": [(43, 43, 43), (48, 48, 48), (64, 64, 64), (70, 70, 70)],
+    },
+    "malull": {
+        "rock": [(36, 36, 36), (46, 46, 46), (70, 70, 70)],
+        "face": [(53, 78, 84), (85, 121, 130), (153, 217, 234)],
+        "eyes": [(153, 0, 48)],
+    },
+    "frillet": {
+        "body":  [(56, 54, 114), (80, 77, 164), (115, 111, 235), (130, 128, 171), (186, 184, 245)],
+        "gills": [(118, 161, 176), (169, 230, 252)],
+    },
+    "snumpkin": {
+        "pumpkin": [(191, 54, 12), (216, 67, 21), (244, 81, 30), (255, 87, 34)],
+        "snake":   [(13, 83, 2), (5, 111, 0), (10, 126, 7)],
+        "bow":     [(240, 98, 146), (244, 143, 177)],
+    },
 }
 
 SKINS = {
@@ -186,6 +210,29 @@ SKINS = {
     "zaplet": {
         "plasma": ("Plasma", dict(bolt=H("#8a0a6a", "#d0209a", "#ff58c8"), white=H("#a8789a", "#e0b4d0", "#e4b8d4", "#ffe6f6"))),
         "blackout": ("Blackout", dict(bolt=H("#007a9a", "#00b8e0", "#40f0ff"), white=H("#141828", "#283048", "#2a324a", "#4a5678"))),
+    },
+    "lochlo": {
+        "abyss": ("Abyss Loch", dict(body=H("#18306a", "#18306a"), legs=H("#0a1230", "#0a1230"), spikes=H("#00b8a0", "#50ffe0"))),
+        "coral": ("Coral Loch", dict(body=H("#ff7aa8", "#ff7aa8"), legs=H("#b8306e", "#b8306e"), spikes=H("#e0a000", "#ffe050"))),
+    },
+    "stook": {
+        "shadow": ("Shadow Imp", dict(body=H("#141218", "#24202c", "#36303e"), arms=H("#b8a8d8", "#b8a8d8"),
+                                      horns=H("#a07000", "#c08a00", "#e8b020", "#ffd040"))),
+        "idol": ("Golden Idol", dict(body=H("#a06a00", "#d09a10", "#f4c430"), arms=H("#fff4d0", "#fff4d0"),
+                                     horns=H("#1a0a2a", "#22103a", "#3a1a5e", "#4a2470"))),
+    },
+    "malull": {
+        "geode": ("Geode", dict(rock=H("#2a2234", "#3e3450", "#5a4c70"), face=H("#5a1a8a", "#9a40d0", "#e0b0ff"), eyes=H("#ffc020", "#ffc020"))),
+        "mossy": ("Mossy", dict(rock=H("#242424", "#3a3a3a", "#5a5a5a"), face=H("#1e5a1a", "#3e9a30", "#9ae05a"), eyes=H("#e07a00", "#e07a00"))),
+    },
+    "frillet": {
+        "lava": ("Lava Newt", dict(body=H("#0c080c", "#1e161c", "#2e2228", "#3e3036", "#5a4650"), gills=H("#ff5a00", "#ffc030"))),
+        "ghost": ("Ghost Newt", dict(body=H("#8a9ab8", "#aab8d0", "#c8d4e6", "#dce4f0", "#f4f8ff"), gills=H("#00b0d0", "#70f4ff"))),
+    },
+    "snumpkin": {
+        "moonlit": ("Moonlit Gourd", dict(pumpkin=H("#6a7aa0", "#9aaacc", "#c4d0ea", "#e8f0ff"), snake=H("#0a0e2a", "#121a44", "#1c2860"), bow=H("#d0a000", "#ffd040"))),
+        "poison": ("Poison Gourd", dict(pumpkin=H("#2a0a40", "#40105e", "#5a1a80", "#7024a0"), snake=H("#2a8a00", "#40c000", "#80ff20"), bow=H("#1a1a1a", "#3a3a3a"))),
+        "harvest": ("Golden Harvest", dict(pumpkin=H("#b07a00", "#d8a010", "#f4c430", "#ffe070"), snake=H("#4a0a10", "#6a1018", "#901a24"), bow=H("#e0e0e0", "#ffffff"))),
     },
 }
 

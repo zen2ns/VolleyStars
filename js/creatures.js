@@ -128,7 +128,7 @@ const CREATURES = [
   },
   {
     id: "snumpkin", name: "Snumpkin", looks: ["assets/creatures/snumpkin.png"],
-    recolors: [{ id: "phantom", name: "Ghost Gourd", img: "assets/creatures/recolors/snumpkin_phantom.png" }, { id: "toxic", name: "Toxic", img: "assets/creatures/recolors/snumpkin_toxic.png" }, { id: "midnight", name: "Midnight", img: "assets/creatures/recolors/snumpkin_midnight.png" }],
+    recolors: [{ id: "moonlit", name: "Moonlit Gourd", img: "assets/creatures/recolors/snumpkin_moonlit.png" }, { id: "poison", name: "Poison Gourd", img: "assets/creatures/recolors/snumpkin_poison.png" }, { id: "harvest", name: "Golden Harvest", img: "assets/creatures/recolors/snumpkin_harvest.png" }],
     classes: ["setter"],
     rank: "D",
     tags: ["spooky", "plant"],
@@ -228,7 +228,7 @@ const CREATURES = [
   },
   {
     id: "frillet", name: "Frillet", looks: ["assets/creatures/frillet.png"],
-    recolors: [{ id: "bog", name: "Bog", img: "assets/creatures/recolors/frillet_bog.png" }, { id: "candy", name: "Candy", img: "assets/creatures/recolors/frillet_candy.png" }, { id: "gilded", name: "Gilded", img: "assets/creatures/recolors/frillet_gilded.png" }],
+    recolors: [{ id: "bog", name: "Bog", img: "assets/creatures/recolors/frillet_bog.png" }, { id: "lava", name: "Lava Newt", img: "assets/creatures/recolors/frillet_lava.png" }, { id: "ghost", name: "Ghost Newt", img: "assets/creatures/recolors/frillet_ghost.png" }],
     rank: "D",
     tags: ["water", "beach"],
     classes: ["receiver"],
@@ -238,7 +238,7 @@ const CREATURES = [
   },
   {
     id: "malull", name: "Malull", looks: ["assets/creatures/malull.png"],
-    recolors: [{ id: "bubblegum", name: "Bubblegum", img: "assets/creatures/recolors/malull_bubblegum.png" }, { id: "inferno", name: "Hot Rock", img: "assets/creatures/recolors/malull_inferno.png" }, { id: "toxic", name: "Toxic", img: "assets/creatures/recolors/malull_toxic.png" }], size: 0.5,
+    recolors: [{ id: "bubblegum", name: "Bubblegum", img: "assets/creatures/recolors/malull_bubblegum.png" }, { id: "geode", name: "Geode", img: "assets/creatures/recolors/malull_geode.png" }, { id: "mossy", name: "Mossy", img: "assets/creatures/recolors/malull_mossy.png" }], size: 0.5,
     rank: "D",
     tags: ["ice"],
     classes: ["receiver"],
@@ -288,7 +288,7 @@ const CREATURES = [
   },
   {
     id: "stook", name: "Stook", looks: ["assets/creatures/stook.png"],
-    recolors: [{ id: "aqua", name: "Aqua", img: "assets/creatures/recolors/stook_aqua.png" }, { id: "royal", name: "Royal", img: "assets/creatures/recolors/stook_royal.png" }, { id: "inferno", name: "Little Devil", img: "assets/creatures/recolors/stook_inferno.png" }], size: 0.8,
+    recolors: [{ id: "aqua", name: "Aqua", img: "assets/creatures/recolors/stook_aqua.png" }, { id: "shadow", name: "Shadow Imp", img: "assets/creatures/recolors/stook_shadow.png" }, { id: "idol", name: "Golden Idol", img: "assets/creatures/recolors/stook_idol.png" }], size: 0.8,
     rank: "D",
     tags: ["spooky"],
     classes: ["setter"],
@@ -318,7 +318,7 @@ const CREATURES = [
   },
   {
     id: "lochlo", name: "Lochlo", looks: ["assets/creatures/lochlo.png"],
-    recolors: [{ id: "lime", name: "Lime", img: "assets/creatures/recolors/lochlo_lime.png" }, { id: "inferno", name: "Inferno", img: "assets/creatures/recolors/lochlo_inferno.png" }, { id: "galaxy", name: "Starry Loch", img: "assets/creatures/recolors/lochlo_galaxy.png" }], size: 0.85, faces: "right",
+    recolors: [{ id: "lime", name: "Lime", img: "assets/creatures/recolors/lochlo_lime.png" }, { id: "abyss", name: "Abyss Loch", img: "assets/creatures/recolors/lochlo_abyss.png" }, { id: "coral", name: "Coral Loch", img: "assets/creatures/recolors/lochlo_coral.png" }], size: 0.85, faces: "right",
     rank: "D",
     tags: ["water"],
     classes: ["setter"],
