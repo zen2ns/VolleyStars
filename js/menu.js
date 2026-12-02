@@ -17,7 +17,7 @@ function showScreen(id) {
 }
 
 // ---------- which music is playing ----------
-// story scenes: cheerful by default, or the scene's  @music  · story map/setup: OrangeTown · matches: battle, or Champion Clash for
+// story scenes: cheerful by default, or the scene's  @music  · story map/setup: menu theme · matches: battle, or Champion Clash for
 // important story battles (champions, or any battle with  important: true ) · everything else: menu.
 // A story battle can also name its own track:  music: "assets/music/whatever.ogg"
 function battleMusic() {
@@ -32,12 +32,11 @@ function updateMusic() {
   const inMatch = M && !$("match").classList.contains("hidden");
   if (inMatch) {
     if (!M.ended) return Sound.music(battleMusic());
-    if (M.mode === "story") return Sound.music("story");
+    if (M.mode === "story") return Sound.music("menu");
     return; // free play / online results: let the battle music keep going
   }
   const scr = SCREENS.find((s) => !$(s).classList.contains("hidden"));
-  if (scr === "story" || (scr === "builder" && builder.mode === "story")) return Sound.music("story");
-  Sound.music("menu");
+  Sound.music("menu"); // menus, including the story map and story team setup
 }
 updateMusic();
 document.querySelectorAll(".back-btn[data-go]").forEach((b) =>
@@ -45,7 +44,7 @@ document.querySelectorAll(".back-btn[data-go]").forEach((b) =>
 
 // ---------- settings (saved in the browser) ----------
 const Settings = (() => {
-  let s = { sfx: 80, music: 60, points: 15, anim: true };
+  let s = { sfx: 80, music: 40, points: 15, anim: true };
   try { s = { ...s, ...JSON.parse(localStorage.getItem("volleystars-settings") || "{}") }; } catch (e) {}
   function apply() {
     CONFIG.pointsToWin = +s.points;

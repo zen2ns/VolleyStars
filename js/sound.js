@@ -9,19 +9,19 @@
 const Sound = (() => {
   // which file each music name plays (add more here, or pass a file path straight to Sound.music)
   const TRACKS = {
-    menu: "assets/music/menu.ogg",          // main menu, customize, settings, free play setup
-    story: "assets/music/orangetown.ogg",   // story map and story setup
+    menu: "assets/music/menu.ogg",          // every menu: main menu, story map, team setup, customize, settings
+    story: "assets/music/orangetown.ogg",   // (same as heartfelt; kept so older calls still work)
     heartfelt: "assets/music/orangetown.ogg", // emotional story moments (@music heartfelt)
     cheerful: "assets/music/scene_cheerful.ogg", // story scenes (the default)
     mystery: "assets/music/scene_mystery.ogg",   // Team Eclipse, night, spooky (@music mystery)
     battle: "assets/music/battle.ogg",      // normal matches
     clash: "assets/music/clash.ogg",        // important story battles (champions, rivals, Team Eclipse)
   };
-  const MUSIC_LEVEL = 0.5;                  // music loudness at 100% (tracks are mastered loud)
+  const MUSIC_LEVEL = 0.4;                  // music loudness at 100% (tracks are mastered loud; kept under the effects)
 
   let ctx = null, sfxGain = null, sfxBus = null;
   let sfxOn = true, musicOn = true;
-  let sfxVol = 0.8, musicVol = 0.6; // 0-1, from Settings
+  let sfxVol = 0.8, musicVol = 0.4; // 0-1, from Settings
   const SFX_MAX = 0.6;
   try {
     sfxOn = localStorage.getItem("vs-sfx") !== "off";
