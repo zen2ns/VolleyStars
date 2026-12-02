@@ -379,5 +379,22 @@
    "name": "Inferno",
    "img": "assets/creatures/recolors/rexlet_inferno.png"
   }
+ ],
+ "skippet": [
+  {
+   "id": "inferno",
+   "name": "Hot Foot",
+   "img": "assets/creatures/recolors/skippet_inferno.png"
+  },
+  {
+   "id": "glacier",
+   "name": "Ice Skater",
+   "img": "assets/creatures/recolors/skippet_glacier.png"
+  },
+  {
+   "id": "prism",
+   "name": "Rainbow Kick",
+   "img": "assets/creatures/recolors/skippet_prism.png"
+  }
  ]
 }

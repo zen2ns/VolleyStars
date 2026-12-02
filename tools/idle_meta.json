@@ -692,6 +692,33 @@
 "sheet": "assets/anim/creatures/recolors/rokanock_toxic.png?v=aa2ae2d4",
 "w": 83
 },
+"assets/creatures/recolors/skippet_glacier.png": {
+"cols": 12,
+"h": 242,
+"ms": 33.333,
+"n": 72,
+"pad": 36.0,
+"sheet": "assets/anim/creatures/recolors/skippet_glacier.png?v=ba45e1d6",
+"w": 114
+},
+"assets/creatures/recolors/skippet_inferno.png": {
+"cols": 12,
+"h": 242,
+"ms": 33.333,
+"n": 72,
+"pad": 36.0,
+"sheet": "assets/anim/creatures/recolors/skippet_inferno.png?v=2f1d453b",
+"w": 114
+},
+"assets/creatures/recolors/skippet_prism.png": {
+"cols": 12,
+"h": 242,
+"ms": 33.333,
+"n": 72,
+"pad": 36.0,
+"sheet": "assets/anim/creatures/recolors/skippet_prism.png?v=98cd0a41",
+"w": 114
+},
 "assets/creatures/recolors/snumpkin_midnight.png": {
 "cols": 12,
 "h": 64,
@@ -934,6 +961,15 @@
 "pad": 13.333333333333334,
 "sheet": "assets/anim/creatures/rokanock.png?v=074bc1d2",
 "w": 83
+},
+"assets/creatures/skippet.png": {
+"cols": 12,
+"h": 242,
+"ms": 33.333,
+"n": 72,
+"pad": 36.0,
+"sheet": "assets/anim/creatures/skippet.png?v=83799778",
+"w": 114
 },
 "assets/creatures/snumpkin.png": {
 "cols": 12,

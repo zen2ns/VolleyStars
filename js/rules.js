@@ -21,6 +21,8 @@ const CONFIG = {
   backRowSpikeMult: 0.75,   // spiking from the back row is weaker (but harder to block)
   backRowSetAdjust: -6,     // setting from the back row is a bit worse
   windedMult: 0.8,          // a spiker who spiked recently hits weaker
+  blitzDig: 0.92,            // Skippet's Blitz Kick: diggers read the ball this much worse
+  blitzPower: 1.08,          // ...and it hits this much harder
   wind: { hardCombo: 2, hardPower: 85, bigCombo: 4, bigPower: 110 }, // what counts as a tiring spike
 
   // Momentum: one shared tug-of-war meter per rally (-6 CPU ... +6 you).
@@ -195,6 +197,7 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "magmaSpit":
     case "venomSpike":
     case "groundPound":
+    case "blitzKick":
     case "shadowStrike": return holding && ctx.canSpike;
     case "lanternSet":
     case "joltSet":
@@ -478,6 +481,7 @@ Rules.spikeBasePower = (atk, fromPos, inQ, combo, special) => {
   if (special === "venomSpike" || special === "magmaSpit") power *= 1.1;
   if (special === "eruption") power *= 1.6;
   if (special === "groundPound") power *= 1.3;
+  if (special === "blitzKick") power *= CONFIG.blitzPower; // Skippet: a little stronger, and harder to dig (CONFIG.blitzDig)
   if (atk.buffs.slipBoost) power *= 1.25; // Aquivern's Slipstream
   if (c.passive.id === "kindling" && combo > 0) power *= 1.1;
   if (c.chill > 0) power *= 0.8;               // Chilled
@@ -540,7 +544,8 @@ Rules.spikeOutChance = (atk, fromPos, inQ, aimRisk, timing) => {
 // nothing; a hard hit off a combo ball winds for this rally's end, a huge one through the next.
 Rules.windFrom = (c, power, combo = 0, nuke = false) => {
   const W = CONFIG.wind;
-  if (nuke || combo >= W.bigCombo || power >= W.bigPower) return 2;
+  const light = c.passive.id === "lightFeet"; // Skippet kicks: even a huge spike only winds it briefly
+  if (nuke || combo >= W.bigCombo || power >= W.bigPower) return light ? 1 : 2;
   if (combo >= W.hardCombo || power >= W.hardPower) return 1;
   return 0;
 };
@@ -571,6 +576,7 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0) =>
   c.winded = Rules.windFrom(c, power, combo, atk.nuke); // only big swings tire a spiker out
 
   const a = Rules.aim(atk.side, fromPos, def.side, targetPos);
+  if (special === "blitzKick") { a.aimMult *= CONFIG.blitzDig; passives.push("Blitz Kick!"); }
   // a PERFECT on the timing bar never goes out
   if (timing !== "perfect" && Rules.random() < Rules.spikeOutChance(atk, fromPos, inQ, a.risk, timing) * (atk.nuke ? 0.5 : 1)) {
     return { out: true, power, aimMult: a.aimMult, passives };
@@ -604,6 +610,7 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0) =>
 Rules.killChance = (atk, fromPos, inQ, def, targetPos, combo, special) => {
   const power = Rules.spikeBasePower(atk, fromPos, inQ, combo, special) * 1.1 + 6;
   const a = Rules.aim(atk.side, fromPos, def.side, targetPos);
+  if (special === "blitzKick") a.aimMult *= CONFIG.blitzDig;
   const out = Rules.spikeOutChance(atk, fromPos, inQ, a.risk, "good");
   const blocks = special === "shadowStrike" ? [] : Rules.blockChances(atk, fromPos, def, targetPos, power);
   const notBlocked = blocks.reduce((s, b) => s * (1 - b.chance), 1);

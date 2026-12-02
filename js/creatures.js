@@ -67,6 +67,16 @@ const CREATURES = [
     active: { id: "hornWall", name: "Horn Wall", text: "For this rally, its block chance is huge (front row only)." },
   },
   {
+    id: "skippet", name: "Skippet", looks: ["assets/creatures/skippet.png"],
+    recolors: [{ id: "inferno", name: "Hot Foot", img: "assets/creatures/recolors/skippet_inferno.png" }, { id: "glacier", name: "Ice Skater", img: "assets/creatures/recolors/skippet_glacier.png" }, { id: "prism", name: "Rainbow Kick", img: "assets/creatures/recolors/skippet_prism.png" }], size: 0.7,
+    classes: ["spiker"],
+    rank: "C",
+    tags: ["forest", "water"],
+    str: 86, ctrl: 66, def: 44, per: 54,
+    passive: { id: "lightFeet", name: "Light Feet", text: "Kicks instead of hitting: even its biggest spikes only leave it Winded briefly." },
+    active: { id: "blitzKick", name: "Blitz Kick", text: "A lightning-fast kicked spike: a bit stronger, and much harder to dig." },
+  },
+  {
     id: "ripplet", name: "Ripplet", looks: ["assets/creatures/ripplet.png"],
     recolors: [{ id: "candy", name: "Candy", img: "assets/creatures/recolors/ripplet_candy.png" }, { id: "midnight", name: "Nightmare", img: "assets/creatures/recolors/ripplet_midnight.png" }, { id: "prism", name: "Rainbow", img: "assets/creatures/recolors/ripplet_prism.png" }], faces: "right",
     classes: ["setter"],
