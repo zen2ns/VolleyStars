@@ -123,7 +123,7 @@ const Dialogue = (() => {
   }
 
   // ---------- the scene player ----------
-  let ui = null, active = false;
+  let ui = null, active = false, scene = false;
   function build() {
     if (ui) return ui;
     const root = document.createElement("div");
@@ -166,6 +166,8 @@ const Dialogue = (() => {
       U.root.classList.remove("hidden");
       U.root.classList.remove("out");
       U.root.classList.toggle("overlay", !!opts.overlay);
+      scene = !opts.overlay;
+      if (scene && typeof updateMusic === "function") updateMusic(); // story scenes: story music
       U.bg.style.background = opts.overlay ? "#0009" : bgCss("farm");
       U.left.innerHTML = U.right.innerHTML = "";
       U.left.dataset.who = U.right.dataset.who = "";
@@ -178,6 +180,7 @@ const Dialogue = (() => {
       const finish = () => {
         if (done) return;
         done = true; active = false;
+        if (scene) { scene = false; if (typeof updateMusic === "function") updateMusic(); }
         clearInterval(typing); clearTimeout(waitTimer);
         U.root.classList.add("out");
         setTimeout(() => { U.root.classList.add("hidden"); U.root.classList.remove("out"); }, 180);
@@ -315,5 +318,5 @@ const Dialogue = (() => {
   }
   function hideBark() { if (barkEl) barkEl.classList.add("hidden"); clearTimeout(barkTimer); }
 
-  return { play, parse, bark, hideBark, active: () => active, portrait };
+  return { play, parse, bark, hideBark, active: () => active, scene: () => active && scene, portrait };
 })();

@@ -214,6 +214,7 @@ hazel(excited): Hypothesis confirmed: beetles are the best! Come back and test i
       summary: "Sterling tried to buy Fern's badge. It didn't work.",
       team: { ranks: ["C", "B"], copies: 1, exclude: ["desacti"], need: { spiker: 2, setter: 1 } },
       skill: 0.22, // still more money than coaching
+      important: true, // Champion Clash music
       ult: "nuclear",
       noRecruit: "Jeeves is watching. None of Sterling's Stars are going anywhere near you.",
       scenes: {
@@ -272,6 +273,7 @@ sterling(sad): ...You didn't happen to see a Desacti on the way here, did you? N
       summary: "Purple lights in the woods at night. Somebody's taking Stars.",
       team: { ranks: ["C"], tags: ["forest", "bug", "plant"], signature: ["desacti"], need: { setter: 1, spiker: 2 } },
       shadow: true,
+      important: true, // Champion Clash music
       ult: "fortress",
       noDraft: ["desacti"], // it goes home to Sterling
       draftText: "The freed Stars are a long way from home. A few of them want to come with you.",

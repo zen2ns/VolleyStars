@@ -13,7 +13,33 @@ function showScreen(id) {
   if (id === "locker") renderLocker();
   if (id === "online") Online.renderOnline();
   Parade.active(id === "menu");
+  updateMusic();
 }
+
+// ---------- which music is playing ----------
+// story scenes: OrangeTown · story map/setup: OrangeTown · matches: battle, or Champion Clash for
+// important story battles (champions, or any battle with  important: true ) · everything else: menu.
+// A story battle can also name its own track:  music: "assets/music/whatever.ogg"
+function battleMusic() {
+  if (!M) return "battle";
+  const bt = M.mode === "story" && REGIONS[M.region] && REGIONS[M.region].battles[M.battle];
+  if (bt) return bt.music || (bt.champion || bt.important ? "clash" : "battle");
+  return "battle";
+}
+function updateMusic() {
+  if (typeof Sound === "undefined") return;
+  if (Dialogue.scene()) return Sound.music("story");
+  const inMatch = M && !$("match").classList.contains("hidden");
+  if (inMatch) {
+    if (!M.ended) return Sound.music(battleMusic());
+    if (M.mode === "story") return Sound.music("story");
+    return; // free play / online results: let the battle music keep going
+  }
+  const scr = SCREENS.find((s) => !$(s).classList.contains("hidden"));
+  if (scr === "story" || (scr === "builder" && builder.mode === "story")) return Sound.music("story");
+  Sound.music("menu");
+}
+updateMusic();
 document.querySelectorAll(".back-btn[data-go]").forEach((b) =>
   b.addEventListener("click", () => { Sound.play("click"); showScreen(b.dataset.go); }));
 

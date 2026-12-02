@@ -467,6 +467,7 @@ function beginMatch(cfg) {
   $("log").innerHTML = "";
   $("builder").classList.add("hidden");
   $("match").classList.remove("hidden");
+  Sound.music(battleMusic(), { restart: true }); // each match starts its track from the top
   buildCourt();
   applyCourt(cfg.court || "classic");
   updateScore();
@@ -1746,6 +1747,7 @@ async function matchLoop(token) {
       const over = (a >= M.pointsToWin || b >= M.pointsToWin) && Math.abs(a - b) >= M.winBy;
       await showBanner(winner === "player" ? "POINT!" : M.online ? "THEIR POINT" : "CPU POINT", reason + (sideOut && !over ? " · Side out, rotate!" : ""), winner !== "player");
       if (over) {
+        M.ended = true;
         if (a > b) Sound.play("win");
         if (M.mode === "story") { showStoryEnd(a > b); return; }
         if (M.online) { Online.matchOver(a > b, a, b); return; }
@@ -2292,6 +2294,7 @@ function backToBuilder() {
   stopMatch();
   $("builder").classList.remove("hidden");
   renderBuilder();
+  updateMusic();
 }
 window.addEventListener("resize", () => { if (M) { $("court").style.setProperty("--px", fxScale() + "px"); updateFlames(); } });
 let endAction = { first: () => backToBuilder(), second: () => { backToBuilder(); showScreen("menu"); } };

@@ -232,6 +232,7 @@ gus(grumpy): It doesn't count.
       summary: "A rich kid with the best Stars money can buy.",
       team: { ranks: ["C", "B"], copies: 1, need: { spiker: 2, setter: 1 } },
       skill: 0.12, // his Stars are great; his coaching is not
+      important: true, // Champion Clash music
       ult: "nuclear",
       noRecruit: "Sterling's butler scooped up every one of his Stars before you could blink.",
       scenes: {
