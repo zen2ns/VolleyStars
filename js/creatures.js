@@ -258,7 +258,7 @@ const CREATURES = [
   },
   {
     id: "papillon", name: "Papillon", looks: ["assets/creatures/papillon.png"],
-    recolors: [{ id: "morpho", name: "Blue Morpho", img: "assets/creatures/recolors/papillon_morpho.png" }, { id: "luna", name: "Luna Moth", img: "assets/creatures/recolors/papillon_luna.png" }, { id: "rose", name: "Rosewing", img: "assets/creatures/recolors/papillon_rose.png" }],
+    recolors: [{ id: "morpho", name: "Blue Morpho", img: "assets/creatures/recolors/papillon_morpho.png" }, { id: "luna", name: "Luna Moth", img: "assets/creatures/recolors/papillon_luna.png" }, { id: "rose", name: "Rosewing", img: "assets/creatures/recolors/papillon_rose.png" }], faces: "right",
     classes: ["setter"],
     rank: "D",
     tags: ["bug"],
