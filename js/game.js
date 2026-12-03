@@ -547,6 +547,7 @@ function buildCourt() {
       el.style.width = 7.5 * size + "%";
       const dim = SPRITE_DIM[c.img] || { w: 1, h: 1 };
       c._headH = 2 * 7.5 * size * Math.min(0.9, dim.h / dim.w); // drawing height as % of court height
+      if (c.holdAt) c._headH *= c.holdAt; // the ball rests this far up the drawing instead of on top
       const bob = el.querySelector(".bob");
       bob.style.animationDuration = (2 + Math.random() * 1.2).toFixed(2) + "s";
       bob.style.animationDelay = (-Math.random() * 3).toFixed(2) + "s";

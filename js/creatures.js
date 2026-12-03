@@ -247,7 +247,7 @@ const CREATURES = [
     active: { id: "tubeBounce", name: "Tube Bounce", text: "A wobbly spike off the beach tube: stronger, and a bit harder to dig." },
   },
   {
-    id: "jackonda", name: "Jackonda", looks: ["assets/creatures/jackonda.png"], size: 1.7, menuSize: 1.15, // a giant snake hauling big pumpkins
+    id: "jackonda", name: "Jackonda", looks: ["assets/creatures/jackonda.png"], size: 1.7, menuSize: 1.15, holdAt: 0.72, // a giant snake hauling big pumpkins; ball rests by his head
     recolors: [{ id: "moonlit", name: "Moonlit", img: "assets/creatures/recolors/jackonda_moonlit.png" }, { id: "poison", name: "Poison Patch", img: "assets/creatures/recolors/jackonda_poison.png" }, { id: "harvest", name: "Harvest Gold", img: "assets/creatures/recolors/jackonda_harvest.png" }], faces: "right",
     classes: ["setter"],
     rank: "A",
