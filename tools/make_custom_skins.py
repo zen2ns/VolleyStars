@@ -4,7 +4,7 @@
 # so the shading of the drawing carries over. Black outlines stay black.
 # "shimmer" parts change hue across the sprite (opal / aurora crystals).
 #   python3 tools/make_custom_skins.py
-import colorsys, os
+import colorsys, math, os
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -400,9 +400,14 @@ SKINS = {
         "moonlit": ("Moonlit Desert", dict(shell=H("#0a0c2a", "#121640", "#1c225a", "#283080"), skin=H("#5a5488", "#7a74a8", "#8a84b8", "#c0b8e8"), belly=H("#8a8cb0", "#d4d8f0"), scarf=H("#a07a00", "#e8b820"), spikes=H("#b8c4e0", "#f4f8ff"), flower=H("#a0f0ff"))),
     },
     "obsiblade": {
-        "crimson": ("Crimson Edge", dict(blades=H("#3a0006", "#7a000e", "#c8101c"), body=H("#120c0e", "#120c0e"), glow=H("#ffffff", "#ffe0e0", "#ffc0c0"))),
-        "frost": ("Frostblade", dict(blades=H("#0a2a6a", "#1a6ac0", "#50c8ff"), body=H("#0e1630", "#0e1630"), glow=H("#a0f8ff", "#d0fcff", "#ffffff"))),
-        "venom": ("Venom Edge", dict(blades=H("#0e3a00", "#2a8a00", "#70e020"), body=H("#141018", "#141018"), glow=H("#c040ff", "#d880ff", "#ecc0ff"))),
+        # black glass blades that burn hotter toward the edges
+        "molten": ("Molten Edge", dict(blades={"tips": H("#120404", "#2a0604", "#5a0c02", "#c03000", "#ff8a10", "#fff080")},
+                                       body=H("#100c0c", "#100c0c"), glow=H("#ffd040", "#fff0a0", "#ffffff"))),
+        # deep-space blades fading out to starlight tips, gold rings
+        "starlight": ("Starlight", dict(blades={"tips": H("#0a0c2a", "#1a2a6a", "#3a6ac0", "#a0d8ff", "#ffffff")},
+                                        body=H("#0a0e22", "#0a0e22"), glow=H("#e0a000", "#ffd040", "#fff0b0"))),
+        # crystal blades that split light into every colour
+        "prism": ("Prism Blade", dict(blades="shimmer", body=H("#141418", "#141418"), glow=H("#ffffff", "#f0f0ff", "#ffffff"))),
     },
     "ringraff": {
         "midnight": ("Midnight Swim", dict(body=H("#1a2050", "#242c6a", "#3a4490", "#5260b0"), spots=H("#00a8c0", "#40f0ff"), tube=H("#6a10a0", "#9a30d0"))),
@@ -447,6 +452,13 @@ def build(star, sid, pal):
     for part, cols in PARTS[star].items():
         ls = sorted(lum(c) for c in cols); lo, hi = ls[0], ls[-1]
         for c in cols: lookup[c] = (part, 0.5 if hi == lo else (lum(c) - lo) / (hi - lo))
+    # for "tips" palettes: how far each pixel is from the middle of the Star (blade tips glow)
+    pts = [(x, y) for y in range(im.height) for x in range(im.width) if px[x, y][3]]
+    cx = sum(p[0] for p in pts) / len(pts); cy = sum(p[1] for p in pts) / len(pts)
+    far = {}
+    for x, y in pts:
+        hit = lookup.get(px[x, y][:3])
+        if hit: far[hit[0]] = max(far.get(hit[0], 1), math.hypot(x - cx, y - cy))
     for y in range(im.height):
         for x in range(im.width):
             r, g, b, a = px[x, y]
@@ -454,7 +466,14 @@ def build(star, sid, pal):
             if not hit: continue
             part, t = hit
             p = pal[part]
-            px[x, y] = (shimmer(x, y, t) if p == "shimmer" else ramp(p, t)) + (a,)
+            if isinstance(p, dict) and "tips" in p:   # colour runs from the body out to the tips
+                d = math.hypot(x - cx, y - cy) / far[part]
+                c = ramp(p["tips"], 0.7 * d ** 1.3 + 0.3 * t)
+            elif p == "shimmer":
+                c = shimmer(x, y, t)
+            else:
+                c = ramp(p, t)
+            px[x, y] = c + (a,)
     im.save(os.path.join(OUT, f"{star}_{sid}.png"))
 
 if __name__ == "__main__":

@@ -228,7 +228,7 @@ const CREATURES = [
   },
   {
     id: "obsiblade", name: "Obsiblade", looks: ["assets/creatures/obsiblade.png"],
-    recolors: [{ id: "crimson", name: "Crimson Edge", img: "assets/creatures/recolors/obsiblade_crimson.png" }, { id: "frost", name: "Frostblade", img: "assets/creatures/recolors/obsiblade_frost.png" }, { id: "venom", name: "Venom Edge", img: "assets/creatures/recolors/obsiblade_venom.png" }], size: 1.2, menuSize: 1.1, faces: "right",
+    recolors: [{ id: "molten", name: "Molten Edge", img: "assets/creatures/recolors/obsiblade_molten.png" }, { id: "starlight", name: "Starlight", img: "assets/creatures/recolors/obsiblade_starlight.png" }, { id: "prism", name: "Prism Blade", img: "assets/creatures/recolors/obsiblade_prism.png" }], size: 1.2, menuSize: 1.1, faces: "right",
     classes: ["spiker"],
     rank: "A",
     tags: ["shadow"],

@@ -755,31 +755,31 @@
 "sheet": "assets/anim/creatures/recolors/moofle_moonmoo.png?v=77826e05",
 "w": 102
 },
-"assets/creatures/recolors/obsiblade_crimson.png": {
+"assets/creatures/recolors/obsiblade_molten.png": {
 "cols": 12,
 "h": 109,
 "ms": 33.333,
 "n": 72,
 "pad": 16.5,
-"sheet": "assets/anim/creatures/recolors/obsiblade_crimson.png?v=6a4f6758",
+"sheet": "assets/anim/creatures/recolors/obsiblade_molten.png?v=b0af70aa",
 "w": 110
 },
-"assets/creatures/recolors/obsiblade_frost.png": {
+"assets/creatures/recolors/obsiblade_prism.png": {
 "cols": 12,
 "h": 109,
 "ms": 33.333,
 "n": 72,
 "pad": 16.5,
-"sheet": "assets/anim/creatures/recolors/obsiblade_frost.png?v=9b9b8a91",
+"sheet": "assets/anim/creatures/recolors/obsiblade_prism.png?v=d95a1df4",
 "w": 110
 },
-"assets/creatures/recolors/obsiblade_venom.png": {
+"assets/creatures/recolors/obsiblade_starlight.png": {
 "cols": 12,
 "h": 109,
 "ms": 33.333,
 "n": 72,
 "pad": 16.5,
-"sheet": "assets/anim/creatures/recolors/obsiblade_venom.png?v=49999161",
+"sheet": "assets/anim/creatures/recolors/obsiblade_starlight.png?v=2c078e55",
 "w": 110
 },
 "assets/creatures/recolors/obsision_crimson.png": {
