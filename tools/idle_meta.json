@@ -140,7 +140,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 17.0,
-"sheet": "assets/anim/creatures/jackonda.png?v=a6e9dbb2",
+"sheet": "assets/anim/creatures/jackonda.png?v=d7f17c0f",
 "w": 112
 },
 "assets/creatures/lochlo.png": {
@@ -608,7 +608,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 17.0,
-"sheet": "assets/anim/creatures/recolors/jackonda_harvest.png?v=c2933cbb",
+"sheet": "assets/anim/creatures/recolors/jackonda_harvest.png?v=839e5691",
 "w": 112
 },
 "assets/creatures/recolors/jackonda_moonlit.png": {
@@ -617,7 +617,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 17.0,
-"sheet": "assets/anim/creatures/recolors/jackonda_moonlit.png?v=cb0509e0",
+"sheet": "assets/anim/creatures/recolors/jackonda_moonlit.png?v=ed240a25",
 "w": 112
 },
 "assets/creatures/recolors/jackonda_poison.png": {
@@ -626,7 +626,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 17.0,
-"sheet": "assets/anim/creatures/recolors/jackonda_poison.png?v=6c886675",
+"sheet": "assets/anim/creatures/recolors/jackonda_poison.png?v=368b9ddb",
 "w": 112
 },
 "assets/creatures/recolors/lochlo_abyss.png": {
