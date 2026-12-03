@@ -268,7 +268,7 @@ const CREATURES = [
   },
   {
     id: "blubrus", name: "Blubrus", looks: ["assets/creatures/blubrus.png"],
-    recolors: [{ id: "arctic", name: "Arctic", img: "assets/creatures/recolors/blubrus_arctic.png" }, { id: "magma", name: "Magma Walrus", img: "assets/creatures/recolors/blubrus_magma.png" }, { id: "aurora", name: "Aurora", img: "assets/creatures/recolors/blubrus_aurora.png" }], faces: "right", size: 1.6, menuSize: 1.15,
+    recolors: [{ id: "arctic", name: "Arctic", img: "assets/creatures/recolors/blubrus_arctic.png" }, { id: "magma", name: "Magma Walrus", img: "assets/creatures/recolors/blubrus_magma.png" }, { id: "aurora", name: "Aurora", img: "assets/creatures/recolors/blubrus_aurora.png" }], faces: "right", size: 1.45, menuSize: 1.15,
     classes: ["receiver"],
     rank: "B",
     tags: ["ice", "water", "beast"],
