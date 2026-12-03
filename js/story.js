@@ -1,5 +1,5 @@
 // =====================================================================
-//  VolleyStars story mode data: 5 regions. Regions 1-3 are full chapters (js/chapters/);
+//  VolleyStars story mode data: 5 regions. Regions 1-4 are full chapters (js/chapters/);
 //  the others are still placeholder battle lists (last battle = championship).
 //  All teams are tentative: edit freely as new creatures arrive.
 //  team = creature id for each court position (1 serves first, 2-4 front row, 5-6 back row).
@@ -28,7 +28,7 @@ function storyTokens(r, champion, firstTime) {
 }
 
 // Bump this when a region's battle list changes shape (old saves get moved over).
-const REGION_LAYOUT = "ch3";
+const REGION_LAYOUT = "ch4";
 
 // A story chapter (js/chapters/) becomes a region: teams are built from each coach's rules.
 function chapterRegion(ch) {
@@ -47,18 +47,7 @@ const REGIONS = [
   chapterRegion(CHAPTER_SUNNY),
   chapterRegion(CHAPTER_THORN),
   chapterRegion(CHAPTER_GLOOM),
-  {
-    name: "Frostwater Bay", color: "#4fc3ff",
-    blurb: "An icy pirate harbour. Fast currents and slippery, powerful swimmers.",
-    wild: { B: 6, A: 3 },
-    battles: [
-      { name: "Coral Kids", logo: "fish", color: "#e85a7a", ult: "comboStar", team: { 1: "arbur", 2: "rokanock", 3: "aquivern", 4: "aquero", 5: "desacti", 6: "aquero" } },
-      { name: "Wave Riders", logo: "wave", color: "#2a6fd8", ult: "nuclear", team: { 1: "arbur", 2: "carabix", 3: "aquivern", 4: "rokanock", 5: "zigazolt", 6: "aquivern" } },
-      { name: "Deep Current", logo: "spiral", color: "#1f4a9a", ult: "fortress", team: { 1: "thundroak", 2: "rokanock", 3: "aquivern", 4: "rokanock", 5: "desacti", 6: "aquivern" } },
-      { name: "Undertow", logo: "drop", color: "#1f8f96", ult: "nuclear", team: { 1: "desacti", 2: "rokanock", 3: "bramblet", 4: "carabix", 5: "cryolith", 6: "bramblet" } },
-      { name: "Reef Royalty", logo: "star", color: "#2aa8e0", champion: true, ult: "fortress", team: { 1: "thundroak", 2: "volcobra", 3: "aquivern", 4: "rokanock", 5: "desacti", 6: "aquivern" } },
-    ],
-  },
+  chapterRegion(CHAPTER_FROST),
   {
     name: "Magma Summit", color: "#ff6a3a",
     blurb: "The final climb. Lava, walls of thorns, legends.",

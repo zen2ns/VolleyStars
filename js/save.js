@@ -50,6 +50,10 @@ const Story = (() => {
         const p = s.progress[2] || 0;
         s.progress[2] = p >= 5 ? REGIONS[2].battles.length : 0;
       }
+      if (["ch1", "ch2", "ch3"].includes(s.storyLayout) || s.storyLayout === undefined) { // Frostwater Bay -> chapter 4
+        const p = s.progress[3] || 0;
+        s.progress[3] = p >= 5 ? REGIONS[3].battles.length : 0;
+      }
       s.storyLayout = REGION_LAYOUT;
     }
     // skins that no longer exist (the old auto-made recolors were redrawn): refund what they cost

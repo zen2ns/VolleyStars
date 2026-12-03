@@ -36,6 +36,13 @@ const Dialogue = (() => {
     marsh_night: "linear-gradient(#0e0a1e 0 35%, #2a2448 35% 48%, #1a2a24 48% 74%, #14201c 74%)",
     festival: "linear-gradient(#2a1a48 0 40%, #f08a2a 40% 44%, #3a2a5a 44% 70%, #e86aa0 70% 74%, #5a3a2a 74%)",
     theater: "linear-gradient(#1a0a14 0 12%, #6a1a2a 12% 70%, #3a2a1a 70% 74%, #2a1a10 74%)",
+    // Frostwater Bay (placeholders until the art exists: assets/backgrounds/<name>.png)
+    harbor:  "linear-gradient(#bfe0f4 0 30%, #e8f4fc 30% 42%, #8aa8c0 42% 52%, #d8ecf8 52% 80%, #6a7a8a 80%)",
+    harbor_night: "linear-gradient(#060a20 0 35%, #141e40 35% 48%, #2a3a5a 48% 56%, #3a4a6a 56% 80%, #1a2234 80%)",
+    aquarium: "linear-gradient(#04142a 0 15%, #0a3a6a 15% 70%, #1a5a8a 70% 76%, #0a1a2a 76%)",
+    rink:    "linear-gradient(#141a3a 0 30%, #f0c040 30% 32%, #2a3460 32% 58%, #d8f0ff 58% 90%, #a8c8e0 90%)",
+    lighthouse: "linear-gradient(#f4b48a 0 20%, #c8a0c0 20% 40%, #8ab0d8 40% 55%, #e8f4ff 55% 78%, #5a6a7a 78%)",
+    icebreaker: "linear-gradient(#a8d0ec 0 35%, #e8f4fc 35% 50%, #b82a2a 50% 56%, #6a5a50 56% 80%, #3a3430 80%)",
     black:   "#000",
   };
   const bgCss = (name) => {

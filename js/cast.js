@@ -20,7 +20,8 @@
 
 const CAST = {
   // ----- main cast -----
-  player:   { name: "{coach}",            title: "Coach",                   color: "#3d7be0", voice: 520, side: "left",  exprs: ["neutral", "happy", "sad", "angry", "surprised", "determined"] },
+  player:   { name: "{coach}",            title: "Coach",                   color: "#3d7be0", voice: 520, side: "left",  exprs: ["neutral", "happy", "sad", "angry", "surprised", "determined"],
+              alias: { worried: "sad", excited: "happy", shocked: "surprised" } },
   gus:      { name: "Gus",                title: "Retired Coach",           color: "#8a6a44", voice: 150, side: "left",
               exprs: ["neutral", "happy", "sad", "angry", "surprised", "determined"],
               alias: { grumpy: "neutral", laughing: "happy", proud: "determined", shocked: "surprised", worried: "sad" } },
@@ -68,6 +69,16 @@ const CAST = {
   gourd:    { name: "Granny Gourd",       title: "Pumpkin Patch Host",      color: "#e87a14", voice: 520, side: "right", art: "coach10", shirt: "#e87a14", exprs: ["determined"] },
   rowan:    { name: "Rowan",              title: "Campfire Storyteller",    color: "#d4692a", voice: 480, side: "right", art: "coach07", shirt: "#d4692a", exprs: ["determined"] },
   bartholomew: { name: "Bartholomew",     title: "Stage Manager & Butler",  color: "#6a5a7a", voice: 140, side: "right", art: "coach20", shirt: "#4a3a5a", exprs: ["determined"] },
+
+  // ----- Frostwater Bay -----
+  wren:     { name: "Captain Wren",       title: "Frostwater Bay Champion", color: "#2a8ad0", voice: 230, side: "right",
+              exprs: ["neutral", "happy", "sad", "angry", "surprised", "determined"],
+              alias: { grumpy: "neutral", proud: "determined", worried: "sad", shocked: "surprised" } },
+  sleet:    { name: "Sleet",              title: "Team Eclipse Agent",      color: "#5a2a8a", voice: 170, side: "right", art: "coach12", shirt: "#2a1846", exprs: ["determined"] },
+  marlo:    { name: "Marlo",              title: "Ice Fisher",              color: "#5a8aa8", voice: 140, side: "right", art: "coach05", shirt: "#5a8aa8", exprs: ["determined"] },
+  rime:     { name: "Dr. Rime",           title: "Aquarium Scientist",      color: "#2a7ab0", voice: 470, side: "right", art: "coach16", shirt: "#2a7ab0", exprs: ["determined"] },
+  twins:    { name: "Liv & Lars",         title: "The Glide Twins",         color: "#7ad0f0", voice: 640, side: "right", art: "coach01", shirt: "#7ad0f0", exprs: ["determined"] },
+  olga:     { name: "Bosun Olga",         title: "First Mate of the Northstar", color: "#3a5a8a", voice: 200, side: "right", art: "coach15", shirt: "#3a5a8a", exprs: ["determined"] },
 };
 
 const castOf = (id) => CAST[id] || { name: id, title: "", color: "#888", voice: 300, side: "right", exprs: ["neutral"] };
