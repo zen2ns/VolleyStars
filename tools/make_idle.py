@@ -68,6 +68,7 @@ RIGS = {
     "amethrax":    dict(kind="breathe", A=0.028, S=0.014),
     "jackonda":    dict(kind="serpent", A=0.03, S=0.035, tail=dict(side="right", start=0.5, A=0.035)),  # whole tail (past the grounded loop) swishes gently
     "papillon":    dict(kind="float", A=0.04, S=0.012),
+    "blubrus":     dict(kind="breathe", A=0.03, S=0.012, glow="bolt"),  # stripes pulse
     "ringraff":    dict(kind="breathe", A=0.03, S=0.02, sway_seam=0.55),
     "obsiblade":   dict(kind="pieces", A=0.03, S=0.018, main_breathe=dict(A=0.02, S=0.01)),  # body planted and breathing, shards drift
 }

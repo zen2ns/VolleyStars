@@ -35,6 +35,15 @@
 "sheet": "assets/anim/creatures/arbur.png?v=b44c3267",
 "w": 191
 },
+"assets/creatures/blubrus.png": {
+"cols": 12,
+"h": 68,
+"ms": 33.333,
+"n": 72,
+"pad": 12.0,
+"sheet": "assets/anim/creatures/blubrus.png?v=1624db07",
+"w": 81
+},
 "assets/creatures/bramblehorn.png": {
 "cols": 12,
 "h": 206,
@@ -313,6 +322,33 @@
 "pad": 29.0,
 "sheet": "assets/anim/creatures/recolors/arbur_toxic.png?v=7fb295bf",
 "w": 191
+},
+"assets/creatures/recolors/blubrus_arctic.png": {
+"cols": 12,
+"h": 68,
+"ms": 33.333,
+"n": 72,
+"pad": 12.0,
+"sheet": "assets/anim/creatures/recolors/blubrus_arctic.png?v=cc63e513",
+"w": 81
+},
+"assets/creatures/recolors/blubrus_aurora.png": {
+"cols": 12,
+"h": 68,
+"ms": 33.333,
+"n": 72,
+"pad": 12.0,
+"sheet": "assets/anim/creatures/recolors/blubrus_aurora.png?v=97f2557f",
+"w": 81
+},
+"assets/creatures/recolors/blubrus_magma.png": {
+"cols": 12,
+"h": 68,
+"ms": 33.333,
+"n": 72,
+"pad": 12.0,
+"sheet": "assets/anim/creatures/recolors/blubrus_magma.png?v=c61d7e51",
+"w": 81
 },
 "assets/creatures/recolors/bramblehorn_emperor.png": {
 "cols": 12,

@@ -657,9 +657,9 @@ function updateStatus() {
       el.classList.toggle("poisoned", c.poison > 0);
       // a little pixel flame over the head shows buffs and poison (green glow only ever means "pass here")
       const buffOn = (["thornWall", "cactusCover", "leapBlock", "hornWall", "greatWall", "bubblePass", "slipstream", "splashGuard",
-        "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings"].includes(c.active.id) && !!T.buffs[c.active.id]);
+        "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings", "iceFloe"].includes(c.active.id) && !!T.buffs[c.active.id]);
       const buffFlame = { hornWall: "flame_gold", greatWall: "flame_gold", bubblePass: "flame_tidal", slipstream: "flame_tidal", splashGuard: "flame_tidal",
-        highTide: "flame_tidal", coldSnap: "flame_ice", snowdrift: "flame_ice", glacier: "flame_ice", hypnoticWings: "flame_lantern" }[c.active.id] || "flame_seed";
+        highTide: "flame_tidal", coldSnap: "flame_ice", snowdrift: "flame_ice", glacier: "flame_ice", hypnoticWings: "flame_lantern", iceFloe: "flame_ice" }[c.active.id] || "flame_seed";
       const badge = c.burn > 0 ? "flame_fire" : c.poison > 0 ? "flame_toxic" : c.chill > 0 ? "flame_ice" : buffOn ? buffFlame : null;
       setBadge(el, badge);
       el.classList.toggle("recovering", !!c.recovering);
@@ -1033,6 +1033,10 @@ function abilityFx(side, team, pos) {
       flash("#fff27a"); courtShake("s"); break;
     case "headbutt": playSprite("puff_gold", h.x, h.y + 6); courtShake("s"); break;
     case "frostfireSet": playSprite("puff_fire", h.x - 2, h.y + 4); playSprite("puff_ice", h.x + 2, h.y + 4); break;
+    case "iceFloe":
+      // a sheet of ice spreads under the whole team
+      Rules.POSITIONS.forEach((p) => { const ff = feet(side, p); playSprite("puff_ice", ff.x, ff.y - 4); });
+      ripple(f.x, f.y, "#bfe9ff", 16); break;
     case "hypnoticWings": {
       playSprite("puff_ghost", h.x, h.y + 2); ripple(f.x, f.y, "#ff7a3a", 14);
       // swirly dazzle over each of the other team's front-row blockers

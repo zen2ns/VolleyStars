@@ -32,7 +32,8 @@ const CONFIG = {
   shardStorm: 1.15,
   longNeck: 0.85,
   hauntedCoils: 6,
-  hypnoticWings: 0.6,        // Papillon: the other team's block chance for the rally           // Jackonda: set quality bonus            // Ringraff: blockers facing its spikes
+  hypnoticWings: 0.6,
+  blubberBounce: { from: 70, per: 0.35 }, // Blubrus: dig bonus per point of spike power above 70        // Papillon: the other team's block chance for the rally           // Jackonda: set quality bonus            // Ringraff: blockers facing its spikes
   tubeBounce: { power: 1.15, dig: 0.95 }, // Ringraff's Tube Bounce          // Obsiblade's Shard Storm: unblockable and this much stronger            // Amethrax: digs spikes this much better
   wind: { hardCombo: 2, hardPower: 85, bigCombo: 4, bigPower: 110 }, // what counts as a tiring spike
 
@@ -239,11 +240,12 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "snowdrift":    return !team.buffs.snowdrift;
     case "glacier":      return !team.buffs.glacier;
     case "hypnoticWings": return !team.buffs.hypnoticWings;
+    case "iceFloe":      return !team.buffs.iceFloe;
   }
   return false;
 };
 Rules.BUFF_ABILITIES = ["hornWall", "thornWall", "stampede", "cactusCover", "leapBlock", "greatWall", "bubblePass", "slipstream", "splashGuard",
-  "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings"];
+  "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings", "iceFloe"];
 const STEADY = ["steadyHooves", "frillyFins"];
 
 // Splash Guard: the next spike into Frillet's row loses 25% power (returns the new power)
@@ -395,6 +397,10 @@ function receiveBall(team, pos, power, kind, aimMult) {
   if (relief) passives.push("Reading the serve!");
   let quality = CONFIG.receiveBase + extraDig(kind) + relief + (r.skill * aimMult - power) + Rules.rand(-r.spread, r.spread);
   if (c.passive.id === "hardHead" && kind !== "spike" && quality < 25) { quality = 25; passives.push("Hard Head"); }
+  if (c.passive.id === "blubberBounce" && kind === "spike" && power > CONFIG.blubberBounce.from) { // Blubrus
+    quality += (power - CONFIG.blubberBounce.from) * CONFIG.blubberBounce.per; passives.push("Blubber Bounce");
+  }
+  if (quality < CONFIG.errorBelow && team.buffs.iceFloe) { quality = CONFIG.errorBelow + 5; passives.push("Ice Floe!"); } // nobody shanks this rally
   if (quality < CONFIG.errorBelow) {
     const feliPos = Rules.POSITIONS.find((p) => team.at[p].passive.id === "nineLives");
     if (feliPos && !team.nineLivesUsed) {
@@ -771,6 +777,7 @@ AI.preRally = (team, receivingServe, smart) => {
     if (id === "highTide" && Math.random() < smart * 0.6) used.push(p);
     if (["coldSnap", "snowdrift", "glacier"].includes(id) && !receivingServe && Math.random() < smart * 0.6) used.push(p);
     if (id === "hypnoticWings" && Math.random() < smart * 0.6) used.push(p);
+    if (id === "iceFloe" && Math.random() < smart * 0.6) used.push(p);
   });
   used.forEach((p) => Rules.useAbility(team, p));
   return used;

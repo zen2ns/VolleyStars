@@ -267,6 +267,16 @@ const CREATURES = [
     active: { id: "hypnoticWings", name: "Hypnotic Wings", text: "Use before a rally: its wing patterns mesmerize the other team's blockers, who block much worse for the whole rally." },
   },
   {
+    id: "blubrus", name: "Blubrus", looks: ["assets/creatures/blubrus.png"],
+    recolors: [{ id: "arctic", name: "Arctic", img: "assets/creatures/recolors/blubrus_arctic.png" }, { id: "magma", name: "Magma Walrus", img: "assets/creatures/recolors/blubrus_magma.png" }, { id: "aurora", name: "Aurora", img: "assets/creatures/recolors/blubrus_aurora.png" }], faces: "right",
+    classes: ["receiver"],
+    rank: "B",
+    tags: ["ice", "water", "beast"],
+    str: 62, ctrl: 60, def: 84, per: 70,
+    passive: { id: "blubberBounce", name: "Blubber Bounce", text: "Spikes bounce off its blubber: the harder the spike, the better it digs it." },
+    active: { id: "iceFloe", name: "Ice Floe", text: "For this rally, your team can't shank: every dig stays up, even the bad ones." },
+  },
+  {
     id: "frillet", name: "Frillet", looks: ["assets/creatures/frillet.png"],
     recolors: [{ id: "bog", name: "Bog", img: "assets/creatures/recolors/frillet_bog.png" }, { id: "lava", name: "Lava Newt", img: "assets/creatures/recolors/frillet_lava.png" }, { id: "ghost", name: "Ghost Newt", img: "assets/creatures/recolors/frillet_ghost.png" }],
     rank: "D",

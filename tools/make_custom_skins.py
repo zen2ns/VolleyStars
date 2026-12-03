@@ -190,6 +190,10 @@ PARTS = {
         "body":  [(97, 97, 97), (117, 117, 117)],
         "wing":  [(191, 54, 12), (230, 74, 25)],
     },
+    "blubrus": {
+        "hide":    [(44, 28, 25), (62, 39, 35), (78, 52, 46), (93, 64, 55)],
+        "stripes": [(38, 198, 218), (128, 222, 234)],
+    },
 }
 
 SKINS = {
@@ -414,6 +418,11 @@ SKINS = {
         "morpho": ("Blue Morpho", dict(frame=H("#0a0c14", "#161a28"), body=H("#1e2640", "#2e3a5e"), wing=H("#0a5ad8", "#20a8ff"))),
         "luna": ("Luna Moth", dict(frame=H("#6a5a8a", "#8a78ac"), body=H("#e4e0d0", "#f6f4ea"), wing=H("#6ac89a", "#a8f0c8"))),
         "rose": ("Rosewing", dict(frame=H("#c8b8c4", "#e8dce4"), body=H("#8a5a78", "#a8708e"), wing=H("#d0307a", "#ff6aa8"))),
+    },
+    "blubrus": {
+        "arctic": ("Arctic", dict(hide=H("#7a8a9c", "#a4b2c2", "#c8d4e0", "#e4ecf4"), stripes=H("#1a4ab0", "#3a7ae0"))),
+        "magma": ("Magma Walrus", dict(hide=H("#0c0a0c", "#181416", "#241e20", "#302628"), stripes=H("#ff5a00", "#ffc030"))),
+        "aurora": ("Aurora", dict(hide=H("#060c24", "#0e1838", "#16224a", "#1e2e5e"), stripes="shimmer")),
     },
 }
 
