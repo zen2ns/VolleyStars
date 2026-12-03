@@ -191,8 +191,10 @@ Rules.endRally = (team) => {
     if (c.poison > 0) c.poison--;
     if (c.burn > 0) c.burn--;
     if (c.chill > 0) c.chill--;
+    c.buffOn = false;
   });
   team.buffs = {};
+  team.buffBy = {};
   team.lastSet = null;
   team.blockerPos = null;
   Rules.clearRecovering(team);
@@ -226,18 +228,18 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "headbutt":
     case "tidalSet":     return holding && ctx.touch === 2;
     case "sneakySeed":   return holding && ctx.touch === 2;
-    case "hornWall":     return Rules.isFront(pos) && !team.buffs.hornWall;
+    case "hornWall":     return Rules.isFront(pos) && !c.buffOn;
     case "thornWall":    return !team.buffs.thornWall;
     case "stampede":     return !team.buffs.stampede;
-    case "cactusCover":  return !team.buffs.cactusCover;
-    case "leapBlock":    return Rules.isFront(pos) && !team.buffs.leapBlock;
-    case "greatWall":    return Rules.isFront(pos) && !team.buffs.greatWall;
-    case "bubblePass":   return !team.buffs.bubblePass;
-    case "slipstream":   return !team.buffs.slipstream;
-    case "splashGuard":  return !team.buffs.splashGuard;
+    case "cactusCover":  return !c.buffOn;
+    case "leapBlock":    return Rules.isFront(pos) && !c.buffOn;
+    case "greatWall":    return Rules.isFront(pos) && !c.buffOn;
+    case "bubblePass":   return !c.buffOn;
+    case "slipstream":   return !c.buffOn;
+    case "splashGuard":  return !c.buffOn;
     case "highTide":     return !team.buffs.highTide;
     case "coldSnap":     return !team.buffs.coldSnap;
-    case "snowdrift":    return !team.buffs.snowdrift;
+    case "snowdrift":    return !c.buffOn;
     case "glacier":      return !team.buffs.glacier;
     case "hypnoticWings": return !team.buffs.hypnoticWings;
     case "iceFloe":      return !team.buffs.iceFloe;
@@ -246,22 +248,24 @@ Rules.abilityReady = (team, pos, ctx) => {
 };
 Rules.BUFF_ABILITIES = ["hornWall", "thornWall", "stampede", "cactusCover", "leapBlock", "greatWall", "bubblePass", "slipstream", "splashGuard",
   "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings", "iceFloe"];
+// Abilities that belong to the Star that used them (its own block, row or pass): every copy on a team
+// can use its own in the same rally. All other buff abilities help the whole team and work once per rally.
+Rules.PERSONAL_BUFFS = ["hornWall", "leapBlock", "greatWall", "cactusCover", "bubblePass", "slipstream", "splashGuard", "snowdrift"];
 const STEADY = ["steadyHooves", "frillyFins"];
 
 // Splash Guard: the next spike into Frillet's row loses 25% power (returns the new power)
 Rules.splashGuard = (team, pos, power) => {
-  if (!team.buffs.splashGuard) return null;
-  const f = Rules.POSITIONS.find((p) => team.at[p].active.id === "splashGuard");
-  if (!f || Rules.lane(team.side, f) !== Rules.lane(team.side, pos)) return null;
-  team.buffs.splashGuard = false;
+  const f = Rules.POSITIONS.find((p) => team.at[p].active.id === "splashGuard" && team.at[p].buffOn && Rules.lane(team.side, p) === Rules.lane(team.side, pos));
+  if (!f) return null;
+  team.at[f].buffOn = false; // each Frillet guards its own row, once
   return power * 0.75;
 };
 
 // Cactus Cover: a spike aimed at a teammate next to Desacti gets dug by Desacti instead
 Rules.coverPos = (team, pos, kind) => {
-  if (kind !== "spike" || !team.buffs.cactusCover) return pos;
-  const d = Rules.POSITIONS.find((p) => team.at[p].active.id === "cactusCover");
-  return d && d !== pos && Rules.dist(team.side, d, pos) === 1 ? d : pos;
+  if (kind !== "spike") return pos;
+  const d = Rules.POSITIONS.find((p) => team.at[p].active.id === "cactusCover" && team.at[p].buffOn && p !== pos && Rules.dist(team.side, p, pos) === 1);
+  return d || pos;
 };
 // Every receiver can dive to cover a spike aimed at a teammate next to it.
 // Better receivers (higher DEF and PER) cover more often; only covers if it would dig better.
@@ -313,7 +317,8 @@ Rules.digBoost = (team, pos, q) => {
 Rules.useAbility = (team, pos) => {
   const c = team.at[pos];
   c.cooldown = c.active.cooldown || ABILITY_COOLDOWN; // some abilities set a longer wait
-  if (Rules.BUFF_ABILITIES.includes(c.active.id)) team.buffs[c.active.id] = true;
+  if (Rules.PERSONAL_BUFFS.includes(c.active.id)) c.buffOn = true;
+  else if (Rules.BUFF_ABILITIES.includes(c.active.id)) { team.buffs[c.active.id] = true; (team.buffBy = team.buffBy || {})[c.active.id] = pos; }
 };
 
 // ---------- serves ----------
@@ -380,8 +385,8 @@ function receiveBall(team, pos, power, kind, aimMult) {
   team.lastSet = null; // a new possession
   const c = team.at[pos];
   const passives = [];
-  if (c.active.id === "bubblePass" && team.buffs.bubblePass) {
-    team.buffs.bubblePass = false;
+  if (c.active.id === "bubblePass" && c.buffOn) {
+    c.buffOn = false;
     return { quality: 92, ability: "Bubble Pass!", passives };
   }
   const r = receiveSkill(team, pos, kind);
@@ -438,8 +443,8 @@ function farPenalty(team, c, from, to) {
 // Touch 1 -> 2: a bump to a teammate (usually the setter)
 Rules.bump = (team, from, to, inQ) => {
   const c = team.at[from];
-  if (c.active.id === "bubblePass" && team.buffs.bubblePass) {
-    team.buffs.bubblePass = false;
+  if (c.active.id === "bubblePass" && c.buffOn) {
+    c.buffOn = false;
     return { quality: 92, passives: ["Bubble Pass!"] };
   }
   const spread = STEADY.includes(c.passive.id) ? 5 : 10;
@@ -553,8 +558,8 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power) => {
     if (!fortress && bp !== def.blockerPos) return; // only the chosen blocker jumps
     const b = def.at[bp];
     const gap = Math.abs(Rules.lane(def.side, bp) - tLane);
-    const leap = gap > 0 && b.active.id === "leapBlock" && !!def.buffs.leapBlock;
-    const wall = b.active.id === "greatWall" && !!def.buffs.greatWall; // guards every row head-on
+    const leap = gap > 0 && b.active.id === "leapBlock" && !!b.buffOn;
+    const wall = b.active.id === "greatWall" && !!b.buffOn; // guards every row head-on
     const weight = gap === 0 || wall ? 1 : leap ? CONFIG.leapRow : gap === 1 ? CONFIG.blockNeighborRow : 0;
     if (!weight) return;
     // blocking: Defense matters most, then Perception (reading the hitter), a little Strength
@@ -563,7 +568,7 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power) => {
     if (b.passive.id === "ironShell") chance *= 1.2;
     if (b.passive.id === "fortified" || b.passive.id === "frozenWall") chance *= 1.4;
     if (b.passive.id === "hardHorns") chance *= 1.25;
-    if (b.active.id === "hornWall" && def.buffs.hornWall) chance *= 1.35;
+    if (b.active.id === "hornWall" && b.buffOn) chance *= 1.35;
     if (def.buffs.thornWall) chance *= CONFIG.thornWall.block; // Bramblet's vines back up whoever blocks
     if (spiker.passive.id === "menacing") chance *= 0.65;
     if (spiker.passive.id === "longNeck") chance *= CONFIG.longNeck;
@@ -606,9 +611,9 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0) =>
   let chillAttacker = false;
   if (def.buffs.coldSnap) { power *= 0.8; def.buffs.coldSnap = false; passives.push("Cold Snap!"); }
   if (def.buffs.glacier) { power *= 0.8; chillAttacker = true; passives.push("Glacier!"); }
-  if (def.buffs.snowdrift) {
-    const fp = Rules.POSITIONS.find((p) => def.at[p].active.id === "snowdrift");
-    if (fp && Rules.lane(def.side, fp) === Rules.lane(def.side, targetPos)) { power *= 0.75; passives.push("Snowdrift!"); }
+  // Snowdrift: each Frostone covers its own row
+  if (Rules.POSITIONS.some((p) => def.at[p].active.id === "snowdrift" && def.at[p].buffOn && Rules.lane(def.side, p) === Rules.lane(def.side, targetPos))) {
+    power *= 0.75; passives.push("Snowdrift!");
   }
   atk.buffs.jolt = false; atk.buffs.conductor = false; atk.buffs.overcharge = false; atk.buffs.updraft = false;
   const frostfire = !!atk.buffs.frostfire; atk.buffs.frostfire = false;
@@ -741,9 +746,9 @@ AI.chooseBlocker = (def, atk, spikerPos, smart) => {
       .map((p) => Rules.shankChance(def, p, power, "spike")));
     const b = def.at[bp];
     let sc = rowRisk * (0.7 + (b.def * 0.5 + b.per * 0.35 + b.str * 0.15) / 150);
-    if (b.passive.id === "ironShell" || (b.active.id === "hornWall" && def.buffs.hornWall)) sc *= 1.2;
-    if (b.active.id === "leapBlock" && def.buffs.leapBlock) sc *= 1.5;
-    if (b.active.id === "greatWall" && def.buffs.greatWall) sc *= 3;
+    if (b.passive.id === "ironShell" || (b.active.id === "hornWall" && b.buffOn)) sc *= 1.2;
+    if (b.active.id === "leapBlock" && b.buffOn) sc *= 1.5;
+    if (b.active.id === "greatWall" && b.buffOn) sc *= 3;
     if (b.passive.id === "fortified") sc *= 1.3;
     if (sc > bestScore) { bestScore = sc; best = bp; }
   });

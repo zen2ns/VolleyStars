@@ -651,20 +651,22 @@ function updateStatus() {
       const el = elOf.get(c);
       el.classList.toggle("winded", c.winded > 0);
       el.querySelector(".tag").classList.toggle("ready", c.cooldown === 0);
-      el.classList.toggle("hornwall", c.active.id === "hornWall" && !!T.buffs.hornWall);
-      el.classList.toggle("roots", c.active.id === "thornWall" && !!T.buffs.thornWall);
+      // whose buff is this? personal ones belong to the Star; team ones to whoever used it
+      const mine = Rules.PERSONAL_BUFFS.includes(c.active.id) ? !!c.buffOn : !!T.buffs[c.active.id] && !!T.buffBy && T.buffBy[c.active.id] === p;
+      el.classList.toggle("hornwall", c.active.id === "hornWall" && mine);
+      el.classList.toggle("roots", c.active.id === "thornWall" && mine);
       el.classList.toggle("stampede", !!T.buffs.stampede);
       el.classList.toggle("poisoned", c.poison > 0);
       // a little pixel flame over the head shows buffs and poison (green glow only ever means "pass here")
       const buffOn = (["thornWall", "cactusCover", "leapBlock", "hornWall", "greatWall", "bubblePass", "slipstream", "splashGuard",
-        "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings", "iceFloe"].includes(c.active.id) && !!T.buffs[c.active.id]);
+        "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings", "iceFloe"].includes(c.active.id) && mine);
       const buffFlame = { hornWall: "flame_gold", greatWall: "flame_gold", bubblePass: "flame_tidal", slipstream: "flame_tidal", splashGuard: "flame_tidal",
         highTide: "flame_tidal", coldSnap: "flame_ice", snowdrift: "flame_ice", glacier: "flame_ice", hypnoticWings: "flame_lantern", iceFloe: "flame_ice" }[c.active.id] || "flame_seed";
       const badge = c.burn > 0 ? "flame_fire" : c.poison > 0 ? "flame_toxic" : c.chill > 0 ? "flame_ice" : buffOn ? buffFlame : null;
       setBadge(el, badge);
       el.classList.toggle("recovering", !!c.recovering);
       el.classList.toggle("fortress", !!T.buffs.fortress && Rules.isFront(p));
-      el.classList.toggle("roots", (c.active.id === "thornWall" && !!T.buffs.thornWall) || (c.active.id === "cactusCover" && !!T.buffs.cactusCover));
+      el.classList.toggle("roots", (c.active.id === "thornWall" || c.active.id === "cactusCover") && mine);
     });
   });
 }
@@ -2128,7 +2130,7 @@ async function playRally() {
       if (asSet && hc.passive.id === "static") swing(side, 1, holder, "Static");
       if (asSet && hc.passive.id === "conductor") pop(side, holder, "Conductor", "passive");
       if (T.buffs.highTide && p.quality >= 75) swing(side, 1, holder, "High Tide");
-      if (!asSet && hc.active.id === "slipstream" && T.buffs.slipstream) {
+      if (!asSet && hc.active.id === "slipstream" && hc.buffOn) {
         T.buffs.slipBoost = true;
         pop(side, holder, "Slipstream!", "ability");
         setBallFx([...M.fx, "tidal"]);
@@ -2167,7 +2169,7 @@ async function playRally() {
         const bc = O.at[O.blockerPos];
         const tLane = Rules.lane(other(side), action.target);
         // Leaping Block: Drylion springs sideways toward the row the ball is going to
-        if (bc.active.id === "leapBlock" && O.buffs.leapBlock && Rules.lane(other(side), O.blockerPos) !== tLane) {
+        if (bc.active.id === "leapBlock" && bc.buffOn && Rules.lane(other(side), O.blockerPos) !== tLane) {
           const bel = elOf.get(bc);
           bel.style.top = LANE_Y[tLane] + "%";
           pop(other(side), O.blockerPos, "Leap!", "passive");
