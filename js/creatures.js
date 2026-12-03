@@ -247,6 +247,16 @@ const CREATURES = [
     active: { id: "tubeBounce", name: "Tube Bounce", text: "A wobbly spike off the beach tube: stronger, and a bit harder to dig." },
   },
   {
+    id: "jackonda", name: "Jackonda", looks: ["assets/creatures/jackonda.png"],
+    recolors: [{ id: "moonlit", name: "Moonlit", img: "assets/creatures/recolors/jackonda_moonlit.png" }, { id: "poison", name: "Poison Patch", img: "assets/creatures/recolors/jackonda_poison.png" }, { id: "harvest", name: "Harvest Gold", img: "assets/creatures/recolors/jackonda_harvest.png" }], faces: "right",
+    classes: ["setter"],
+    rank: "A",
+    tags: ["spooky", "plant"],
+    str: 60, ctrl: 92, def: 60, per: 74,
+    passive: { id: "hauntedCoils", name: "Haunted Coils", text: "No penalty for passing or setting far away, and its sets are a little better." },
+    active: { id: "tripleLantern", name: "Triple Lantern Set", text: "A perfect set lit by three lanterns: the other team's blockers are too scared to block the next spike, and momentum swings very hard your way." },
+  },
+  {
     id: "frillet", name: "Frillet", looks: ["assets/creatures/frillet.png"],
     recolors: [{ id: "bog", name: "Bog", img: "assets/creatures/recolors/frillet_bog.png" }, { id: "lava", name: "Lava Newt", img: "assets/creatures/recolors/frillet_lava.png" }, { id: "ghost", name: "Ghost Newt", img: "assets/creatures/recolors/frillet_ghost.png" }],
     rank: "D",

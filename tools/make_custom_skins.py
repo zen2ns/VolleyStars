@@ -180,6 +180,11 @@ PARTS = {
         "spots": [(230, 81, 0), (255, 111, 0)],
         "tube":  [(176, 18, 10), (208, 23, 22)],
     },
+    "jackonda": {
+        "head":    [(5, 33, 1), (7, 47, 1), (8, 55, 1)],
+        "body":    [(13, 83, 2), (5, 111, 0), (37, 155, 36), (66, 189, 65)],
+        "pumpkin": [(151, 45, 13), (191, 54, 12), (184, 77, 44), (255, 112, 67)],
+    },
 }
 
 SKINS = {
@@ -394,6 +399,11 @@ SKINS = {
         "midnight": ("Midnight Swim", dict(body=H("#1a2050", "#242c6a", "#3a4490", "#5260b0"), spots=H("#00a8c0", "#40f0ff"), tube=H("#6a10a0", "#9a30d0"))),
         "melon": ("Watermelon Float", dict(body=H("#e8607a", "#ff7a92", "#ffa0b2", "#ffc0cc"), spots=H("#1a6a1a", "#2a9a2a"), tube=H("#1a7a2a", "#30a840"))),
         "snow": ("Snow Giraffe", dict(body=H("#c8d0dc", "#e4eaf2", "#f4f8fc", "#ffffff"), spots=H("#5a6a88", "#7a8aaa"), tube=H("#d06000", "#ff8a10"))),
+    },
+    "jackonda": {
+        "moonlit": ("Moonlit", dict(head=H("#04061a", "#080c2a", "#0c1238"), body=H("#0c1640", "#16245e", "#2a3e8a", "#4a62b4"), pumpkin=H("#3e4c70", "#5a6a90", "#7a8aae", "#aebcdc"))),
+        "poison": ("Poison Patch", dict(head=H("#060408", "#0c0a10", "#141018"), body=H("#1a5a00", "#2a8a00", "#50c010", "#90f040"), pumpkin=H("#2a0a40", "#3a0e58", "#5a1a80", "#8a34b8"))),
+        "harvest": ("Harvest Gold", dict(head=H("#1e0408", "#2e060c", "#3a0810"), body=H("#4a0a10", "#6a1018", "#901a24", "#b8303a"), pumpkin=H("#8a5a00", "#a87400", "#c89418", "#f4c430"))),
     },
 }
 

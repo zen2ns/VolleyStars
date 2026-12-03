@@ -997,8 +997,10 @@ function abilityFx(side, team, pos) {
     case "venomSpike": playSprite("puff_toxic", h.x, h.y + 4); streaks(h.x, h.y + 6, "#9dff5a", 8, 5); break;
     case "tidalSet": playSprite("puff_tidal", f.x, f.y, { anchor: "bottom" }); ripple(f.x, f.y, "#4fc3ff", 14); break;
     case "sneakySeed": playSprite("puff_seed", h.x, h.y + 4); break;
+    case "tripleLantern":
     case "lanternSet": {
       playSprite("puff_lantern", h.x, h.y + 4);
+      if (c.active.id === "tripleLantern") { playSprite("puff_lantern", h.x - 3, h.y + 2); playSprite("puff_lantern", h.x + 3, h.y + 2); }
       // the other team's front row gets spooked: little purple ghost flames over each blocker
       const oSide = other(side), O = teamOf(oSide);
       Rules.FRONT.forEach((bp) => {
@@ -1362,9 +1364,9 @@ function ultFx(side, u) {
 
 // ---------- abilities (player) ----------
 const ARMABLE = ["fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "tidalSet", "lanternSet", "sneakySeed", "joltSet", "thunderSet", "headbutt",
-  "frostfireSet", "undertowSet", "groundPound", "blitzKick", "haymaker", "updraftSet", "crystalLash", "shardStorm", "tubeBounce"];
-const SPIKE_ABILITIES = ["fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "groundPound", "blitzKick", "haymaker", "crystalLash", "shardStorm", "tubeBounce"];
-const SET_ABILITIES = ["tidalSet", "lanternSet", "joltSet", "thunderSet", "frostfireSet", "undertowSet", "updraftSet"];
+  "frostfireSet", "undertowSet", "groundPound", "blitzKick", "haymaker", "updraftSet", "crystalLash", "shardStorm", "tubeBounce", "tripleLantern"];
+const SPIKE_ABILITIES = ["fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "groundPound", "blitzKick", "haymaker", "crystalLash", "shardStorm", "tubeBounce", "tripleLantern"];
+const SET_ABILITIES = ["tidalSet", "lanternSet", "joltSet", "thunderSet", "frostfireSet", "undertowSet", "updraftSet", "tripleLantern"];
 
 function abilityCtx() {
   const p = M && M.pending;
@@ -1789,7 +1791,7 @@ async function matchLoop(token) {
   }
 }
 
-const FX_OF = { updraftSet: "fire", shardStorm: "shadow", fireball: "fire", shadowStrike: "shadow", tidalSet: "tidal", sneakySeed: "seed", venomSpike: "toxic", lanternSet: "lantern", eruption: "fire", magmaSpit: "fire", joltSet: "volt", thunderSet: "volt", frostfireSet: "fire", undertowSet: "tidal" };
+const FX_OF = { tripleLantern: "lantern", updraftSet: "fire", shardStorm: "shadow", fireball: "fire", shadowStrike: "shadow", tidalSet: "tidal", sneakySeed: "seed", venomSpike: "toxic", lanternSet: "lantern", eruption: "fire", magmaSpit: "fire", joltSet: "volt", thunderSet: "volt", frostfireSet: "fire", undertowSet: "tidal" };
 
 // Plays one rally. Returns { winner, reason }.
 async function playRally() {
@@ -2084,7 +2086,7 @@ async function playRally() {
     }
     if (action.special) {
       Rules.useAbility(T, holder);
-      Sound.play({ fireball: "fire", eruption: "fire", magmaSpit: "fire", tidalSet: "water", venomSpike: "poison", lanternSet: "spook", hornWall: "shield", blitzKick: "whoosh", haymaker: "block", updraftSet: "fire", crystalLash: "whoosh", shardStorm: "whoosh", tubeBounce: "whoosh" }[action.special] || "ability");
+      Sound.play({ fireball: "fire", eruption: "fire", magmaSpit: "fire", tidalSet: "water", venomSpike: "poison", lanternSet: "spook", tripleLantern: "spook", hornWall: "shield", blitzKick: "whoosh", haymaker: "block", updraftSet: "fire", crystalLash: "whoosh", shardStorm: "whoosh", tubeBounce: "whoosh" }[action.special] || "ability");
       abilityFx(side, T, holder);
       setBallFx([...M.fx, FX_OF[action.special]]);
       if (action.special !== "sneakySeed") swing(side, 1, holder);
@@ -2108,6 +2110,7 @@ async function playRally() {
       }
       popPassives(side, holder, p.passives);
       if (action.special === "lanternSet") swing(side, 2, holder);
+      if (action.special === "tripleLantern") swing(side, 3, holder);
       swing(side, Rules.comboGain(asSet ? "set" : "pass", p.quality), holder, p.quality >= 80 && !action.special ? (asSet ? "Perfect set!" : "Perfect pass!") : null);
       if (!asSet && hc.passive.id === "tailwind") swing(side, 1, holder, "Tailwind");
       if (asSet && hc.passive.id === "static") swing(side, 1, holder, "Static");

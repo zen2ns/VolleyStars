@@ -30,7 +30,8 @@ const CONFIG = {
   rockShell: 1.2,
   razorEdge: 0.93,           // Obsiblade: diggers read its spikes this much worse
   shardStorm: 1.15,
-  longNeck: 0.85,            // Ringraff: blockers facing its spikes
+  longNeck: 0.85,
+  hauntedCoils: 6,           // Jackonda: set quality bonus            // Ringraff: blockers facing its spikes
   tubeBounce: { power: 1.15, dig: 0.95 }, // Ringraff's Tube Bounce          // Obsiblade's Shard Storm: unblockable and this much stronger            // Amethrax: digs spikes this much better
   wind: { hardCombo: 2, hardPower: 85, bigCombo: 4, bigPower: 110 }, // what counts as a tiring spike
 
@@ -214,6 +215,7 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "tubeBounce":
     case "shadowStrike": return holding && ctx.canSpike;
     case "lanternSet":
+    case "tripleLantern":
     case "joltSet":
     case "thunderSet":
     case "frostfireSet":
@@ -418,7 +420,7 @@ Rules.shankChance = (team, pos, power, kind, aimMult = 1) => {
 };
 
 function farPenalty(team, c, from, to) {
-  if (c.passive.id === "longBody") return 0;
+  if (c.passive.id === "longBody" || c.passive.id === "hauntedCoils") return 0;
   const d = Rules.dist(team.side, from, to);
   return Math.max(0, (d - 1) * 14 * (1 - Rules.eff(team, c, "str") / 130));
 }
@@ -450,11 +452,14 @@ Rules.set = (team, from, to, inQ, tidal = false, lantern = false, special = null
   if (special === "updraftSet") { team.buffs.updraft = true; return { quality: 100, passives: thawed ? ["Warm Feathers"] : [] }; }
   if (special === "undertowSet") team.buffs.undertow = true; // their block goes up late
   if (tidal) { team.buffs.tidal = true; return { quality: 100, passives: [] }; }
+  if (special === "tripleLantern") { team.buffs.spooked = true; return { quality: 100, passives: [] }; } // Jackonda
   if (lantern) team.buffs.spooked = true; // the other team's blockers are too scared to block
   const passives = thawed ? ["Warm Feathers"] : [];
   if (c.passive.id === "longBody" && Rules.dist(team.side, from, to) > 1) passives.push("Long Body");
+  const coils = c.passive.id === "hauntedCoils";
   const cls = Rules.has(c, "setter") ? CONFIG.classBonus : CONFIG.classPenalty;
   let q = (inQ * 0.4 + Rules.eff(team, c, "ctrl") * 0.6) * cls - farPenalty(team, c, from, to);
+  if (coils) q += CONFIG.hauntedCoils;
   if (!Rules.isFront(from)) {
     if (c.passive.id === "flowingSets") { q += 8; passives.push("Flowing Sets"); }
     else q += CONFIG.backRowSetAdjust;
@@ -823,7 +828,7 @@ AI.decide = (team, opp, holder, touch, inIsSet, inQ, combo, smart) => {
       if (sc > bestScore) { bestScore = sc; best = p; }
     });
   }
-  const setAbility = ["tidalSet", "lanternSet", "joltSet", "thunderSet", "frostfireSet", "undertowSet", "updraftSet"].includes(c.active.id) && Rules.abilityReady(team, holder, ctx) && Math.random() < smart;
+  const setAbility = ["tidalSet", "lanternSet", "joltSet", "thunderSet", "frostfireSet", "undertowSet", "updraftSet", "tripleLantern"].includes(c.active.id) && Rules.abilityReady(team, holder, ctx) && Math.random() < smart;
   return { type: "set", target: best, special: setAbility ? c.active.id : null };
 };
 
