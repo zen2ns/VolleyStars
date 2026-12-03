@@ -661,7 +661,7 @@ function updateStatus() {
       const buffOn = (["thornWall", "cactusCover", "leapBlock", "hornWall", "greatWall", "bubblePass", "slipstream", "splashGuard",
         "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings", "iceFloe"].includes(c.active.id) && mine);
       const buffFlame = { hornWall: "flame_gold", greatWall: "flame_gold", bubblePass: "flame_tidal", slipstream: "flame_tidal", splashGuard: "flame_tidal",
-        highTide: "flame_tidal", coldSnap: "flame_tidal", snowdrift: "flame_tidal", glacier: "flame_tidal", hypnoticWings: "flame_lantern", iceFloe: "flame_tidal" }[c.active.id] // (the ice flame only ever means Chilled) || "flame_seed";
+        highTide: "flame_tidal", coldSnap: "flame_gold", snowdrift: "flame_gold", glacier: "flame_gold", hypnoticWings: "flame_lantern", iceFloe: "flame_gold" }[c.active.id] // (a blue flame only ever means Chilled) || "flame_seed";
       const badge = c.burn > 0 ? "flame_fire" : c.poison > 0 ? "flame_toxic" : c.chill > 0 ? "flame_ice" : buffOn ? buffFlame : null;
       setBadge(el, badge);
       el.classList.toggle("recovering", !!c.recovering);
