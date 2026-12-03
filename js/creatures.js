@@ -274,7 +274,7 @@ const CREATURES = [
     tags: ["ice", "water", "beast"],
     str: 62, ctrl: 60, def: 84, per: 70,
     passive: { id: "blubberBounce", name: "Blubber Bounce", text: "Spikes bounce off its blubber: the harder the spike, the better it digs it." },
-    active: { id: "iceFloe", name: "Ice Floe", text: "For this rally, your team can't shank: every dig stays up, even the bad ones." },
+    active: { id: "iceFloe", name: "Ice Floe", cooldown: 6, text: "For this rally, the first dig your team would shank lands on a floe of ice and stays up (as a weak pass). Long cooldown: 6 rallies." },
   },
   {
     id: "frillet", name: "Frillet", looks: ["assets/creatures/frillet.png"],

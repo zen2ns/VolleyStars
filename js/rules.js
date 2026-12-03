@@ -306,13 +306,13 @@ Rules.digBoostReady = (team, pos, ctx) => {
 Rules.digBoost = (team, pos, q) => {
   const c = team.at[pos];
   const nq = Rules.clamp(Rules.DIG_BOOST[c.active.id].q(q), 0, 100);
-  c.cooldown = ABILITY_COOLDOWN;
+  c.cooldown = c.active.cooldown || ABILITY_COOLDOWN; // some abilities set a longer wait
   team.buffs[c.active.id] = true;
   return Math.max(q, nq);
 };
 Rules.useAbility = (team, pos) => {
   const c = team.at[pos];
-  c.cooldown = ABILITY_COOLDOWN;
+  c.cooldown = c.active.cooldown || ABILITY_COOLDOWN; // some abilities set a longer wait
   if (Rules.BUFF_ABILITIES.includes(c.active.id)) team.buffs[c.active.id] = true;
 };
 
@@ -400,7 +400,9 @@ function receiveBall(team, pos, power, kind, aimMult) {
   if (c.passive.id === "blubberBounce" && kind === "spike" && power > CONFIG.blubberBounce.from) { // Blubrus
     quality += (power - CONFIG.blubberBounce.from) * CONFIG.blubberBounce.per; passives.push("Blubber Bounce");
   }
-  if (quality < CONFIG.errorBelow && team.buffs.iceFloe) { quality = CONFIG.errorBelow + 5; passives.push("Ice Floe!"); } // nobody shanks this rally
+  if (quality < CONFIG.errorBelow && team.buffs.iceFloe) { // saves the first shank this rally, then melts
+    quality = CONFIG.errorBelow + 5; team.buffs.iceFloe = false; passives.push("Ice Floe!");
+  }
   if (quality < CONFIG.errorBelow) {
     const feliPos = Rules.POSITIONS.find((p) => team.at[p].passive.id === "nineLives");
     if (feliPos && !team.nineLivesUsed) {
