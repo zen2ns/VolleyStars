@@ -277,6 +277,16 @@ const CREATURES = [
     active: { id: "iceFloe", name: "Ice Floe", cooldown: 6, text: "For this rally, the first dig your team would shank lands on a floe of ice and stays up (as a weak pass). Long cooldown: 6 rallies." },
   },
   {
+    id: "hamflap", name: "Hamflap", looks: ["assets/creatures/hamflap.png"],
+    recolors: [{ id: "gold", name: "Lucky Gold", img: "assets/creatures/recolors/hamflap_gold.png" }, { id: "truffle", name: "Truffle Hog", img: "assets/creatures/recolors/hamflap_truffle.png" }, { id: "candy", name: "Cotton Candy", img: "assets/creatures/recolors/hamflap_candy.png" }], faces: "right",
+    classes: ["setter"],
+    rank: "C",
+    tags: ["beast", "bird"],
+    str: 50, ctrl: 76, def: 55, per: 62,
+    passive: { id: "pigsFly", name: "When Pigs Fly", text: "Every now and then, by pure luck, one of its sets comes out perfect." },
+    active: { id: "bigSqueal", name: "Big Squeal", cooldown: 4, text: "Use any time: an ear-splitting squeal that swings momentum 3 your way. Cooldown: 4 rallies." },
+  },
+  {
     id: "frillet", name: "Frillet", looks: ["assets/creatures/frillet.png"],
     recolors: [{ id: "bog", name: "Bog", img: "assets/creatures/recolors/frillet_bog.png" }, { id: "lava", name: "Lava Newt", img: "assets/creatures/recolors/frillet_lava.png" }, { id: "ghost", name: "Ghost Newt", img: "assets/creatures/recolors/frillet_ghost.png" }],
     rank: "D",

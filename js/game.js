@@ -1035,6 +1035,15 @@ function abilityFx(side, team, pos) {
       flash("#fff27a"); courtShake("s"); break;
     case "headbutt": playSprite("puff_gold", h.x, h.y + 6); courtShake("s"); break;
     case "frostfireSet": playSprite("puff_fire", h.x - 2, h.y + 4); playSprite("puff_ice", h.x + 2, h.y + 4); break;
+    case "bigSqueal": {
+      // the squeal itself is the effect: momentum swings right away, and the other team flinches
+      playSprite("puff_dust", h.x, h.y + 2); ripple(h.x, h.y, "#ff8ab0", 18); ripple(h.x, h.y, "#ffffff", 10);
+      courtShake("s");
+      const oSide = other(side), O = teamOf(oSide);
+      Rules.POSITIONS.forEach((op) => anim(O.at[op], "shake"));
+      swing(side, CONFIG.bigSqueal, pos, "Big Squeal!");
+      break;
+    }
     case "iceFloe":
       // a sheet of ice spreads under the whole team
       Rules.POSITIONS.forEach((p) => { const ff = feet(side, p); playSprite("puff_ice", ff.x, ff.y - 4); });

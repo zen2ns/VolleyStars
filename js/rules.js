@@ -33,6 +33,8 @@ const CONFIG = {
   longNeck: 0.85,
   hauntedCoils: 6,
   hypnoticWings: 0.6,
+  pigsFly: 0.12,             // Hamflap: chance any set is perfect
+  bigSqueal: 3,              // Hamflap: momentum swing
   blubberBounce: { from: 70, per: 0.35 }, // Blubrus: dig bonus per point of spike power above 70        // Papillon: the other team's block chance for the rally           // Jackonda: set quality bonus            // Ringraff: blockers facing its spikes
   tubeBounce: { power: 1.15, dig: 0.95 }, // Ringraff's Tube Bounce          // Obsiblade's Shard Storm: unblockable and this much stronger            // Amethrax: digs spikes this much better
   wind: { hardCombo: 2, hardPower: 85, bigCombo: 4, bigPower: 110 }, // what counts as a tiring spike
@@ -243,6 +245,7 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "glacier":      return !team.buffs.glacier;
     case "hypnoticWings": return !team.buffs.hypnoticWings;
     case "iceFloe":      return !team.buffs.iceFloe;
+    case "bigSqueal":    return true; // any time
   }
   return false;
 };
@@ -483,6 +486,7 @@ Rules.set = (team, from, to, inQ, tidal = false, lantern = false, special = null
   const sh = team.buffs.shaken || 0;
   if (sh) { q -= CONFIG.shake.setLoss[sh]; passives.push(CONFIG.shake.words[sh]); }
   q += Rules.rand(-10, 10);
+  if (c.passive.id === "pigsFly" && Rules.random() < CONFIG.pigsFly) { q = 100; passives.push("When Pigs Fly!"); } // Hamflap: pure luck
   if (c.passive.id === "softLanding" && q < CONFIG.errorBelow) { q = CONFIG.errorBelow; passives.push("Soft Landing"); } // never botches
   return { quality: Rules.clamp(q, 0, 100), error: q < CONFIG.errorBelow, passives };
 };
@@ -785,6 +789,7 @@ AI.preRally = (team, receivingServe, smart) => {
     if (["coldSnap", "snowdrift", "glacier"].includes(id) && !receivingServe && Math.random() < smart * 0.6) used.push(p);
     if (id === "hypnoticWings" && Math.random() < smart * 0.6) used.push(p);
     if (id === "iceFloe" && Math.random() < smart * 0.6) used.push(p);
+    if (id === "bigSqueal" && Math.random() < smart * 0.5) used.push(p);
   });
   used.forEach((p) => Rules.useAbility(team, p));
   return used;

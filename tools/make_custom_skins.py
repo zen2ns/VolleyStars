@@ -194,6 +194,11 @@ PARTS = {
         "hide":    [(44, 28, 25), (62, 39, 35), (78, 52, 46), (93, 64, 55)],
         "stripes": [(38, 198, 218), (128, 222, 234)],
     },
+    "hamflap": {
+        "body":   [(240, 98, 146), (244, 143, 177)],
+        "wings":  [(224, 224, 224), (255, 255, 255)],
+        "hooves": [(66, 66, 66), (97, 97, 97)],
+    },
 }
 
 SKINS = {
@@ -432,6 +437,11 @@ SKINS = {
         "arctic": ("Arctic", dict(hide=H("#7a8a9c", "#a4b2c2", "#c8d4e0", "#e4ecf4"), stripes=H("#1a4ab0", "#3a7ae0"))),
         "magma": ("Magma Walrus", dict(hide=H("#0c0a0c", "#181416", "#241e20", "#302628"), stripes=H("#ff5a00", "#ffc030"))),
         "aurora": ("Aurora", dict(hide=H("#060c24", "#0e1838", "#16224a", "#1e2e5e"), stripes="shimmer")),
+    },
+    "hamflap": {
+        "gold": ("Lucky Gold", dict(body=H("#d49a00", "#ffd040"), wings=H("#fff0b0", "#ffffff"), hooves=H("#8a5a00", "#b07a10"))),
+        "truffle": ("Truffle Hog", dict(body=H("#7a4a2a", "#a46a42"), wings=H("#e8dcc4", "#fff8ea"), hooves=H("#2a1a10", "#4a3020"))),
+        "candy": ("Cotton Candy", dict(body=H("#9a7ae0", "#c0a8ff"), wings=H("#ffc8e8", "#fff0fa"), hooves=H("#5a4a8a", "#7a68b0"))),
     },
 }
 
