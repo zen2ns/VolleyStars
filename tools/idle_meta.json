@@ -950,16 +950,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 13.333333333333334,
-"sheet": "assets/anim/creatures/recolors/rokanock_cobalt.png?v=243b35c6",
-"w": 83
-},
-"assets/creatures/recolors/rokanock_ivory.png": {
-"cols": 12,
-"h": 88,
-"ms": 33.333,
-"n": 72,
-"pad": 13.333333333333334,
-"sheet": "assets/anim/creatures/recolors/rokanock_ivory.png?v=280bdfbc",
+"sheet": "assets/anim/creatures/recolors/rokanock_cobalt.png?v=a308d6fa",
 "w": 83
 },
 "assets/creatures/recolors/rokanock_shadow.png": {
@@ -969,6 +960,15 @@
 "n": 72,
 "pad": 13.333333333333334,
 "sheet": "assets/anim/creatures/recolors/rokanock_shadow.png?v=a2182f76",
+"w": 83
+},
+"assets/creatures/recolors/rokanock_sunset.png": {
+"cols": 12,
+"h": 88,
+"ms": 33.333,
+"n": 72,
+"pad": 13.333333333333334,
+"sheet": "assets/anim/creatures/recolors/rokanock_sunset.png?v=e56df446",
 "w": 83
 },
 "assets/creatures/recolors/skippet_frost.png": {

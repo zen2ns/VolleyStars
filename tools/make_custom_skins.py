@@ -360,8 +360,12 @@ SKINS = {
         "moonstone": ("Moonstone", dict(rock=H("#4a4a62", "#5e5e78", "#62627c", "#74748e", "#787894", "#9a9ab4", "#b4b4cc", "#d2d2e4", "#f0f0fa"), face="shimmer", eyes=H("#7a1ab0", "#7a1ab0"))),
     },
     "rokanock": {
-        "cobalt": ("Cobalt Viper", dict(body=H("#1a3aa8", "#1a3aa8"), belly=H("#4a5a70", "#b8c8dc"), helmet=H("#141a2a", "#1c2438", "#2a3650"), flame=H("#00b0ff", "#70e0ff", "#d0f8ff"))),
-        "ivory": ("Ivory Cobra", dict(body=H("#ece4d0", "#ece4d0"), belly=H("#141214", "#3a3434"), helmet=H("#9a7000", "#b88800", "#e8b820"), flame=H("#d0001e", "#ff4a5a", "#ffa0a8"))),
+        # cobalt head fading down to a deep-sea tail
+        "cobalt": ("Cobalt Viper", dict(body={"fade": H("#3a7aff", "#1a4ad0", "#0e2a8a", "#08164a")}, belly=H("#4a6a8a", "#c8e4ff"),
+                                        helmet=H("#141a2a", "#1c2438", "#2a3650"), flame=H("#00b0ff", "#70e0ff", "#d0f8ff"))),
+        # magenta at the top melting into orange coils, like a desert sunset
+        "sunset": ("Sunset Serpent", dict(body={"fade": H("#c0206a", "#e0405a", "#f47a3a", "#ffb040")}, belly=H("#7a4a10", "#ffe08a"),
+                                          helmet=H("#2a1040", "#3e1a5a", "#5a2a7a"), flame=H("#ffd000", "#fff070", "#ffffff"))),
     },
     "aquero": {
         "koi": ("Koi", dict(body=H("#9a8a84", "#c4b8b0", "#ece4dc", "#d4c8c0", "#d6cac2", "#fffaf4"), fins=H("#c83a10", "#c83a10", "#ff8a3a"))),
@@ -455,6 +459,7 @@ def build(star, sid, pal):
     # for "tips" palettes: how far each pixel is from the middle of the Star (blade tips glow)
     pts = [(x, y) for y in range(im.height) for x in range(im.width) if px[x, y][3]]
     cx = sum(p[0] for p in pts) / len(pts); cy = sum(p[1] for p in pts) / len(pts)
+    top = min(p[1] for p in pts); bot = max(p[1] for p in pts)
     far = {}
     for x, y in pts:
         hit = lookup.get(px[x, y][:3])
@@ -466,7 +471,9 @@ def build(star, sid, pal):
             if not hit: continue
             part, t = hit
             p = pal[part]
-            if isinstance(p, dict) and "tips" in p:   # colour runs from the body out to the tips
+            if isinstance(p, dict) and "fade" in p:   # colour fades from the top of the Star to the bottom
+                c = ramp(p["fade"], 0.8 * (y - top) / max(1, bot - top) + 0.2 * t)
+            elif isinstance(p, dict) and "tips" in p:   # colour runs from the body out to the tips
                 d = math.hypot(x - cx, y - cy) / far[part]
                 c = ramp(p["tips"], 0.7 * d ** 1.3 + 0.3 * t)
             elif p == "shimmer":

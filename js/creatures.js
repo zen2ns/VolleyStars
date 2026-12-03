@@ -198,7 +198,7 @@ const CREATURES = [
   },
   {
     id: "rokanock", name: "Rokanock", looks: ["assets/creatures/rokanock.png"],
-    recolors: [{ id: "shadow", name: "Shadow", img: "assets/creatures/recolors/rokanock_shadow.png" }, { id: "cobalt", name: "Cobalt Viper", img: "assets/creatures/recolors/rokanock_cobalt.png" }, { id: "ivory", name: "Ivory Cobra", img: "assets/creatures/recolors/rokanock_ivory.png" }], faces: "right",
+    recolors: [{ id: "shadow", name: "Shadow", img: "assets/creatures/recolors/rokanock_shadow.png" }, { id: "cobalt", name: "Cobalt Viper", img: "assets/creatures/recolors/rokanock_cobalt.png" }, { id: "sunset", name: "Sunset Serpent", img: "assets/creatures/recolors/rokanock_sunset.png" }], faces: "right",
     rank: "B",
     tags: ["fire", "rock"],
     classes: ["spiker"],
