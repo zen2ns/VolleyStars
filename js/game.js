@@ -657,9 +657,9 @@ function updateStatus() {
       el.classList.toggle("poisoned", c.poison > 0);
       // a little pixel flame over the head shows buffs and poison (green glow only ever means "pass here")
       const buffOn = (["thornWall", "cactusCover", "leapBlock", "hornWall", "greatWall", "bubblePass", "slipstream", "splashGuard",
-        "highTide", "coldSnap", "snowdrift", "glacier"].includes(c.active.id) && !!T.buffs[c.active.id]);
+        "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings"].includes(c.active.id) && !!T.buffs[c.active.id]);
       const buffFlame = { hornWall: "flame_gold", greatWall: "flame_gold", bubblePass: "flame_tidal", slipstream: "flame_tidal", splashGuard: "flame_tidal",
-        highTide: "flame_tidal", coldSnap: "flame_ice", snowdrift: "flame_ice", glacier: "flame_ice" }[c.active.id] || "flame_seed";
+        highTide: "flame_tidal", coldSnap: "flame_ice", snowdrift: "flame_ice", glacier: "flame_ice", hypnoticWings: "flame_lantern" }[c.active.id] || "flame_seed";
       const badge = c.burn > 0 ? "flame_fire" : c.poison > 0 ? "flame_toxic" : c.chill > 0 ? "flame_ice" : buffOn ? buffFlame : null;
       setBadge(el, badge);
       el.classList.toggle("recovering", !!c.recovering);
@@ -1033,6 +1033,13 @@ function abilityFx(side, team, pos) {
       flash("#fff27a"); courtShake("s"); break;
     case "headbutt": playSprite("puff_gold", h.x, h.y + 6); courtShake("s"); break;
     case "frostfireSet": playSprite("puff_fire", h.x - 2, h.y + 4); playSprite("puff_ice", h.x + 2, h.y + 4); break;
+    case "hypnoticWings": {
+      playSprite("puff_ghost", h.x, h.y + 2); ripple(f.x, f.y, "#ff7a3a", 14);
+      // swirly dazzle over each of the other team's front-row blockers
+      const oSide = other(side), O = teamOf(oSide);
+      Rules.FRONT.forEach((bp) => { anim(O.at[bp], "shake"); pop(oSide, bp, "Mesmerized!", "bad"); const g = headPt(oSide, bp); playSprite("puff_dust", g.x, g.y + 4); });
+      break;
+    }
     case "undertowSet": playSprite("puff_tidal", h.x, h.y + 4); streaks(h.x, h.y + 6, "#4fc3ff", 8, 5); break;
     case "groundPound": playSprite("puff_dust", f.x, f.y, { anchor: "bottom" }); ripple(f.x, f.y, "#c9a56a", 14); courtShake("s"); break;
     case "updraftSet": playSprite("puff_fire", h.x, h.y + 4); streaks(h.x, h.y - 2, "#ff8a3a", 10, 6); streaks(h.x, h.y - 6, "#ffd24a", 6, 4); break;

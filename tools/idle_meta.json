@@ -188,6 +188,15 @@
 "sheet": "assets/anim/creatures/obsision.png?v=2698ddda",
 "w": 84
 },
+"assets/creatures/papillon.png": {
+"cols": 12,
+"h": 70,
+"ms": 33.333,
+"n": 72,
+"pad": 10.5,
+"sheet": "assets/anim/creatures/papillon.png?v=ef4ad6bd",
+"w": 64
+},
 "assets/creatures/punchimp.png": {
 "cols": 12,
 "h": 202,
@@ -763,6 +772,33 @@
 "pad": 14.333333333333334,
 "sheet": "assets/anim/creatures/recolors/obsision_spectral.png?v=e1a4fcf8",
 "w": 84
+},
+"assets/creatures/recolors/papillon_luna.png": {
+"cols": 12,
+"h": 70,
+"ms": 33.333,
+"n": 72,
+"pad": 10.5,
+"sheet": "assets/anim/creatures/recolors/papillon_luna.png?v=562307d1",
+"w": 64
+},
+"assets/creatures/recolors/papillon_morpho.png": {
+"cols": 12,
+"h": 70,
+"ms": 33.333,
+"n": 72,
+"pad": 10.5,
+"sheet": "assets/anim/creatures/recolors/papillon_morpho.png?v=afcf5d26",
+"w": 64
+},
+"assets/creatures/recolors/papillon_rose.png": {
+"cols": 12,
+"h": 70,
+"ms": 33.333,
+"n": 72,
+"pad": 10.5,
+"sheet": "assets/anim/creatures/recolors/papillon_rose.png?v=75f4dc65",
+"w": 64
 },
 "assets/creatures/recolors/punchimp_lava.png": {
 "cols": 12,

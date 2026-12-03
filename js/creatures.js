@@ -257,6 +257,16 @@ const CREATURES = [
     active: { id: "tripleLantern", name: "Triple Lantern Set", text: "A perfect set lit by three lanterns: the other team's blockers are too scared to block the next spike, and momentum swings very hard your way." },
   },
   {
+    id: "papillon", name: "Papillon", looks: ["assets/creatures/papillon.png"],
+    recolors: [{ id: "morpho", name: "Blue Morpho", img: "assets/creatures/recolors/papillon_morpho.png" }, { id: "luna", name: "Luna Moth", img: "assets/creatures/recolors/papillon_luna.png" }, { id: "rose", name: "Rosewing", img: "assets/creatures/recolors/papillon_rose.png" }],
+    classes: ["setter"],
+    rank: "D",
+    tags: ["bug"],
+    str: 44, ctrl: 70, def: 45, per: 58,
+    passive: { id: "softLanding", name: "Soft Landing", text: "Its sets always float down gently: it never botches a set." },
+    active: { id: "hypnoticWings", name: "Hypnotic Wings", text: "Use before a rally: its wing patterns mesmerize the other team's blockers, who block much worse for the whole rally." },
+  },
+  {
     id: "frillet", name: "Frillet", looks: ["assets/creatures/frillet.png"],
     recolors: [{ id: "bog", name: "Bog", img: "assets/creatures/recolors/frillet_bog.png" }, { id: "lava", name: "Lava Newt", img: "assets/creatures/recolors/frillet_lava.png" }, { id: "ghost", name: "Ghost Newt", img: "assets/creatures/recolors/frillet_ghost.png" }],
     rank: "D",

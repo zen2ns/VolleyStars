@@ -185,6 +185,11 @@ PARTS = {
         "body":    [(13, 83, 2), (5, 111, 0), (37, 155, 36), (66, 189, 65)],
         "pumpkin": [(151, 45, 13), (191, 54, 12), (184, 77, 44), (255, 112, 67)],
     },
+    "papillon": {
+        "frame": [(44, 44, 44), (66, 66, 66)],
+        "body":  [(97, 97, 97), (117, 117, 117)],
+        "wing":  [(191, 54, 12), (230, 74, 25)],
+    },
 }
 
 SKINS = {
@@ -404,6 +409,11 @@ SKINS = {
         "moonlit": ("Moonlit", dict(head=H("#04061a", "#080c2a", "#0c1238"), body=H("#0c1640", "#16245e", "#2a3e8a", "#4a62b4"), pumpkin=H("#3e4c70", "#5a6a90", "#7a8aae", "#aebcdc"))),
         "poison": ("Poison Patch", dict(head=H("#060408", "#0c0a10", "#141018"), body=H("#1a5a00", "#2a8a00", "#50c010", "#90f040"), pumpkin=H("#2a0a40", "#3a0e58", "#5a1a80", "#8a34b8"))),
         "harvest": ("Harvest Gold", dict(head=H("#1e0408", "#2e060c", "#3a0810"), body=H("#4a0a10", "#6a1018", "#901a24", "#b8303a"), pumpkin=H("#8a5a00", "#a87400", "#c89418", "#f4c430"))),
+    },
+    "papillon": {
+        "morpho": ("Blue Morpho", dict(frame=H("#0a0c14", "#161a28"), body=H("#1e2640", "#2e3a5e"), wing=H("#0a5ad8", "#20a8ff"))),
+        "luna": ("Luna Moth", dict(frame=H("#6a5a8a", "#8a78ac"), body=H("#e4e0d0", "#f6f4ea"), wing=H("#6ac89a", "#a8f0c8"))),
+        "rose": ("Rosewing", dict(frame=H("#c8b8c4", "#e8dce4"), body=H("#8a5a78", "#a8708e"), wing=H("#d0307a", "#ff6aa8"))),
     },
 }
 

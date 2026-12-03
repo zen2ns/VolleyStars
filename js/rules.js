@@ -31,7 +31,8 @@ const CONFIG = {
   razorEdge: 0.93,           // Obsiblade: diggers read its spikes this much worse
   shardStorm: 1.15,
   longNeck: 0.85,
-  hauntedCoils: 6,           // Jackonda: set quality bonus            // Ringraff: blockers facing its spikes
+  hauntedCoils: 6,
+  hypnoticWings: 0.6,        // Papillon: the other team's block chance for the rally           // Jackonda: set quality bonus            // Ringraff: blockers facing its spikes
   tubeBounce: { power: 1.15, dig: 0.95 }, // Ringraff's Tube Bounce          // Obsiblade's Shard Storm: unblockable and this much stronger            // Amethrax: digs spikes this much better
   wind: { hardCombo: 2, hardPower: 85, bigCombo: 4, bigPower: 110 }, // what counts as a tiring spike
 
@@ -237,11 +238,12 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "coldSnap":     return !team.buffs.coldSnap;
     case "snowdrift":    return !team.buffs.snowdrift;
     case "glacier":      return !team.buffs.glacier;
+    case "hypnoticWings": return !team.buffs.hypnoticWings;
   }
   return false;
 };
 Rules.BUFF_ABILITIES = ["hornWall", "thornWall", "stampede", "cactusCover", "leapBlock", "greatWall", "bubblePass", "slipstream", "splashGuard",
-  "highTide", "coldSnap", "snowdrift", "glacier"];
+  "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings"];
 const STEADY = ["steadyHooves", "frillyFins"];
 
 // Splash Guard: the next spike into Frillet's row loses 25% power (returns the new power)
@@ -468,6 +470,7 @@ Rules.set = (team, from, to, inQ, tidal = false, lantern = false, special = null
   const sh = team.buffs.shaken || 0;
   if (sh) { q -= CONFIG.shake.setLoss[sh]; passives.push(CONFIG.shake.words[sh]); }
   q += Rules.rand(-10, 10);
+  if (c.passive.id === "softLanding" && q < CONFIG.errorBelow) { q = CONFIG.errorBelow; passives.push("Soft Landing"); } // never botches
   return { quality: Rules.clamp(q, 0, 100), error: q < CONFIG.errorBelow, passives };
 };
 
@@ -561,6 +564,7 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power) => {
     if (fortress) chance = Math.max(chance * 1.25, 0.55);
     if (atk.nuke) chance *= 0.5;
     if (atk.buffs.undertow) chance *= 0.5; // Lochlo's Undertow Set
+    if (atk.buffs.hypnoticWings) chance *= CONFIG.hypnoticWings; // Papillon: blockers mesmerized
     out.push({ pos: bp, chance: Math.min(fortress ? 0.9 : CONFIG.blockCap, chance * weight), leap });
   });
   return out;
@@ -766,6 +770,7 @@ AI.preRally = (team, receivingServe, smart) => {
     if (id === "splashGuard" && !receivingServe && Math.random() < smart * 0.6) used.push(p);
     if (id === "highTide" && Math.random() < smart * 0.6) used.push(p);
     if (["coldSnap", "snowdrift", "glacier"].includes(id) && !receivingServe && Math.random() < smart * 0.6) used.push(p);
+    if (id === "hypnoticWings" && Math.random() < smart * 0.6) used.push(p);
   });
   used.forEach((p) => Rules.useAbility(team, p));
   return used;
