@@ -32,6 +32,7 @@ TAU = 2 * math.pi
 # A = rise (fraction of height), S = sway (fraction of width)
 # flame: pixels that flicker (component numbers, biggest = 0, or a colour rule)
 # glow:  pixels that pulse brighter (colour rule)
+# tail:  the end of the sprite on one side swishes up and down (start = fraction of width where it begins)
 RIGS = {
     "embake":      dict(kind="serpent", A=0.035, S=0.045, flame=[1]),
     "obsision":    dict(kind="pieces", A=0.03, S=0.012),
@@ -65,7 +66,7 @@ RIGS = {
     "punchimp":    dict(kind="breathe", A=0.03, S=0.015),
     "flarrow":     dict(kind="float", A=0.035, S=0.012),
     "amethrax":    dict(kind="breathe", A=0.028, S=0.014),
-    "jackonda":    dict(kind="serpent", A=0.03, S=0.035),
+    "jackonda":    dict(kind="serpent", A=0.03, S=0.035, tail=dict(side="right", start=0.8, A=0.07)),  # tail tip swishes
     "ringraff":    dict(kind="breathe", A=0.03, S=0.02, sway_seam=0.55),
     "obsiblade":   dict(kind="pieces", A=0.03, S=0.018, main_breathe=dict(A=0.02, S=0.01)),  # body planted and breathing, shards drift
 }
@@ -334,6 +335,22 @@ class Rig:
                     out[y, :sx] = row[-sx:]
                 else:
                     out[y] = row
+        # tail: columns past `start` swing up and down, more toward the tip, with a wave running out to it
+        tl = self.cfg.get("tail")
+        if tl:
+            x0 = self.left + tl["start"] * self.wid
+            amp = MOTION * tl["A"] * self.hgt
+            moved = np.zeros_like(out)
+            for x in range(self.W):
+                f = (x - x0) / max(1, self.right - x0) if tl["side"] == "right" else (x0 - x) / max(1, x0 - self.left)
+                if f <= 0:
+                    moved[:, x] = out[:, x]; continue
+                w = smooth(min(1.0, f))
+                dy = int(round(amp * w * w * math.sin(t - 1.2 * w)))
+                if dy > 0: moved[dy:, x] = out[:-dy, x]
+                elif dy < 0: moved[:dy, x] = out[-dy:, x]
+                else: moved[:, x] = out[:, x]
+            out = moved
         # flames flicker on top, carried along with the body. Drawn by looking up where each
         # pixel came from (inverse mapping) so the flame never tears or leaves holes.
         if self.flame.any():
