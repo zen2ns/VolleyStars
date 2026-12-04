@@ -1671,7 +1671,10 @@ function onCreatureClick(side, c) {
   let action = null;
   if (p.blockChoice) {
     if (side === "player" && el.classList.contains("pick-block")) action = { type: "block", target: pos };
-  } else if (p.serve && side === "cpu") action = { type: "serve", target: pos };
+  } else if (p.serve && side === "cpu") {
+    // only the highlighted Stars can be served at (each serve type has its own allowed targets)
+    if (Rules.serveTargets(p.serveType).includes(pos)) action = { type: "serve", target: pos };
+  }
   else if (side === "player" && el.classList.contains("pick-mate")) {
     const special = M.armed && SET_ABILITIES.includes(M.armed.id) ? M.armed.id : null;
     action = { type: p.touch === 1 ? "bump" : "set", target: pos, special };
