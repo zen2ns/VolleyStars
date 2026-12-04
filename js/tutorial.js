@@ -220,7 +220,7 @@ const Tutorial = (() => {
     }
     return lesson("set",
       `Now <b>set</b> it up for a hitter. The <b class="tut-green">brightest green</b> Stars are spikers ready to hit.
-        Spikers in the <b>front row</b> (next to the net) hit hardest.`,
+        Spikers in the <b>front row</b> (next to the net) hit hardest. Faintly glowing Stars can spike too, just weaker.`,
       `Set up a spiker.`, (first) => [".crt.pick-mate", ...(first ? [] : [".crt.pick-opp"]), ...a, ...free]);
   }
 

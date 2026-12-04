@@ -12,7 +12,7 @@
 //  Classes: "receiver", "setter", "spiker". A creature can have more than one.
 //  tags: themes used by Story coaches to pick their teams (e.g. a beach coach asks for
 //    "water"/"beach" Stars). Any words work; give new Stars a few so they show up in Story.
-//  Only spikers can spike. Setters set better. Receivers receive better.
+//  Any Star can spike a set ball, but Spikers hit hardest (others are 18% weaker). Setters set better. Receivers receive better.
 //
 //  The ability "id"s connect to code in js/rules.js, so change the names and
 //  descriptions freely, but keep the ids the same unless you ask for new abilities.

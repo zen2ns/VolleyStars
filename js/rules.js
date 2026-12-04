@@ -531,6 +531,8 @@ Rules.spikeBasePower = (atk, fromPos, inQ, combo, special) => {
   if (atk.buffs.updraft) power *= Rules.isFront(fromPos) ? CONFIG.updraft : 1; // Updraft Set: stronger, and no back-row penalty
   else if (!Rules.isFront(fromPos)) power *= c.passive.id === "ironFists" ? CONFIG.ironFistsBack : CONFIG.backRowSpikeMult; // Iron Fists: smaller back-row penalty
   if (c.winded > 0) power *= CONFIG.windedMult;
+  // anyone can spike a set ball, but Setters and Receivers hit weaker (same penalty as playing any role off-class)
+  if (!Rules.has(c, "spiker") && special !== "headbutt") power *= CONFIG.classPenalty;
   if (special === "fireball") power *= 1.35;
   if (special === "venomSpike" || special === "magmaSpit") power *= 1.1;
   if (special === "eruption") power *= 1.6;
@@ -810,7 +812,7 @@ AI.preRally = (team, receivingServe, smart) => {
 AI.decide = (team, opp, holder, touch, inIsSet, inQ, combo, smart) => {
   const c = team.at[holder];
   const mates = Rules.POSITIONS.filter((p) => p !== holder && !team.at[p].recovering);
-  const ctx = { holderPos: holder, touch, canSpike: inIsSet && Rules.has(c, "spiker") };
+  const ctx = { holderPos: holder, touch, canSpike: inIsSet }; // any Star can spike a set ball
 
   // An Iron Fortress is up: a smart attacker free balls instead of spiking into it
   if (ctx.canSpike && opp.buffs.fortress && Math.random() < smart * 0.85) {
@@ -828,7 +830,8 @@ AI.decide = (team, opp, holder, touch, inIsSet, inQ, combo, smart) => {
   // Strategic early send-over: if every spiker is winded, don't waste a set on a tired
   // hitter. Send a free ball now and give them a rally to rest. (Smarter CPUs do this.)
   const spikersAll = mates.filter((p) => Rules.has(team.at[p], "spiker"));
-  if (spikersAll.length && spikersAll.every((p) => team.at[p].winded > 0) && Math.random() < smart) {
+  const strongOthers = mates.filter((p) => !Rules.has(team.at[p], "spiker") && team.at[p].str >= 70 && team.at[p].winded === 0);
+  if (spikersAll.length && spikersAll.every((p) => team.at[p].winded > 0) && !strongOthers.length && Math.random() < smart) {
     return { type: "free", target: AI.easyTarget(opp, smart, 40) };
   }
   if (touch === 1) {
@@ -850,18 +853,26 @@ AI.decide = (team, opp, holder, touch, inIsSet, inQ, combo, smart) => {
   if (c.active.id === "sneakySeed" && Rules.abilityReady(team, holder, ctx) && Math.random() < 0.3 * smart) {
     return { type: "sneaky", target: AI.easyTarget(opp, smart, 60), special: "sneakySeed" };
   }
+  // Who to set: mostly the Spikers, but any Star can spike a set ball (off-class hitters are weaker).
+  // A strong Receiver or Setter is a real option now and then, and more so when the Spikers are tired.
   const spikers = mates.filter((p) => Rules.has(team.at[p], "spiker"));
-  if (!spikers.length) return { type: "free", target: AI.easyTarget(opp, smart, 40) };
-  let best = spikers[Math.floor(Math.random() * spikers.length)];
-  if (Math.random() < smart) {
+  const hitters = mates.filter((p) => !team.at[p].winded || Rules.has(team.at[p], "spiker"));
+  if (!hitters.length) return { type: "free", target: AI.easyTarget(opp, smart, 40) };
+  let best = (spikers.length ? spikers : hitters)[Math.floor(Math.random() * (spikers.length || hitters.length))];
+  // now and then (more when the Spikers are tired) the CPU surprises you with its best non-Spiker
+  const others = hitters.filter((p) => !Rules.has(team.at[p], "spiker") && team.at[p].str >= 60);
+  const tired = spikers.length && spikers.some((p) => team.at[p].winded > 0);
+  const surprise = others.length && Math.random() < (spikers.length ? 0.08 + (tired ? 0.25 : 0) : 1);
+  const pool = surprise ? others : (spikers.length ? spikers : hitters);
+  if (Math.random() < smart || surprise) {
     let bestScore = -Infinity;
-    spikers.forEach((p) => {
+    pool.forEach((p) => {
       const m = team.at[p];
       const sc = m.str + m.ctrl * 0.5 + (Rules.isFront(p) ? 12 : 0) - (m.winded > 0 ? 25 : 0)
         - Rules.dist(team.side, holder, p) * 5 + AI.rand(-4, 4);
       if (sc > bestScore) { bestScore = sc; best = p; }
     });
-  }
+  } else best = pool[Math.floor(Math.random() * pool.length)];
   const setAbility = ["tidalSet", "lanternSet", "joltSet", "thunderSet", "frostfireSet", "undertowSet", "updraftSet", "tripleLantern"].includes(c.active.id) && Rules.abilityReady(team, holder, ctx) && Math.random() < smart;
   return { type: "set", target: best, special: setAbility ? c.active.id : null };
 };

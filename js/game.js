@@ -1567,7 +1567,7 @@ function askServeType() {
 
 function clearAuras() {
   elOf.forEach((el) => {
-    el.classList.remove("pick-mate", "pick-opp", "suggest", "front", "armed", "blocker-warn", "pick-block");
+    el.classList.remove("pick-mate", "pick-opp", "suggest", "maybe", "front", "armed", "blocker-warn", "pick-block");
     el.style.setProperty("--k", 0);
   });
 }
@@ -1640,6 +1640,7 @@ function refreshControls() {
       el.classList.add("pick-mate");
       const good = p.touch === 1 ? Rules.has(m, "setter") : Rules.has(m, "spiker") && m.winded === 0;
       if (good) el.classList.add("suggest");
+      else if (p.touch === 2 && m.winded === 0) el.classList.add("maybe"); // can spike too, just weaker
       if (good && p.touch === 2 && Rules.isFront(q)) el.classList.add("front"); // front row hits harder: a touch brighter
     });
   }
@@ -2076,7 +2077,7 @@ async function playRally() {
 
     setHolder(side, holder);
     const hc = T.at[holder];
-    const canSpike = isSet && Rules.has(hc, "spiker");
+    const canSpike = isSet; // any Star can spike a set ball (non-Spikers hit weaker: see Rules.spikeBasePower)
 
     // ----- the defending team picks a blocker before the spike -----
     if (canSpike) {

@@ -101,6 +101,7 @@ img, .pix { image-rendering: pixelated; }
 .crt.holder .bob { filter: drop-shadow(3px 0 0 #ffcc33) drop-shadow(-3px 0 0 #ffcc33) drop-shadow(0 3px 0 #ffcc33) drop-shadow(0 -3px 0 #ffcc33); }
 .crt.pick-mate .bob { filter: drop-shadow(3px 0 0 #45d483) drop-shadow(-3px 0 0 #45d483) drop-shadow(0 3px 0 #45d483) drop-shadow(0 -3px 0 #45d483); }
 .crt.pick-mate.suggest .bob, .crt.pick-mate.suggest.front .bob { filter: drop-shadow(3px 0 0 #8dffb9) drop-shadow(-3px 0 0 #8dffb9) drop-shadow(0 3px 0 #8dffb9) drop-shadow(0 -3px 0 #8dffb9); }
+.crt.pick-mate.maybe .bob { filter: drop-shadow(2px 0 0 #8dffb966) drop-shadow(-2px 0 0 #8dffb966) drop-shadow(0 2px 0 #8dffb966) drop-shadow(0 -2px 0 #8dffb966); }
 .crt.pick-opp .bob { --c: rgba(255, 50, 60, calc(0.25 + 0.75 * var(--k)));
   filter: drop-shadow(3px 0 0 var(--c)) drop-shadow(-3px 0 0 var(--c)) drop-shadow(0 3px 0 var(--c)) drop-shadow(0 -3px 0 var(--c)); }
 
