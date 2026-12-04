@@ -1012,6 +1012,7 @@ function abilityFx(side, team, pos) {
   log(`<span class="abil">${who(side, c)} used ${c.active.name}!</span>`);
   switch (c.active.id) {
     case "fireball": playSprite("puff_fire", h.x, h.y + 4); streaks(h.x, h.y + 6, "#ffc83a", 8, 5); break;
+    case "lanceCharge": playSprite("puff_dust", h.x, h.y + 4); streaks(h.x, h.y + 6, "#e0e4ea", 12, 6); streaks(h.x, h.y + 2, "#ff3a3a", 6, 4); break;
     case "tubeBounce": playSprite("puff_dust", h.x, h.y + 4); ripple(h.x, h.y + 4, "#ff4a3a", 12); streaks(h.x, h.y + 6, "#ffb300", 8, 5); break;
     case "shardStorm": playSprite("puff_shadow", h.x, h.y + 4, { scale: fxScale() + 1 }); streaks(h.x, h.y + 6, "#a050ff", 12, 7); streaks(h.x, h.y + 2, "#ff70c0", 7, 5); courtShake("s"); break;
     case "shadowStrike": playSprite("puff_shadow", h.x, h.y + 4); streaks(h.x, h.y + 6, "#c58bff", 8, 5); break;
@@ -1415,8 +1416,8 @@ function ultFx(side, u) {
 
 // ---------- abilities (player) ----------
 const ARMABLE = ["fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "tidalSet", "lanternSet", "sneakySeed", "joltSet", "thunderSet", "headbutt",
-  "frostfireSet", "undertowSet", "groundPound", "blitzKick", "haymaker", "updraftSet", "crystalLash", "shardStorm", "tubeBounce", "tripleLantern"];
-const SPIKE_ABILITIES = ["fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "groundPound", "blitzKick", "haymaker", "crystalLash", "shardStorm", "tubeBounce", "tripleLantern"];
+  "frostfireSet", "undertowSet", "groundPound", "blitzKick", "haymaker", "updraftSet", "crystalLash", "shardStorm", "tubeBounce", "tripleLantern", "lanceCharge"];
+const SPIKE_ABILITIES = ["fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "groundPound", "blitzKick", "haymaker", "crystalLash", "shardStorm", "tubeBounce", "lanceCharge"];
 const SET_ABILITIES = ["tidalSet", "lanternSet", "joltSet", "thunderSet", "frostfireSet", "undertowSet", "updraftSet", "tripleLantern"];
 
 function abilityCtx() {
@@ -1923,7 +1924,7 @@ async function playRally() {
     if (incoming.fromOpp) {
       M.poss = side;
       M.popSeen = new Set(); // a new possession: its labels can show again
-      const coverer = Rules.coverPos(T, incoming.pos, incoming.kind);
+      const coverer = incoming.noCover ? incoming.pos : Rules.coverPos(T, incoming.pos, incoming.kind);
       if (coverer !== incoming.pos) {
         // Cactus Cover: Desacti dives in front of a teammate
         pop(side, coverer, "Cactus Cover!", "ability");
@@ -1933,7 +1934,7 @@ async function playRally() {
       }
       else {
         // any good receiver next to the target may dive across and take it
-        const ac = Rules.autoCover(T, incoming.pos, incoming.kind);
+        const ac = incoming.noCover ? null : Rules.autoCover(T, incoming.pos, incoming.kind); // Lance Charge: nobody covers
         if (ac) {
           pop(side, ac, "Dive!", "ability");
           anim(T.at[ac], "dig");
@@ -2138,7 +2139,7 @@ async function playRally() {
     }
     if (action.special) {
       Rules.useAbility(T, holder);
-      Sound.play({ fireball: "fire", eruption: "fire", magmaSpit: "fire", tidalSet: "water", venomSpike: "poison", lanternSet: "spook", tripleLantern: "spook", hornWall: "shield", blitzKick: "whoosh", haymaker: "block", updraftSet: "fire", crystalLash: "whoosh", shardStorm: "whoosh", tubeBounce: "whoosh" }[action.special] || "ability");
+      Sound.play({ fireball: "fire", eruption: "fire", magmaSpit: "fire", tidalSet: "water", venomSpike: "poison", lanternSet: "spook", tripleLantern: "spook", hornWall: "shield", blitzKick: "whoosh", haymaker: "block", updraftSet: "fire", crystalLash: "whoosh", shardStorm: "whoosh", tubeBounce: "whoosh", lanceCharge: "whoosh" }[action.special] || "ability");
       abilityFx(side, T, holder);
       setBallFx([...M.fx, FX_OF[action.special]]);
       if (action.special !== "sneakySeed") swing(side, 1, holder);
@@ -2305,7 +2306,7 @@ async function playRally() {
         playSprite("puff_ice", hp.x, hp.y + 8);
         updateStatus();
       }
-      incoming = { fromOpp: true, side: other(side), pos: action.target, power: res.power, kind: "spike", aim: res.aimMult, attacker: hc, attackerSide: side, flight, setBy: res.setBy };
+      incoming = { fromOpp: true, side: other(side), pos: action.target, power: res.power, kind: "spike", aim: res.aimMult, attacker: hc, attackerSide: side, flight, setBy: res.setBy, noCover: action.special === "lanceCharge" };
       continue;
     }
 
@@ -2325,7 +2326,7 @@ async function playRally() {
       log(`${who(side, hc)} attacks on the 2nd touch!`);
       await flyBall(tgt, 450, 10);
       playSprite("puff_seed", tgt.x, tgt.y + 6);
-      incoming = { fromOpp: true, side: other(side), pos: action.target, power: res.power, kind: "spike", aim: res.aimMult };
+      incoming = { fromOpp: true, side: other(side), pos: action.target, power: res.power, kind: "spike", aim: res.aimMult, noCover: action.special === "lanceCharge" };
       continue;
     }
 

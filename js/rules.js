@@ -39,6 +39,8 @@ const CONFIG = {
   bigSqueal: 3,             // Hamflap: momentum swing
   blubberBounce: { from: 70, per: 0.35 },  // Blubrus: dig bonus per point of spike power above 70
   glacialBlubber: { from: 60, per: 0.45 }, // Glacirus
+  enGarde: 1.25,            // Squirk: block chance
+  lanceCharge: 1.12,        // Squirk's Lance Charge: power (and nobody can cover it)
   wind: { hardCombo: 2, hardPower: 85, bigCombo: 4, bigPower: 110 }, // what counts as a tiring spike
 
   // Momentum: one shared tug-of-war meter per rally (-6 CPU ... +6 you).
@@ -219,6 +221,7 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "blitzKick":
     case "haymaker":
     case "crystalLash":
+    case "lanceCharge":
     case "shardStorm":
     case "tubeBounce":
     case "shadowStrike": return holding && ctx.canSpike;
@@ -535,6 +538,7 @@ Rules.spikeBasePower = (atk, fromPos, inQ, combo, special) => {
   if (special === "blitzKick") power *= CONFIG.blitzPower;
   if (special === "crystalLash") power *= CONFIG.crystalLash.power;
   if (special === "shardStorm") power *= CONFIG.shardStorm;
+  if (special === "lanceCharge") power *= CONFIG.lanceCharge;
   if (special === "tubeBounce") power *= CONFIG.tubeBounce.power;
   if (special === "haymaker") power *= CONFIG.haymaker.power; // Skippet: a little stronger, and harder to dig (CONFIG.blitzDig)
   if (atk.buffs.slipBoost) power *= 1.25; // Aquivern's Slipstream
@@ -577,6 +581,7 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power) => {
     if (b.passive.id === "fortified" || b.passive.id === "frozenWall") chance *= 1.4;
     if (b.passive.id === "hardHorns") chance *= 1.25;
     if (b.active.id === "hornWall" && b.buffOn) chance *= 1.35;
+    if (b.passive.id === "enGarde") chance *= CONFIG.enGarde; // Squirk
     if (def.buffs.thornWall) chance *= CONFIG.thornWall.block; // Bramblet's vines back up whoever blocks
     if (spiker.passive.id === "menacing") chance *= 0.65;
     if (spiker.passive.id === "longNeck") chance *= CONFIG.longNeck;
@@ -757,6 +762,7 @@ AI.chooseBlocker = (def, atk, spikerPos, smart) => {
     if (b.passive.id === "ironShell" || (b.active.id === "hornWall" && b.buffOn)) sc *= 1.2;
     if (b.active.id === "leapBlock" && b.buffOn) sc *= 1.5;
     if (b.active.id === "greatWall" && b.buffOn) sc *= 3;
+    if (b.passive.id === "enGarde") sc *= CONFIG.enGarde;
     if (b.passive.id === "fortified") sc *= 1.3;
     if (sc > bestScore) { bestScore = sc; best = bp; }
   });

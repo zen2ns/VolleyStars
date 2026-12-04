@@ -204,6 +204,11 @@ PARTS = {
         "belly": [(161, 136, 127), (188, 170, 164)],
         "ice":   [(0, 96, 100), (0, 131, 143), (0, 172, 193), (38, 198, 218), (128, 222, 234)],
     },
+    "squirk": {
+        "cloak": [(19, 19, 19), (33, 33, 33)],
+        "plume": [(101, 12, 7), (132, 15, 9), (176, 18, 10), (221, 25, 29)],
+        "armor": [(162, 121, 18), (200, 149, 23)],
+    },
 }
 
 SKINS = {
@@ -452,6 +457,11 @@ SKINS = {
         "arctic": ("Arctic", dict(hide=H("#5a6a7c", "#8a9aac", "#a8b6c6", "#c4d0dc"), belly=H("#e0e8f0", "#f8fbff"), ice=H("#0a1a6a", "#10308a", "#1a4ab0", "#3a7ae0", "#8ab8ff"))),
         "magma": ("Magma", dict(hide=H("#060506", "#121012", "#1c1618", "#262022"), belly=H("#3a2a28", "#5a4440"), ice=H("#5a0a00", "#a02000", "#ff5a00", "#ff9a20", "#ffe070"))),
         "aurora": ("Aurora", dict(hide=H("#04081c", "#0a1230", "#121c44", "#1a2858"), belly=H("#6a6ab0", "#9a9ad8"), ice="shimmer")),
+    },
+    "squirk": {
+        "silver": ("Silver Knight", dict(cloak=H("#0e1638", "#1a2658"), plume=H("#0a2a8a", "#1240b8", "#1a5ae0", "#4a8aff"), armor=H("#8a94a4", "#d0d8e4"))),
+        "black": ("Black Knight", dict(cloak=H("#140a1c", "#22122e"), plume=H("#3a0a5a", "#5a1488", "#7a24b8", "#a050e8"), armor=H("#2e3038", "#4a4e5a"))),
+        "paladin": ("Paladin", dict(cloak=H("#c8ccd4", "#eef0f4"), plume=H("#a06a00", "#c88a00", "#e8b010", "#ffd848"), armor=H("#b08410", "#f0c430"))),
     },
 }
 

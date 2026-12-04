@@ -1097,6 +1097,33 @@
 "sheet": "assets/anim/creatures/recolors/snumpkin_poison.png?v=5ce37f88",
 "w": 74
 },
+"assets/creatures/recolors/squirk_black.png": {
+"cols": 12,
+"h": 86,
+"ms": 33.333,
+"n": 72,
+"pad": 13.0,
+"sheet": "assets/anim/creatures/recolors/squirk_black.png?v=35b270f5",
+"w": 52
+},
+"assets/creatures/recolors/squirk_paladin.png": {
+"cols": 12,
+"h": 86,
+"ms": 33.333,
+"n": 72,
+"pad": 13.0,
+"sheet": "assets/anim/creatures/recolors/squirk_paladin.png?v=459c3c6a",
+"w": 52
+},
+"assets/creatures/recolors/squirk_silver.png": {
+"cols": 12,
+"h": 86,
+"ms": 33.333,
+"n": 72,
+"pad": 13.0,
+"sheet": "assets/anim/creatures/recolors/squirk_silver.png?v=ccfad40c",
+"w": 52
+},
 "assets/creatures/recolors/stook_aqua.png": {
 "cols": 12,
 "h": 66,
@@ -1339,6 +1366,15 @@
 "pad": 11.0,
 "sheet": "assets/anim/creatures/snumpkin.png?v=ae4d5568",
 "w": 74
+},
+"assets/creatures/squirk.png": {
+"cols": 12,
+"h": 86,
+"ms": 33.333,
+"n": 72,
+"pad": 13.0,
+"sheet": "assets/anim/creatures/squirk.png?v=01f65d62",
+"w": 52
 },
 "assets/creatures/stook.png": {
 "cols": 12,
