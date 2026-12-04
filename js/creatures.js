@@ -103,7 +103,7 @@ const CREATURES = [
     rank: "C",
     tags: ["forest", "plant"],
     str: 51, ctrl: 75, def: 58, per: 64,
-    passive: { id: "nineLives", name: "Nine Lives", text: "Whenever the team would shank a ball, it has a 1 in 5 chance to save it." },
+    passive: { id: "nineLives", name: "Nine Lives", text: "Whenever the team would shank a ball, it has a 15% chance to save it." },
     active: { id: "sneakySeed", name: "Sneaky Seed", text: "On the 2nd touch, attack right away instead of setting. Catches the other team off guard." },
   },
   {

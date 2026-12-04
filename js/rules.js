@@ -35,7 +35,7 @@ const CONFIG = {
   hauntedCoils: 6,          // Jackonda: set quality bonus
   hypnoticWings: 0.6,       // Papillon: the other team's block chance for the rally
   pigsFly: 0.12,            // Hamflap: chance any set is perfect
-  nineLives: 0.2,           // Felimelon: chance to save each ball the team would shank
+  nineLives: 0.15,          // Felimelon: chance to save each ball the team would shank
   bigSqueal: 3,             // Hamflap: momentum swing
   blubberBounce: { from: 70, per: 0.35 },  // Blubrus: dig bonus per point of spike power above 70
   glacialBlubber: { from: 60, per: 0.45 }, // Glacirus
