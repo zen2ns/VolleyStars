@@ -188,7 +188,7 @@ const CREATURES = [
   },
   {
     id: "bramblehorn", name: "Bramblehorn", looks: ["assets/creatures/bramblehorn.png"],
-    recolors: [{ id: "volcanic", name: "Volcanic Titan", img: "assets/creatures/recolors/bramblehorn_volcanic.png" }, { id: "frost", name: "Frost Colossus", img: "assets/creatures/recolors/bramblehorn_frost.png" }, { id: "emperor", name: "Thorn Emperor", img: "assets/creatures/recolors/bramblehorn_emperor.png" }],
+    recolors: [{ id: "volcanic", name: "Volcanic Titan", img: "assets/creatures/recolors/bramblehorn_volcanic.png" }, { id: "frost", name: "Frost Colossus", img: "assets/creatures/recolors/bramblehorn_frost.png" }, { id: "emperor", name: "Thorn Emperor", img: "assets/creatures/recolors/bramblehorn_emperor.png" }], size: 1.25, // a big S-rank beast, scaled up to match the newer giants
     rank: "S",
     tags: ["forest", "plant"],
     classes: ["receiver"],
@@ -294,7 +294,7 @@ const CREATURES = [
     tags: ["ice", "water", "beast"],
     str: 70, ctrl: 66, def: 94, per: 80,
     passive: { id: "glacialBlubber", name: "Glacial Blubber", text: "Spikes bounce off its icy blubber: it digs hard spikes much better, and the harder they're hit the better it gets." },
-    active: { id: "deepFreeze", name: "Deep Freeze", cooldown: 4, text: "Use right after Glacirus digs a spike: the ball freezes on its tusks for a perfect pass, and the Star who spiked it gets Chilled (spikes 20% weaker). Cooldown: 4 rallies." },
+    active: { id: "deepFreeze", name: "Deep Freeze", text: "Use right after Glacirus digs a spike: the ball freezes on its tusks for a perfect pass, and the Star who spiked it gets Chilled (spikes 20% weaker)." },
   },
   {
     id: "frillet", name: "Frillet", looks: ["assets/creatures/frillet.png"],
