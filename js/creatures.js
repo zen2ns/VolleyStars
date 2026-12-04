@@ -168,7 +168,7 @@ const CREATURES = [
   },
   {
     id: "aquivern", name: "Aquivern", looks: ["assets/creatures/aquivern.png"],
-    recolors: [{ id: "kelp", name: "Kelp", img: "assets/creatures/recolors/aquivern_kelp.png" }, { id: "abyssal", name: "Abyssal Glow", img: "assets/creatures/recolors/aquivern_abyssal.png" }, { id: "coral", name: "Coral Reef", img: "assets/creatures/recolors/aquivern_coral.png" }], faces: "right", size: 1.2, sink: 0.22, // his tail hangs below his body: sit him lower faces: "right",
+    recolors: [{ id: "kelp", name: "Kelp", img: "assets/creatures/recolors/aquivern_kelp.png" }, { id: "abyssal", name: "Abyssal Glow", img: "assets/creatures/recolors/aquivern_abyssal.png" }, { id: "coral", name: "Coral Reef", img: "assets/creatures/recolors/aquivern_coral.png" }], faces: "right", size: 1.27, sink: 0.22, // his tail hangs below his body: sit him lower faces: "right",
     rank: "A",
     tags: ["water", "dragon"],
     classes: ["receiver"],
