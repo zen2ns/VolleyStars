@@ -567,6 +567,8 @@ function buildCourt() {
       c._headH = 2 * 7.5 * size * Math.min(0.9, dim.h / dim.w); // drawing height as % of court height
       if (c.holdAt) c._headH *= c.holdAt; // the ball rests this far up the drawing instead of on top
       const bob = el.querySelector(".bob");
+      // sink: drawings whose lowest point is a dangling tail sit this much lower, so the body touches the floor
+      if (c.sink) { bob.style.translate = `0 ${c.sink * 100}%`; c._headH *= 1 - c.sink; }
       bob.style.animationDuration = (2 + Math.random() * 1.2).toFixed(2) + "s";
       bob.style.animationDelay = (-Math.random() * 3).toFixed(2) + "s";
       addIdleAnim(el, c);
