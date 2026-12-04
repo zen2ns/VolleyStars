@@ -23,7 +23,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 29.0,
-"sheet": "assets/anim/creatures/aquivern.png?v=e3e219a2",
+"sheet": "assets/anim/creatures/aquivern.png?v=20143013",
 "w": 195
 },
 "assets/creatures/arbur.png": {
@@ -293,7 +293,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 29.0,
-"sheet": "assets/anim/creatures/recolors/aquivern_abyssal.png?v=e1410697",
+"sheet": "assets/anim/creatures/recolors/aquivern_abyssal.png?v=041bcc30",
 "w": 195
 },
 "assets/creatures/recolors/aquivern_coral.png": {
@@ -302,7 +302,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 29.0,
-"sheet": "assets/anim/creatures/recolors/aquivern_coral.png?v=55e2d12a",
+"sheet": "assets/anim/creatures/recolors/aquivern_coral.png?v=25cbac21",
 "w": 195
 },
 "assets/creatures/recolors/aquivern_kelp.png": {
@@ -311,7 +311,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 29.0,
-"sheet": "assets/anim/creatures/recolors/aquivern_kelp.png?v=ae9de5af",
+"sheet": "assets/anim/creatures/recolors/aquivern_kelp.png?v=59f42da0",
 "w": 195
 },
 "assets/creatures/recolors/arbur_glacier.png": {

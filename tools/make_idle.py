@@ -48,7 +48,7 @@ RIGS = {
     "volcobra":    dict(kind="serpent", A=0.022, S=0.028, flame=[1], glow="lava"),
     "aquero":      dict(kind="float", A=0.035, S=0.012),
     # body locked in place; the hanging tail (lower left) swings, the back fin (top) sways a little
-    "aquivern":    dict(kind="hang", hang_tail=dict(x_max=0.44, y_from=0.52, S=0.05), hang_fins=dict(y_to=0.27, S=0.022)),
+    "aquivern":    dict(kind="hang", hang_tail=dict(x_max=0.44, y_from=0.52, S=0.05), hang_fins=dict(y_to=0.27, S=0.011)),
     "bramblet":    dict(kind="breathe", A=0.022, S=0.010),
     "bramblehorn": dict(kind="breathe", A=0.02, S=0.008),
     "rokanock":    dict(kind="serpent", A=0.03, S=0.04),

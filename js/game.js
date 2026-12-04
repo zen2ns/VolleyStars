@@ -569,6 +569,7 @@ function buildCourt() {
       const bob = el.querySelector(".bob");
       // sink: drawings whose lowest point is a dangling tail sit this much lower, so the body touches the floor
       if (c.sink) { bob.style.translate = `0 ${c.sink * 100}%`; c._headH *= 1 - c.sink; }
+      if (c.shadowUp) el.querySelector(".shadow").style.translate = `0 ${-c.shadowUp * 100}%`; // tuck the shadow under the body
       bob.style.animationDuration = (2 + Math.random() * 1.2).toFixed(2) + "s";
       bob.style.animationDelay = (-Math.random() * 3).toFixed(2) + "s";
       addIdleAnim(el, c);
