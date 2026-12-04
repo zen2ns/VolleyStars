@@ -298,7 +298,7 @@ const CREATURES = [
   },
   {
     id: "squirk", name: "Squirk", looks: ["assets/creatures/squirk.png"],
-    recolors: [{ id: "silver", name: "Silver Knight", img: "assets/creatures/recolors/squirk_silver.png" }, { id: "black", name: "Black Knight", img: "assets/creatures/recolors/squirk_black.png" }, { id: "paladin", name: "Paladin", img: "assets/creatures/recolors/squirk_paladin.png" }], size: 1.75, menuSize: 1.2,
+    recolors: [{ id: "silver", name: "Silver Knight", img: "assets/creatures/recolors/squirk_silver.png" }, { id: "black", name: "Black Knight", img: "assets/creatures/recolors/squirk_black.png" }, { id: "paladin", name: "Paladin", img: "assets/creatures/recolors/squirk_paladin.png" }], size: 1.35, menuSize: 1.15,
     classes: ["spiker"],
     rank: "C",
     tags: ["rock"],
