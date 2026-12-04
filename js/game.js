@@ -570,6 +570,16 @@ function buildCourt() {
       // sink: drawings whose lowest point is a dangling tail sit this much lower, so the body touches the floor
       if (c.sink) { bob.style.translate = `0 ${c.sink * 100}%`; c._headH *= 1 - c.sink; }
       if (c.shadowUp) el.querySelector(".shadow").style.translate = `0 ${-c.shadowUp * 100}%`; // tuck the shadow under the body
+      // status flames sit just above the drawing's real top-right corner, not the corner of its (taller) box
+      {
+        const fx = el.querySelector(".badge-fx");
+        const ar = dim.h / dim.w;                              // drawing height / width
+        const hFrac = Math.min(0.9, ar) / 0.9;                 // share of the box height the drawing fills
+        const wFrac = ar > 0.9 ? 0.9 / ar : 1;                 // share of the box width
+        el.querySelector(".jumper").appendChild(fx);           // move with the Star (jumps, sinks)
+        fx.style.top = ((1 - hFrac) + (c.sink || 0)) * 100 - 8 + "%";
+        fx.style.right = ((1 - wFrac) / 2) * 100 - 4 + "%";
+      }
       bob.style.animationDuration = (2 + Math.random() * 1.2).toFixed(2) + "s";
       bob.style.animationDelay = (-Math.random() * 3).toFixed(2) + "s";
       addIdleAnim(el, c);
