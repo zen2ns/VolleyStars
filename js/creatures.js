@@ -178,7 +178,7 @@ const CREATURES = [
   },
   {
     id: "bramblet", name: "Bramblet", looks: ["assets/creatures/bramblet.png"],
-    recolors: [{ id: "ember", name: "Ember", img: "assets/creatures/recolors/bramblet_ember.png" }, { id: "midnight", name: "Midnight Bloom", img: "assets/creatures/recolors/bramblet_midnight.png" }, { id: "desert", name: "Desert Thorn", img: "assets/creatures/recolors/bramblet_desert.png" }], faces: "right",
+    recolors: [{ id: "ember", name: "Ember", img: "assets/creatures/recolors/bramblet_ember.png" }, { id: "midnight", name: "Midnight Bloom", img: "assets/creatures/recolors/bramblet_midnight.png" }, { id: "desert", name: "Desert Thorn", img: "assets/creatures/recolors/bramblet_desert.png" }], size: 1.25, faces: "right",
     rank: "B",
     tags: ["forest", "plant"],
     classes: ["receiver"],
