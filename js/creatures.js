@@ -188,7 +188,7 @@ const CREATURES = [
   },
   {
     id: "bramblehorn", name: "Bramblehorn", looks: ["assets/creatures/bramblehorn.png"],
-    recolors: [{ id: "volcanic", name: "Volcanic Titan", img: "assets/creatures/recolors/bramblehorn_volcanic.png" }, { id: "frost", name: "Frost Colossus", img: "assets/creatures/recolors/bramblehorn_frost.png" }, { id: "emperor", name: "Thorn Emperor", img: "assets/creatures/recolors/bramblehorn_emperor.png" }], size: 1.25, // a big S-rank beast, scaled up to match the newer giants
+    recolors: [{ id: "volcanic", name: "Volcanic Titan", img: "assets/creatures/recolors/bramblehorn_volcanic.png" }, { id: "frost", name: "Frost Colossus", img: "assets/creatures/recolors/bramblehorn_frost.png" }, { id: "emperor", name: "Thorn Emperor", img: "assets/creatures/recolors/bramblehorn_emperor.png" }], size: 1.25, menuSize: 1.65, // a big S-rank beast, scaled up to match the newer giants (wide drawing: fills the card)
     rank: "S",
     tags: ["forest", "plant"],
     classes: ["receiver"],
