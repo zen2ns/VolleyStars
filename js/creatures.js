@@ -148,7 +148,7 @@ const CREATURES = [
   },
   {
     id: "volcobra", name: "Volcobra", looks: ["assets/creatures/volcobra.png"],
-    recolors: [{ id: "jade", name: "Jade Flame", img: "assets/creatures/recolors/volcobra_jade.png" }, { id: "sapphire", name: "Sapphire Blaze", img: "assets/creatures/recolors/volcobra_sapphire.png" }, { id: "soulfire", name: "Soulfire", img: "assets/creatures/recolors/volcobra_soulfire.png" }],
+    recolors: [{ id: "jade", name: "Jade Flame", img: "assets/creatures/recolors/volcobra_jade.png" }, { id: "sapphire", name: "Sapphire Blaze", img: "assets/creatures/recolors/volcobra_sapphire.png" }, { id: "soulfire", name: "Soulfire", img: "assets/creatures/recolors/volcobra_soulfire.png" }], size: 1.2, // bigger: an S-rank serpent
     rank: "S",
     tags: ["fire", "rock"],
     classes: ["spiker"],
@@ -247,7 +247,7 @@ const CREATURES = [
     active: { id: "tubeBounce", name: "Tube Bounce", text: "A wobbly spike off the beach tube: stronger, and a bit harder to dig." },
   },
   {
-    id: "jackonda", name: "Jackonda", looks: ["assets/creatures/jackonda.png"], size: 1.55, menuSize: 1.15, holdAt: 0.42, // a giant snake hauling big pumpkins; ball rests on his coils
+    id: "jackonda", name: "Jackonda", looks: ["assets/creatures/jackonda.png"], size: 1.45, menuSize: 1.15, holdAt: 0.42, // a giant snake hauling big pumpkins; ball rests on his coils
     recolors: [{ id: "moonlit", name: "Moonlit", img: "assets/creatures/recolors/jackonda_moonlit.png" }, { id: "poison", name: "Poison Patch", img: "assets/creatures/recolors/jackonda_poison.png" }, { id: "harvest", name: "Harvest Gold", img: "assets/creatures/recolors/jackonda_harvest.png" }], faces: "right",
     classes: ["setter"],
     rank: "A",
@@ -328,7 +328,7 @@ const CREATURES = [
   },
   {
     id: "cryolith", name: "Cryolith", looks: ["assets/creatures/cryolith.png"],
-    recolors: [{ id: "rose", name: "Rose Quartz", img: "assets/creatures/recolors/cryolith_rose.png" }, { id: "molten", name: "Molten Heart", img: "assets/creatures/recolors/cryolith_molten.png" }, { id: "aurora", name: "Aurora", img: "assets/creatures/recolors/cryolith_aurora.png" }], faces: "right",
+    recolors: [{ id: "rose", name: "Rose Quartz", img: "assets/creatures/recolors/cryolith_rose.png" }, { id: "molten", name: "Molten Heart", img: "assets/creatures/recolors/cryolith_molten.png" }, { id: "aurora", name: "Aurora", img: "assets/creatures/recolors/cryolith_aurora.png" }], size: 1.15, faces: "right",
     rank: "A",
     tags: ["ice", "rock"],
     classes: ["receiver"],
