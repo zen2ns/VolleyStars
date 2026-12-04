@@ -35,6 +35,7 @@ const CONFIG = {
   hauntedCoils: 6,          // Jackonda: set quality bonus
   hypnoticWings: 0.6,       // Papillon: the other team's block chance for the rally
   pigsFly: 0.12,            // Hamflap: chance any set is perfect
+  nineLives: 0.2,           // Felimelon: chance to save each ball the team would shank
   bigSqueal: 3,             // Hamflap: momentum swing
   blubberBounce: { from: 70, per: 0.35 },  // Blubrus: dig bonus per point of spike power above 70
   glacialBlubber: { from: 60, per: 0.45 }, // Glacirus
@@ -417,11 +418,9 @@ function receiveBall(team, pos, power, kind, aimMult) {
     quality = CONFIG.errorBelow + 5; team.buffs.iceFloe = false; passives.push("Ice Floe!");
   }
   if (quality < CONFIG.errorBelow) {
-    const feliPos = Rules.POSITIONS.find((p) => team.at[p].passive.id === "nineLives");
-    if (feliPos && !team.nineLivesUsed) {
-      team.nineLivesUsed = true;
-      return { quality: 45, savedBy: feliPos, passives: ["Nine Lives!"] };
-    }
+    // Nine Lives: every Felimelon on the team has a chance to save it, every time
+    const feliPos = Rules.POSITIONS.find((p) => team.at[p].passive.id === "nineLives" && Rules.random() < CONFIG.nineLives);
+    if (feliPos) return { quality: 45, savedBy: feliPos, passives: ["Nine Lives!"] };
     return { quality: 0, error: true, passives };
   }
   return { quality: Rules.clamp(quality, 0, 100), passives };
