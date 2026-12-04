@@ -96,6 +96,24 @@ const sizeStyle = (c, flip = false) => {
   const t = (flip ? "scaleX(-1) " : "") + (s !== 1 ? `scale(${s})` : "");
   return t ? ` style="transform:${t.trim()};transform-origin:50% 100%"` : "";
 };
+// A Star scaled up for menus (menuSize > 1) must still fit inside its box: on a big card it can be
+// large, in a small slot (like the starting positions) it shrinks just enough to stay inside the edges.
+function clampSprite(img) {
+  const m = /scale\(([\d.]+)\)/.exec(img.style.transform || "");
+  if (!m || +m[1] <= 1) return;
+  const box = img.parentElement && img.parentElement.getBoundingClientRect();
+  if (!box || !box.width || !img.naturalWidth) return;
+  // width actually drawn inside the (object-fit: contain) image box, before scaling
+  const drawn = Math.min(img.offsetWidth, img.offsetHeight * img.naturalWidth / img.naturalHeight);
+  const fit = (box.width - 10) / drawn;
+  if (+m[1] > fit) img.style.transform = img.style.transform.replace(m[0], `scale(${Math.max(1, fit).toFixed(3)})`);
+}
+new MutationObserver((muts) => muts.forEach((mu) => mu.addedNodes.forEach((n) => {
+  if (n.nodeType !== 1) return;
+  const imgs = n.tagName === "IMG" ? [n] : n.querySelectorAll("img[style*='scale']");
+  imgs.forEach((i) => (i.complete ? requestAnimationFrame(() => clampSprite(i)) : i.addEventListener("load", () => clampSprite(i), { once: true })));
+}))).observe(document.documentElement, { childList: true, subtree: true });
+
 function trimSprite(src) {
   return new Promise((resolve) => {
     const img = new Image();
