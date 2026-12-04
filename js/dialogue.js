@@ -36,7 +36,7 @@ const Dialogue = (() => {
     marsh_night: "linear-gradient(#0e0a1e 0 35%, #2a2448 35% 48%, #1a2a24 48% 74%, #14201c 74%)",
     festival: "linear-gradient(#2a1a48 0 40%, #f08a2a 40% 44%, #3a2a5a 44% 70%, #e86aa0 70% 74%, #5a3a2a 74%)",
     theater: "linear-gradient(#1a0a14 0 12%, #6a1a2a 12% 70%, #3a2a1a 70% 74%, #2a1a10 74%)",
-    // Frostwater Bay (placeholders until the art exists: assets/backgrounds/<name>.png)
+    // Frostwater Bay (fallbacks; the art is in assets/backgrounds)
     harbor:  "linear-gradient(#bfe0f4 0 30%, #e8f4fc 30% 42%, #8aa8c0 42% 52%, #d8ecf8 52% 80%, #6a7a8a 80%)",
     harbor_night: "linear-gradient(#060a20 0 35%, #141e40 35% 48%, #2a3a5a 48% 56%, #3a4a6a 56% 80%, #1a2234 80%)",
     aquarium: "linear-gradient(#04142a 0 15%, #0a3a6a 15% 70%, #1a5a8a 70% 76%, #0a1a2a 76%)",
