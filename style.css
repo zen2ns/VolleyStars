@@ -252,7 +252,9 @@ select { background: var(--panel-2); color: var(--text); border: 1px solid #ffff
 .ball-shadow {
   position: absolute; width: 3.6%; height: 2.2%; background: radial-gradient(closest-side, #0008, #0000); /* a soft oval (pixel style squares off rounded corners) */
   transform: translate(-50%, -50%); z-index: 3; pointer-events: none;
+  opacity: 0; transition: opacity 0.12s;
 }
+.ball-shadow.fly { opacity: 1; } /* only while the ball is in the air */
 #fxLayer { position: absolute; inset: 0; pointer-events: none; z-index: 7; }
 /* crisp square pixel bits (sparks, embers, drops, leaves...) */
 .particle {
