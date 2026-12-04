@@ -143,6 +143,15 @@
 "sheet": "assets/anim/creatures/frostone.png?v=6f813ab8",
 "w": 33
 },
+"assets/creatures/glacirus.png": {
+"cols": 12,
+"h": 84,
+"ms": 33.333,
+"n": 72,
+"pad": 22.0,
+"sheet": "assets/anim/creatures/glacirus.png?v=f24f2a39",
+"w": 147
+},
 "assets/creatures/hamflap.png": {
 "cols": 12,
 "h": 61,
@@ -655,6 +664,33 @@
 "pad": 7.25,
 "sheet": "assets/anim/creatures/recolors/frostone_rose.png?v=8853940a",
 "w": 33
+},
+"assets/creatures/recolors/glacirus_arctic.png": {
+"cols": 12,
+"h": 84,
+"ms": 33.333,
+"n": 72,
+"pad": 22.0,
+"sheet": "assets/anim/creatures/recolors/glacirus_arctic.png?v=8451ea66",
+"w": 147
+},
+"assets/creatures/recolors/glacirus_aurora.png": {
+"cols": 12,
+"h": 84,
+"ms": 33.333,
+"n": 72,
+"pad": 22.0,
+"sheet": "assets/anim/creatures/recolors/glacirus_aurora.png?v=37b03af5",
+"w": 147
+},
+"assets/creatures/recolors/glacirus_magma.png": {
+"cols": 12,
+"h": 84,
+"ms": 33.333,
+"n": 72,
+"pad": 22.0,
+"sheet": "assets/anim/creatures/recolors/glacirus_magma.png?v=ec93fd45",
+"w": 147
 },
 "assets/creatures/recolors/hamflap_candy.png": {
 "cols": 12,

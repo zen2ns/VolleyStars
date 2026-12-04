@@ -659,9 +659,9 @@ function updateStatus() {
       el.classList.toggle("poisoned", c.poison > 0);
       // a little pixel flame over the head shows buffs and poison (green glow only ever means "pass here")
       const buffOn = (["thornWall", "cactusCover", "leapBlock", "hornWall", "greatWall", "bubblePass", "slipstream", "splashGuard",
-        "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings", "iceFloe"].includes(c.active.id) && mine);
+        "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings", "iceFloe", "iceShelf"].includes(c.active.id) && mine);
       const buffFlame = { hornWall: "flame_gold", greatWall: "flame_gold", bubblePass: "flame_tidal", slipstream: "flame_tidal", splashGuard: "flame_tidal",
-        highTide: "flame_tidal", coldSnap: "flame_gold", snowdrift: "flame_gold", glacier: "flame_gold", hypnoticWings: "flame_lantern", iceFloe: "flame_gold" }[c.active.id] // (a blue flame only ever means Chilled) || "flame_seed";
+        highTide: "flame_tidal", coldSnap: "flame_gold", snowdrift: "flame_gold", glacier: "flame_gold", hypnoticWings: "flame_lantern", iceFloe: "flame_gold", iceShelf: "flame_gold" }[c.active.id] // (a blue flame only ever means Chilled) || "flame_seed";
       const badge = c.burn > 0 ? "flame_fire" : c.poison > 0 ? "flame_toxic" : c.chill > 0 ? "flame_ice" : buffOn ? buffFlame : null;
       setBadge(el, badge);
       el.classList.toggle("recovering", !!c.recovering);
@@ -1044,6 +1044,7 @@ function abilityFx(side, team, pos) {
       swing(side, CONFIG.bigSqueal, pos, "Big Squeal!");
       break;
     }
+    case "iceShelf":
     case "iceFloe":
       // a sheet of ice spreads under the whole team
       Rules.POSITIONS.forEach((p) => { const ff = feet(side, p); playSprite("puff_ice", ff.x, ff.y - 4); });

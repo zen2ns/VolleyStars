@@ -35,7 +35,9 @@ const CONFIG = {
   hypnoticWings: 0.6,
   pigsFly: 0.12,             // Hamflap: chance any set is perfect
   bigSqueal: 3,              // Hamflap: momentum swing
-  blubberBounce: { from: 70, per: 0.35 }, // Blubrus: dig bonus per point of spike power above 70        // Papillon: the other team's block chance for the rally           // Jackonda: set quality bonus            // Ringraff: blockers facing its spikes
+  blubberBounce: { from: 70, per: 0.35 }, // Blubrus: dig bonus per point of spike power above 70
+  glacialBlubber: { from: 60, per: 0.45 }, // Glacirus
+  iceShelf: { saves: 2, q: 45 },           // Glacirus: shanks saved per rally, and the pass they become        // Papillon: the other team's block chance for the rally           // Jackonda: set quality bonus            // Ringraff: blockers facing its spikes
   tubeBounce: { power: 1.15, dig: 0.95 }, // Ringraff's Tube Bounce          // Obsiblade's Shard Storm: unblockable and this much stronger            // Amethrax: digs spikes this much better
   wind: { hardCombo: 2, hardPower: 85, bigCombo: 4, bigPower: 110 }, // what counts as a tiring spike
 
@@ -197,6 +199,7 @@ Rules.endRally = (team) => {
   });
   team.buffs = {};
   team.buffBy = {};
+  team.iceShelfUsed = 0;
   team.lastSet = null;
   team.blockerPos = null;
   Rules.clearRecovering(team);
@@ -246,11 +249,12 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "hypnoticWings": return !team.buffs.hypnoticWings;
     case "iceFloe":      return !team.buffs.iceFloe;
     case "bigSqueal":    return true; // any time
+    case "iceShelf":     return !team.buffs.iceShelf;
   }
   return false;
 };
 Rules.BUFF_ABILITIES = ["hornWall", "thornWall", "stampede", "cactusCover", "leapBlock", "greatWall", "bubblePass", "slipstream", "splashGuard",
-  "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings", "iceFloe"];
+  "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings", "iceFloe", "iceShelf"];
 // Abilities that belong to the Star that used them (its own block, row or pass): every copy on a team
 // can use its own in the same rally. All other buff abilities help the whole team and work once per rally.
 Rules.PERSONAL_BUFFS = ["hornWall", "leapBlock", "greatWall", "cactusCover", "bubblePass", "slipstream", "splashGuard", "snowdrift"];
@@ -407,6 +411,14 @@ function receiveBall(team, pos, power, kind, aimMult) {
   if (c.passive.id === "hardHead" && kind !== "spike" && quality < 25) { quality = 25; passives.push("Hard Head"); }
   if (c.passive.id === "blubberBounce" && kind === "spike" && power > CONFIG.blubberBounce.from) { // Blubrus
     quality += (power - CONFIG.blubberBounce.from) * CONFIG.blubberBounce.per; passives.push("Blubber Bounce");
+  }
+  if (c.passive.id === "glacialBlubber" && kind === "spike" && power > CONFIG.glacialBlubber.from) { // Glacirus
+    quality += (power - CONFIG.glacialBlubber.from) * CONFIG.glacialBlubber.per; passives.push("Glacial Blubber");
+  }
+  if (quality < CONFIG.errorBelow && team.buffs.iceShelf) { // Glacirus: saves two shanks this rally, as decent passes
+    quality = CONFIG.iceShelf.q; team.iceShelfUsed = (team.iceShelfUsed || 0) + 1;
+    if (team.iceShelfUsed >= CONFIG.iceShelf.saves) team.buffs.iceShelf = false;
+    passives.push("Ice Shelf!");
   }
   if (quality < CONFIG.errorBelow && team.buffs.iceFloe) { // saves the first shank this rally, then melts
     quality = CONFIG.errorBelow + 5; team.buffs.iceFloe = false; passives.push("Ice Floe!");
@@ -789,6 +801,7 @@ AI.preRally = (team, receivingServe, smart) => {
     if (["coldSnap", "snowdrift", "glacier"].includes(id) && !receivingServe && Math.random() < smart * 0.6) used.push(p);
     if (id === "hypnoticWings" && Math.random() < smart * 0.6) used.push(p);
     if (id === "iceFloe" && Math.random() < smart * 0.6) used.push(p);
+    if (id === "iceShelf" && Math.random() < smart * 0.6) used.push(p);
     if (id === "bigSqueal" && Math.random() < smart * 0.5) used.push(p);
   });
   used.forEach((p) => Rules.useAbility(team, p));

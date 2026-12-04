@@ -287,6 +287,16 @@ const CREATURES = [
     active: { id: "bigSqueal", name: "Big Squeal", cooldown: 4, text: "Use any time: an ear-splitting squeal that swings momentum 3 your way. Cooldown: 4 rallies." },
   },
   {
+    id: "glacirus", name: "Glacirus", looks: ["assets/creatures/glacirus.png"],
+    recolors: [{ id: "arctic", name: "Arctic", img: "assets/creatures/recolors/glacirus_arctic.png" }, { id: "magma", name: "Magma", img: "assets/creatures/recolors/glacirus_magma.png" }, { id: "aurora", name: "Aurora", img: "assets/creatures/recolors/glacirus_aurora.png" }], faces: "right", size: 1.5, menuSize: 1.15,
+    classes: ["receiver"],
+    rank: "A",
+    tags: ["ice", "water", "beast"],
+    str: 70, ctrl: 66, def: 94, per: 80,
+    passive: { id: "glacialBlubber", name: "Glacial Blubber", text: "Spikes bounce off its icy blubber: it digs hard spikes much better, and the harder they're hit the better it gets." },
+    active: { id: "iceShelf", name: "Ice Shelf", cooldown: 6, text: "For this rally, the first two digs your team would shank land on a shelf of ice and stay up as decent passes. Cooldown: 6 rallies." },
+  },
+  {
     id: "frillet", name: "Frillet", looks: ["assets/creatures/frillet.png"],
     recolors: [{ id: "bog", name: "Bog", img: "assets/creatures/recolors/frillet_bog.png" }, { id: "lava", name: "Lava Newt", img: "assets/creatures/recolors/frillet_lava.png" }, { id: "ghost", name: "Ghost Newt", img: "assets/creatures/recolors/frillet_ghost.png" }],
     rank: "D",

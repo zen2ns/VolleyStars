@@ -199,6 +199,11 @@ PARTS = {
         "wings":  [(224, 224, 224), (255, 255, 255)],
         "hooves": [(66, 66, 66), (97, 97, 97)],
     },
+    "glacirus": {
+        "hide":  [(35, 22, 20), (62, 39, 35), (78, 52, 46), (93, 64, 55)],
+        "belly": [(161, 136, 127), (188, 170, 164)],
+        "ice":   [(0, 96, 100), (0, 131, 143), (0, 172, 193), (38, 198, 218), (128, 222, 234)],
+    },
 }
 
 SKINS = {
@@ -442,6 +447,11 @@ SKINS = {
         "gold": ("Lucky Gold", dict(body=H("#d49a00", "#ffd040"), wings=H("#fff0b0", "#ffffff"), hooves=H("#8a5a00", "#b07a10"))),
         "truffle": ("Truffle Hog", dict(body=H("#7a4a2a", "#a46a42"), wings=H("#e8dcc4", "#fff8ea"), hooves=H("#2a1a10", "#4a3020"))),
         "candy": ("Cotton Candy", dict(body=H("#9a7ae0", "#c0a8ff"), wings=H("#ffc8e8", "#fff0fa"), hooves=H("#5a4a8a", "#7a68b0"))),
+    },
+    "glacirus": {
+        "arctic": ("Arctic", dict(hide=H("#5a6a7c", "#8a9aac", "#a8b6c6", "#c4d0dc"), belly=H("#e0e8f0", "#f8fbff"), ice=H("#0a1a6a", "#10308a", "#1a4ab0", "#3a7ae0", "#8ab8ff"))),
+        "magma": ("Magma", dict(hide=H("#060506", "#121012", "#1c1618", "#262022"), belly=H("#3a2a28", "#5a4440"), ice=H("#5a0a00", "#a02000", "#ff5a00", "#ff9a20", "#ffe070"))),
+        "aurora": ("Aurora", dict(hide=H("#04081c", "#0a1230", "#121c44", "#1a2858"), belly=H("#6a6ab0", "#9a9ad8"), ice="shimmer")),
     },
 }
 
