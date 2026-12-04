@@ -294,7 +294,7 @@ const CREATURES = [
     tags: ["ice", "water", "beast"],
     str: 70, ctrl: 66, def: 94, per: 80,
     passive: { id: "glacialBlubber", name: "Glacial Blubber", text: "Spikes bounce off its icy blubber: it digs hard spikes much better, and the harder they're hit the better it gets." },
-    active: { id: "iceShelf", name: "Ice Shelf", cooldown: 6, text: "For this rally, the first two digs your team would shank land on a shelf of ice and stay up as decent passes. Cooldown: 6 rallies." },
+    active: { id: "deepFreeze", name: "Deep Freeze", cooldown: 4, text: "Use right after Glacirus digs a spike: the ball freezes on its tusks for a perfect pass, and the Star who spiked it gets Chilled (spikes 20% weaker). Cooldown: 4 rallies." },
   },
   {
     id: "frillet", name: "Frillet", looks: ["assets/creatures/frillet.png"],

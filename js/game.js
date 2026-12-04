@@ -659,9 +659,9 @@ function updateStatus() {
       el.classList.toggle("poisoned", c.poison > 0);
       // a little pixel flame over the head shows buffs and poison (green glow only ever means "pass here")
       const buffOn = (["thornWall", "cactusCover", "leapBlock", "hornWall", "greatWall", "bubblePass", "slipstream", "splashGuard",
-        "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings", "iceFloe", "iceShelf"].includes(c.active.id) && mine);
+        "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings", "iceFloe"].includes(c.active.id) && mine);
       const buffFlame = { hornWall: "flame_gold", greatWall: "flame_gold", bubblePass: "flame_tidal", slipstream: "flame_tidal", splashGuard: "flame_tidal",
-        highTide: "flame_tidal", coldSnap: "flame_gold", snowdrift: "flame_gold", glacier: "flame_gold", hypnoticWings: "flame_lantern", iceFloe: "flame_gold", iceShelf: "flame_gold" }[c.active.id] // (a blue flame only ever means Chilled) || "flame_seed";
+        highTide: "flame_tidal", coldSnap: "flame_gold", snowdrift: "flame_gold", glacier: "flame_gold", hypnoticWings: "flame_lantern", iceFloe: "flame_gold" }[c.active.id] || "flame_seed"; // (a blue flame only ever means Chilled)
       const badge = c.burn > 0 ? "flame_fire" : c.poison > 0 ? "flame_toxic" : c.chill > 0 ? "flame_ice" : buffOn ? buffFlame : null;
       setBadge(el, badge);
       el.classList.toggle("recovering", !!c.recovering);
@@ -1044,7 +1044,16 @@ function abilityFx(side, team, pos) {
       swing(side, CONFIG.bigSqueal, pos, "Big Squeal!");
       break;
     }
-    case "iceShelf":
+    case "deepFreeze": {
+      // the ball freezes on its tusks, and the Star who spiked it gets Chilled
+      playSprite("puff_ice", h.x, h.y + 4); ripple(f.x, f.y, "#bfe9ff", 14);
+      const ls = M.lastSpiker;
+      if (ls && ls.side !== side) {
+        const sc = teamOf(ls.side).at[ls.pos];
+        if (sc && Rules.afflict(sc, "chill")) pop(ls.side, ls.pos, "Chilled!", "ability");
+      }
+      break;
+    }
     case "iceFloe":
       // a sheet of ice spreads under the whole team
       Rules.POSITIONS.forEach((p) => { const ff = feet(side, p); playSprite("puff_ice", ff.x, ff.y - 4); });
@@ -1863,6 +1872,7 @@ async function playRally() {
   else pop(offSide, 1, "Float serve", "passive");
   await wait(150);
   const sv = Rules.serve(off, serveType, timing);
+  M.lastSpiker = null; // a dug serve has no spiker to chill
   Sound.play("serve");
   setHolder(null);
   sEl.style.left = feet(offSide, 1).x + "%"; // walk back in
@@ -2190,6 +2200,7 @@ async function playRally() {
       M.blockEls = O.buffs.fortress ? Rules.FRONT.map((bp) => elOf.get(O.at[bp])) : O.blockerPos ? [elOf.get(O.at[O.blockerPos])] : [];
       // the outcome is decided now, then played out
       const res = Rules.spike(T, holder, q, O, action.target, timing, action.special, comboAtHit);
+      M.lastSpiker = { side, pos: holder }; // for Glacirus's Deep Freeze
       const wasNuke = !!T.nuke;
       T.nuke = false;
       Rules.clearRecovering(T); // the attackers' own blocker is back in position
