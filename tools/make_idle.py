@@ -27,6 +27,7 @@ TAU = 2 * math.pi
 # kind:  breathe  - feet stay planted, body rises/falls a little, top sways
 #        serpent  - like breathe, with a bigger S-shaped sway that lags down the body
 #        float    - hovers: the whole body bobs, with a slight breath
+#        hang     - the body stays still; only a hanging tail and a top fin sway (fractions of the drawing box)
 #        pieces   - separate floating parts bob out of step
 #                   (main_breathe: the biggest part stays on its feet and breathes instead)
 # A = rise (fraction of height), S = sway (fraction of width)
@@ -46,7 +47,8 @@ RIGS = {
     "desacti":     dict(kind="breathe", A=0.024, S=0.014),
     "volcobra":    dict(kind="serpent", A=0.022, S=0.028, flame=[1], glow="lava"),
     "aquero":      dict(kind="float", A=0.035, S=0.012),
-    "aquivern":    dict(kind="float", A=0.022, S=0.010),
+    # body locked in place; the hanging tail (lower left) swings, the back fin (top) sways a little
+    "aquivern":    dict(kind="hang", hang_tail=dict(x_max=0.44, y_from=0.52, S=0.05), hang_fins=dict(y_to=0.27, S=0.022)),
     "bramblet":    dict(kind="breathe", A=0.022, S=0.010),
     "bramblehorn": dict(kind="breathe", A=0.02, S=0.008),
     "rokanock":    dict(kind="serpent", A=0.03, S=0.04),
@@ -326,6 +328,31 @@ class Rig:
                 ty, tx = ys + oy, xs + ox
                 ok = (ty >= 0) & (ty < self.H) & (tx >= 0) & (tx < self.W)
                 out[ty[ok], tx[ok]] = src[ys[ok], xs[ok]]
+        elif kind == "hang":
+            out = body.copy()
+            def sway(y, x0, x1, dx):
+                sx = int(round(dx))
+                if not sx: return
+                seg = body[y, x0:x1].copy()
+                out[y, x0:x1] = 0
+                lo, hi = max(0, x0 + sx), min(self.W, x1 + sx)
+                piece = seg[lo - (x0 + sx): hi - (x0 + sx)]
+                on = piece[:, 3] > 0
+                out[y, lo:hi][on] = piece[on]
+            tl = self.cfg.get("hang_tail")
+            if tl:   # rows below y_from, left of x_max: swing more toward the tip, a wave running down it
+                y0 = self.top + tl["y_from"] * self.hgt; xc = int(self.left + tl["x_max"] * self.wid)
+                S = MOTION * tl["S"] * self.wid
+                for y in range(int(y0), self.bot + 1):
+                    w = max(0.0, (y - y0) / max(1, self.bot - y0))
+                    sway(y, 0, xc, S * w ** 1.5 * math.sin(t - 1.6 * w))
+            fn = self.cfg.get("hang_fins")
+            if fn:   # rows above y_to: sway more toward the top
+                y1 = self.top + fn["y_to"] * self.hgt
+                S = MOTION * fn["S"] * self.wid
+                for y in range(self.top, int(y1)):
+                    w = max(0.0, (y1 - y) / max(1, y1 - self.top))
+                    sway(y, 0, self.W, S * w * math.sin(t + 1.0))
         else:
             for y in range(self.H):
                 dx, dy = self.body_shift(y, t)
