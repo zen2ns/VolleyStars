@@ -233,7 +233,8 @@ gus(grumpy): It doesn't count.
       id: "sterling", coach: "sterling", name: "Goldcrest Gilded", logo: "crown", color: "#e0b020",
       summary: "A rich kid with the best Stars money can buy.",
       team: { ranks: ["C", "B"], copies: 1, need: { spiker: 2, setter: 1 } },
-      skill: 0.12, // his Stars are great; his coaching is not
+      skill: 0.02, // his Stars are great; his coaching is not
+      clumsy: 0.5, // ...and his team fumbles: passes flop over, spikes and serves get mistimed
       important: true, // Champion Clash music
       ult: "nuclear",
       noRecruit: "Sterling's butler scooped up every one of his Stars before you could blink.",

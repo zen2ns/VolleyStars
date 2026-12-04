@@ -283,7 +283,7 @@ function setupOpponent() {
     const reg = REGIONS[builder.region], bt = reg.battles[builder.battle];
     const sk = storySkill(builder.region, builder.battle);
     builder.opp = {
-      team: { ...bt.team }, looks: {}, ult: bt.ult, smart: sk.smart, timing: sk.timing,
+      team: { ...bt.team }, looks: {}, ult: bt.ult, smart: sk.smart, timing: sk.timing, clumsy: bt.clumsy || 0,
       name: bt.name, coach: bt.coach || null, shadow: bt.shadow || null,
       tagline: `${bt.coach ? `Coach ${castOf(bt.coach).name} · ` : ""}${reg.name} · ${bt.champion ? "Regional Championship" : `Battle ${builder.battle + 1} of ${reg.battles.length}`}`,
     };
@@ -447,7 +447,7 @@ function startMatch() {
   });
   Rules.unseed();
   beginMatch({
-    diff: $("difficulty").value, smart: o.smart, timingSkill: o.timing, mode: builder.mode, region: builder.region, battle: builder.battle,
+    diff: $("difficulty").value, smart: o.smart, timingSkill: o.timing, clumsy: o.clumsy || 0, mode: builder.mode, region: builder.region, battle: builder.battle,
     at, cpuAt, ult: builder.ult, cpuUlt: o.ult, serving: Math.random() < 0.5 ? "player" : "cpu",
     court: builder.mode === "story" ? storyCourt(builder.region, builder.battle) : Story.court(),
   });
@@ -479,7 +479,7 @@ function startOnlineMatch(cfg) {
 function beginMatch(cfg) {
   matchToken++;
   M = {
-    diff: cfg.diff, smart: cfg.smart, timingSkill: cfg.timingSkill, mode: cfg.mode, region: cfg.region, battle: cfg.battle,
+    diff: cfg.diff, smart: cfg.smart, timingSkill: cfg.timingSkill, clumsy: cfg.clumsy || 0, mode: cfg.mode, region: cfg.region, battle: cfg.battle,
     player: Rules.makeTeam("player", cfg.at, 1, cfg.ult),
     cpu: Rules.makeTeam("cpu", cfg.cpuAt, 1, cfg.cpuUlt),
     score: { player: 0, cpu: 0 },
@@ -1900,6 +1900,7 @@ async function playRally() {
     await wait(700);
     serveType = AI.serveType(M.smart);
     timing = AI.timing(M.timingSkill);
+    if (M.clumsy && Math.random() < M.clumsy * 0.6) { serveType = "hard"; timing = "miss"; } // a clumsy coach shanks the serve
     target = AI.easyTarget(M.player, M.smart, Rules.servePowerEstimate(off, serveType), Rules.serveTargets(serveType));
   }
   // toss and hit
@@ -2151,6 +2152,11 @@ async function playRally() {
       }
       action = AI.decide(T, O, holder, touch, isSet, q, levelFor(side), M.smart);
       if (action.type === "spike") action.timing = AI.timing(M.timingSkill);
+      // a clumsy coach (story battle option: clumsy) fumbles: the pass or set flops straight over, or the spike is mistimed
+      if (M.clumsy && Math.random() < M.clumsy) {
+        if (action.type === "bump" || action.type === "set") { action = { type: "free", target: AI.randomPos() }; pop(side, holder, "Oops!", "bad"); }
+        else if (action.type === "spike") { action.timing = Math.random() < 0.5 ? "miss" : "poor"; action.ult = false; }
+      }
       if (action.type === "sneaky") setStep("cpu", touch, "sneaky");
       if (action.type === "free" && canSpike && O.buffs.fortress) popAt(73, 8, "Too scared to spike!", "passive");
       if (action.type === "spike" && Rules.ultReady(T) && T.ult === "nuclear") action.ult = true;
