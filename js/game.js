@@ -1903,6 +1903,9 @@ async function playRally() {
     if (M.clumsy && Math.random() < M.clumsy * 0.6) { serveType = "hard"; timing = "miss"; } // a clumsy coach shanks the serve
     target = AI.easyTarget(M.player, M.smart, Rules.servePowerEstimate(off, serveType), Rules.serveTargets(serveType));
   }
+  // safety net: whatever picked the target, a hard serve only ever goes to the back row
+  const allowed = Rules.serveTargets(serveType);
+  if (!allowed.includes(target)) target = allowed.reduce((b, p) => (Rules.dist(defSide, p, target) < Rules.dist(defSide, b, target) ? p : b), allowed[0]);
   // toss and hit
   await flyBall({ x: XS[offSide].serve, y: LANE_Y[lane] - HEAD - 14, gy: LANE_Y[lane] }, 350, 0);
   anim(server, "jump");

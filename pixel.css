@@ -104,6 +104,8 @@ img, .pix { image-rendering: pixelated; }
 .crt.pick-mate.maybe .bob { filter: drop-shadow(2px 0 0 #8dffb966) drop-shadow(-2px 0 0 #8dffb966) drop-shadow(0 2px 0 #8dffb966) drop-shadow(0 -2px 0 #8dffb966); }
 .crt.pick-opp .bob { --c: rgba(255, 50, 60, calc(0.25 + 0.75 * var(--k)));
   filter: drop-shadow(3px 0 0 var(--c)) drop-shadow(-3px 0 0 var(--c)) drop-shadow(0 3px 0 var(--c)) drop-shadow(0 -3px 0 var(--c)); }
+/* the other team's chosen blocker stays blue (like yours) even while you aim a spike */
+.crt.blocking .bob, .crt.blocking.pick-opp .bob, .crt.blocking.blocker-warn .bob { filter: drop-shadow(0 0 3px #bfeaff) drop-shadow(0 0 12px #4fa3ff); }
 
 /* ---------- bottom bits ---------- */
 .legend { font-size: 20px; gap: 4px 18px; }
