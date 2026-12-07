@@ -155,6 +155,7 @@ function renderBattleCard() {
 const StoryBarks = (() => {
   let used = new Set(), count = 0, wasBehind = false, pending = null;
   const battle = () => {
+    if (M && M.mode === "rogue") return M.rogue && M.rogue.bark ? M.rogue.bark : null; // roguelike bosses talk too
     if (!M || M.mode !== "story") return null;
     const bt = REGIONS[M.region].battles[M.battle];
     return bt && bt.coach && bt.lines ? bt : null;

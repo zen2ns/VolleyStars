@@ -54,8 +54,8 @@ img, .pix { image-rendering: pixelated; }
 .menu-net { background: repeating-linear-gradient(0deg, #fff 0 3px, transparent 3px 9px), #2228; border: 3px solid #fff; width: 12px; }
 .menu-title { font-size: 70px; letter-spacing: 6px; line-height: 1;
   text-shadow: 6px 0 0 #1b1240, -6px 0 0 #1b1240, 0 6px 0 #1b1240, 0 -6px 0 #1b1240, 6px 6px 0 #1b1240, 12px 12px 0 #0007; }
-.menu-buttons { width: min(420px, 88vw); gap: 12px; }
-.menu-center { gap: 1.1rem; height: 80%; }
+.menu-buttons { width: min(420px, 88vw); gap: 8px; }
+.menu-center { gap: 0.8rem; height: 84%; }
 .menu-btn { border-image-source: url(assets/ui/menu.png); border-width: 9px; padding: 2px 10px; gap: 0; box-shadow: none;
   filter: drop-shadow(0 6px 0 #000a); transition: none; }
 .menu-btn b { font-size: 30px; letter-spacing: 0; }
@@ -430,3 +430,6 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 24px; background: v
 .menu-floor { height: 11%; border-top-width: 4px; }
 .menu-net { height: 56px; }
 .parade { height: 11%; }
+/* Roguelike: pixel frames */
+.rg-star, .rg-card, .rg-region-card, .rg-banner { border-image: none; }
+.rg-hub h2, .rogue-modal h2 { text-shadow: 3px 3px 0 #000; }

@@ -32,7 +32,8 @@ function tooltipHTML(c) {
   return `${c.cooldown === undefined ? rankHTML(c) + " " : ""}<b>${c.name}</b> <span class="muted">${c.classes.join(", ")}</span>` +
     STATS.map(([k, , , full]) => `<div>${full}: ${c[k]}</div>`).join("") +
     `<div class="tip-ab"><i>Passive · ${c.passive.name}:</i> ${c.passive.text}</div>` +
-    `<div class="tip-ab"><i>Active · ${c.active.name}:</i> ${c.active.text}</div>` + live;
+    `<div class="tip-ab"><i>Active · ${c.active.name}:</i> ${c.active.text}</div>` +
+    (c.rgNames && c.rgNames.length ? `<div class="tip-ab"><i>Skills:</i> ${c.rgNames.map(escapeHtml).join(", ")}</div>` : "") + live;
 }
 function attachTooltip(el, getCreature) {
   // The box stays right beside the cursor: just right of it (left of it near the right edge),
@@ -487,8 +488,10 @@ function beginMatch(cfg) {
     pending: null, armed: null, freeOn: false, ultArmed: false,
     mom: 0, poss: null, fx: new Set(),
     ball: { x: 50, y: 50, gy: 60 },
-    online: cfg.mode === "online", home: cfg.home, acts: [], rally: 0,
+    online: cfg.mode === "online", home: cfg.home, acts: [], rally: 0, rogue: cfg.rogue || null,
   };
+  M.player.opp = M.cpu; M.cpu.opp = M.player; // some ultimates hit the other team
+  if (M.mode === "rogue") Rogue.applyMods(M); // powerups: skills, training, curses (both teams)
   setupTeams();
   $("log").innerHTML = "";
   $("builder").classList.add("hidden");
@@ -502,6 +505,7 @@ function beginMatch(cfg) {
   setMomentum(0);
   updateUltHUD();
   refreshControls();
+  $("bagBtn").classList.toggle("hidden", M.mode !== "rogue"); $("bagPop").classList.add("hidden"); // Roguelike item bag
   if (M.mode === "story") {
     const sbt = REGIONS[M.region].battles[M.battle];
     M.pointsToWin = sbt.points || (sbt.champion ? 7 : 3);
@@ -509,6 +513,9 @@ function beginMatch(cfg) {
   } else if (M.online) {
     M.pointsToWin = cfg.points;
     M.winBy = cfg.points >= 7 ? 2 : 1;
+  } else if (M.mode === "rogue") {
+    M.pointsToWin = cfg.points;
+    M.winBy = 2;
   } else {
     M.pointsToWin = CONFIG.pointsToWin;
     M.winBy = CONFIG.winBy;
@@ -524,10 +531,10 @@ function mixHex(hex, to, t) { // blend a "#rrggbb" color toward another by t (0-
   return "#" + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, "0")).join("");
 }
 function setupTeams() {
-  const story = M.mode === "story" || M.online; // online matches show both teams' identities too
+  const story = M.mode === "story" || M.online || M.mode === "rogue"; // online and roguelike matches show both teams' identities too
   const bt = M.mode === "story" ? REGIONS[M.region].battles[M.battle] : null;
   const me = Story.teamInfo();
-  const them = M.online ? Online.opponent() : bt && { name: bt.name, logo: bt.logo || "ball", color: bt.color || "#d93a3a" };
+  const them = M.online ? Online.opponent() : M.mode === "rogue" ? M.rogue.team : bt && { name: bt.name, logo: bt.logo || "ball", color: bt.color || "#d93a3a" };
   M.teams = story
     ? { player: { name: me.name, logo: me.logo, color: me.color }, cpu: { name: them.name, logo: them.logo, color: them.color } }
     : { player: { name: "YOU", color: "#1f63c9" }, cpu: { name: "CPU", color: "#c92a3a" } };
@@ -544,7 +551,7 @@ function setupTeams() {
   }
   document.querySelector(".score-box.you .label").textContent = story ? me.name : "YOU";
   document.querySelector(".score-box.cpu .label").textContent = story ? them.name : "CPU";
-  $("quitMatch").textContent = M.online ? "Leave match (forfeit)" : "Quit to team select";
+  $("quitMatch").textContent = M.online ? "Leave match (forfeit)" : M.mode === "rogue" ? "Forfeit (lose a life)" : "Quit to team select";
   document.querySelector(".m-label.cpu").textContent = M.online ? "THEM" : "CPU";
 }
 
@@ -1367,8 +1374,8 @@ function updateUltHUD() {
     const T = teamOf(side);
     $("ultFill" + k).parentElement.parentElement.style.visibility = T.ult ? "visible" : "hidden";
     if (!T.ult) return;
-    $("ultName" + k).textContent = CONFIG.ultimates[T.ult].name.toUpperCase() + (T.buffs.comboStar && T.ult === "comboStar" || T.buffs.fortress && T.ult === "fortress" ? " · ACTIVE" : "");
-    $("ultFill" + k).style.width = (T.ultCharge / CONFIG.ultMax) * 100 + "%";
+    $("ultName" + k).textContent = Rules.ultInfo(T.ult).name.toUpperCase() + (T.buffs.comboStar && T.ult === "comboStar" || T.buffs.fortress && T.ult === "fortress" || T.buffs.safetyNet === true && T.ult === "safetyNet" ? " · ACTIVE" : "");
+    $("ultFill" + k).style.width = (T.ultCharge / Rules.ultMax(T)) * 100 + "%";
     $("ultFill" + k).parentElement.parentElement.classList.toggle("full", Rules.ultReady(T));
   });
 }
@@ -1380,14 +1387,15 @@ function ultUsable() {
   if (u === "nuclear") return !!(p.canSpike && !M.freeOn && !p.serve && !p.blockChoice);
   if (u === "comboStar") return !M.player.buffs.comboStar;
   if (u === "fortress") return !M.player.buffs.fortress;
-  return false;
+  if (u === "safetyNet") return M.player.buffs.safetyNet !== true;
+  return Rules.ANYTIME_ULTS.includes(u); // Roguelike ultimates: any time it's your turn
 }
 function renderUltButton() {
   const b = $("ultBtn");
   const show = ultUsable() || M.ultArmed;
   b.classList.toggle("hidden", !show);
   if (!show) return;
-  b.textContent = (M.ultArmed ? "✓ " : "") + CONFIG.ultimates[M.player.ult].name.toUpperCase() + (M.ultArmed ? " ARMED" : "!");
+  b.textContent = (M.ultArmed ? "✓ " : "") + Rules.ultInfo(M.player.ult).name.toUpperCase() + (M.ultArmed ? " ARMED" : "!");
   b.classList.toggle("armed", M.ultArmed);
 }
 $("ultBtn").addEventListener("click", () => {
@@ -1409,10 +1417,19 @@ function ultFx(side, u) {
   updateUltHUD();
   updateStatus();
   Sound.play("ult");
-  popAt(side === "player" ? 27 : 73, 18, CONFIG.ultimates[u].name + "!", "ult");
+  popAt(side === "player" ? 27 : 73, 18, Rules.ultInfo(u).name + "!", "ult");
   StoryBarks.say(side === "player" ? "ultYou" : "ultThem");
-  log(`<span class="abil">${side === "player" ? "You" : escapeHtml(oppName())} unleashed ${CONFIG.ultimates[u].name}!</span>`);
-  flash(u === "fortress" ? "#7ab8ff" : u === "comboStar" ? "#ffe066" : "#ffffff");
+  log(`<span class="abil">${side === "player" ? "You" : escapeHtml(oppName())} unleashed ${Rules.ultInfo(u).name}!</span>`);
+  flash({ fortress: "#7ab8ff", comboStar: "#ffe066", blizzard: "#bfeaff", toxicCloud: "#7dff5a", secondWind: "#8dffb9", safetyNet: "#ffd65c", fullThrottle: "#ff9a3a" }[u] || "#ffffff");
+  // Roguelike ultimates
+  const foe = other(side);
+  if (u === "blizzard" || u === "toxicCloud") {
+    Rules.POSITIONS.forEach((p) => { const h = headPt(foe, p); playSprite(u === "blizzard" ? "puff_ice" : "puff_toxic", h.x, h.y + 8); });
+    updateStatus();
+  }
+  if (u === "secondWind") { Rules.POSITIONS.forEach((p) => { const h = headPt(side, p); playSprite("sparkle", h.x, h.y + 6); }); updateStatus(); }
+  if (u === "safetyNet") Rules.POSITIONS.forEach((p) => { const f = feet(side, p); playSprite("puff_gold", f.x, f.y - 6); });
+  if (u === "fullThrottle") setMomentum(side === "player" ? CONFIG.momentumMax : -CONFIG.momentumMax);
   if (u === "fortress") {
     Sound.play("shield");
     Rules.FRONT.forEach((bp) => {
@@ -1790,7 +1807,7 @@ async function versusIntro() {
 }
 
 async function intro() {
-  if (M.mode === "story" || M.online) await versusIntro();
+  if (M.mode === "story" || M.online || M.mode === "rogue") await versusIntro();
   const el = $("intro");
   el.classList.remove("hidden");
   el.className = "intro";
@@ -1818,6 +1835,16 @@ async function matchLoop(token) {
       setMomentum(0);
       clearAuras();
       M.score[winner]++;
+      // streaks, who's behind, game point (Roguelike powerups read these)
+      teamOf(winner).streak = (teamOf(winner).streak || 0) + 1;
+      teamOf(other(winner)).streak = 0;
+      ["player", "cpu"].forEach((sd) => {
+        const T = teamOf(sd), mine = M.score[sd], theirs = M.score[other(sd)];
+        T.behind = mine < theirs;
+        T.gamePoint = [mine, theirs].some((a, i) => a + 1 >= M.pointsToWin && a + 1 - (i ? mine : theirs) >= M.winBy);
+      });
+      const pu = Rules.rgAdd(teamOf(winner), null, "pointUlt");
+      if (pu > 0) Rules.chargeUlt(teamOf(winner), pu);
       const sideOut = winner !== M.serving;
       M.serving = winner;
       Rules.endRally(M.player);
@@ -1837,6 +1864,7 @@ async function matchLoop(token) {
         M.ended = true;
         if (a > b) Sound.play("win");
         if (M.mode === "story") { showStoryEnd(a > b); return; }
+        if (M.mode === "rogue") { Rogue.matchEnd(a > b); return; }
         if (M.online) { Online.matchOver(a > b, a, b); return; }
         $("playAgain").textContent = "Back to team select";
         $("endSecond").textContent = "Main menu";
@@ -1873,6 +1901,8 @@ async function playRally() {
   setPossession(offSide);
   setBallFx([]);
 
+  // Roguelike: some powerups start the rally with momentum
+  ["player", "cpu"].forEach((sd) => { const n = Rules.rgAdd(teamOf(sd), null, "momStart", { serving: sd === offSide }); if (n > 0 && sd === offSide) swing(sd, n, 1); });
   // CPU may switch on defensive abilities at the start of a rally (not online: that's a person)
   if (!M.online) AI.preRally(M.cpu, defSide === "cpu", M.smart).forEach((p) => abilityFx("cpu", M.cpu, p));
 
@@ -1912,7 +1942,12 @@ async function playRally() {
   if (serveType === "hard") pop(offSide, 1, CONFIG.timing[timing].label, timing === "perfect" ? "big" : timing === "poor" || timing === "miss" ? "bad" : "good");
   else pop(offSide, 1, "Float serve", "passive");
   await wait(150);
-  const sv = Rules.serve(off, serveType, timing);
+  let sv = Rules.serve(off, serveType, timing);
+  if (sv.fault && Rules.rgAdd(off, server, "secondServe") > 0) { // Roguelike: a missed hard serve gets a float retry
+    pop(offSide, 1, "Second serve!", "passive");
+    serveType = "float";
+    sv = Rules.serve(off, "float");
+  }
   M.lastSpiker = null; // a dug serve has no spiker to chill
   Sound.play("serve");
   setHolder(null);
@@ -1987,7 +2022,7 @@ async function playRally() {
         }
       }
       // CPU fires Combo Star at the start of a possession
-      if (side === "cpu" && !M.online && Rules.ultReady(T) && T.ult === "comboStar" && Math.random() < 0.7) { Rules.useUlt(T); ultFx("cpu", "comboStar"); }
+      if (side === "cpu" && !M.online && Rules.ultReady(T) && Rules.ANYTIME_ULTS.includes(T.ult) && T.ult !== "fortress" && Math.random() < 0.7) { Rules.useUlt(T); ultFx("cpu", T.ult); }
       const rc = T.at[incoming.pos];
       const r = Rules.receive(T, incoming.pos, incoming.power, incoming.kind, incoming.aim, incoming.attacker || null);
       T.buffs.allBack = false;
@@ -2009,6 +2044,7 @@ async function playRally() {
           ripple(f.x, f.y, "#ffffff", 10);
         }
         log(`${who(side, rc)} couldn't dig it${incoming.kind === "serve" ? ". Ace!" : "."}`);
+        if (incoming.kind === "serve") { const au = Rules.rgAdd(O, null, "aceUlt"); if (au > 0) { Rules.chargeUlt(O, au); updateUltHUD(); } }
         await wait(500);
         return {
           winner: other(side),
@@ -2193,6 +2229,9 @@ async function playRally() {
       if (action.special === "tripleLantern") swing(side, 3, holder);
       swing(side, Rules.comboGain(asSet ? "set" : "pass", p.quality), holder, p.quality >= 80 && !action.special ? (asSet ? "Perfect set!" : "Perfect pass!") : null);
       if (!asSet && hc.passive.id === "tailwind") swing(side, 1, holder, "Tailwind");
+      // Roguelike powerups that build momentum
+      const rgMom = Rules.rgAdd(T, hc, asSet ? "momSet" : "momPass", { pos: holder }) + (p.quality >= 80 ? Rules.rgAdd(T, hc, "momPerfect", { pos: holder }) : 0);
+      if (rgMom >= 1) swing(side, Math.floor(rgMom), holder);
       if (asSet && hc.passive.id === "static") swing(side, 1, holder, "Static");
       if (asSet && hc.passive.id === "conductor") pop(side, holder, "Conductor", "passive");
       if (T.buffs.highTide && p.quality >= 75) swing(side, 1, holder, "High Tide");
@@ -2286,6 +2325,8 @@ async function playRally() {
         Sound.play("block");
         popPassives(other(side), res.blockerPos, res.blockerPassives);
         if (blocker.passive.id === "fortified") swing(other(side), 2, res.blockerPos);
+        const bu = Rules.rgAdd(O, blocker, "blockUlt", { pos: res.blockerPos }); // Roguelike
+        if (bu > 0) { Rules.chargeUlt(O, bu); updateUltHUD(); }
         if (res.chillAttacker && Rules.afflict(hc, "chill")) { pop(side, holder, "Chilled!", "ability"); updateStatus(); }
         if (res.chillBlocker && Rules.afflict(blocker, "chill")) { pop(other(side), res.blockerPos, "Chilled!", "ability"); updateStatus(); }
         // the spike smashes into the block...
@@ -2315,7 +2356,11 @@ async function playRally() {
       }
       log(`${who(side, hc)} spikes${lvl >= 4 || wasNuke ? " with huge power" : ""}!`);
       const flight = { ms: epic ? 110 : Math.max(220, 400 - lvl * 30), arc: epic ? 0 : 4, power: res.power, lvl, nuke: wasNuke, epic, after: null };
-      flight.after = () => { if (res.poison || res.burn) {
+      flight.after = () => { if (res.chillTarget && Rules.afflict(O.at[action.target], "chill", 2)) { // Roguelike: Cold Front
+        const cp = headPt(other(side), action.target);
+        pop(other(side), action.target, "Chilled!", "ability"); playSprite("puff_ice", cp.x, cp.y + 8); updateStatus();
+      }
+      if (res.poison || res.burn) {
         const victim = O.at[action.target];
         const kind = res.burn ? "burn" : "poison";
         const word = res.burn ? "Burned!" : "Poisoned!";
@@ -2415,6 +2460,10 @@ let endAction = { first: () => backToBuilder(), second: () => { backToBuilder();
 $("quitMatch").addEventListener("click", () => {
   if (M && M.online) {
     if (confirm("Leave the match? You'll forfeit and your opponent wins.")) Online.forfeit();
+    return;
+  }
+  if (M && M.mode === "rogue") {
+    if (!M.ended && confirm("Forfeit this match? It counts as a loss and costs a life.")) Rogue.matchEnd(false, true);
     return;
   }
   backToBuilder();

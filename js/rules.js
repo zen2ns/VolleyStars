@@ -67,6 +67,14 @@ const CONFIG = {
     comboStar:{ name: "Combo Star", text: "Doubles all the momentum your team gains for the rest of the rally." },
     fortress: { name: "Iron Fortress", text: "Your whole front row blocks with huge power for the rest of the rally. Attackers will have to free ball." },
   },
+  // Extra ultimates found only in Roguelike runs (Training cards)
+  rogueUltimates: {
+    blizzard:    { name: "Blizzard",     text: "Chills the whole other team for 3 rallies: their spikes are 20% weaker." },
+    toxicCloud:  { name: "Toxic Cloud",  text: "Poisons the whole other team for 3 rallies: they pass and dig worse." },
+    secondWind:  { name: "Second Wind",  text: "Your whole team catches its breath: no more winded, every ability ready, statuses cured." },
+    safetyNet:   { name: "Safety Net",   text: "For the rest of the rally, any ball your team would drop gets popped up instead." },
+    fullThrottle:{ name: "Full Throttle",text: "Momentum swings all the way to your side, right now." },
+  },
 
   // Explosions: only spikes at least this strong get a big explosion (tuned to ~1 every 3 rallies)
   boomPower: 100,
@@ -151,6 +159,7 @@ Rules.rotate = (team) => {
 Rules.has = (c, cls) => c.classes.includes(cls);
 // Poison / Burn a creature (Thick Hide is immune). Returns true if it stuck.
 Rules.afflict = (c, kind, rallies = 3) => {
+  if (c.immune) return false; // Roguelike: Iron Will
   if (c.passive.id === "thickHide" && kind !== "chill") return false;
   if (c.passive.id === "warmFeathers" && kind === "chill") return false; // Flarrow can't be Chilled
   c[kind] = Math.max(c[kind] || 0, rallies); // a shorter one never cuts a longer one short
@@ -173,7 +182,43 @@ Rules.makeInstance = (base, lookIndex = 0) => ({
   recovering: false,// blocked and is getting back into position: can't play the next possession
 });
 
-Rules.makeTeam = (side, at, mult, ult = "nuclear") => ({ side, at, mult, buffs: {}, nineLivesUsed: false, ult, ultCharge: 0, blockerPos: null, aceStreak: 0 });
+Rules.makeTeam = (side, at, mult, ult = "nuclear") => ({ side, at, mult, buffs: {}, nineLivesUsed: false, ult, ultCharge: 0, blockerPos: null, aceStreak: 0, rg: [], streak: 0 });
+
+// ---------- Roguelike powerups ----------
+// team.rg holds team-wide effects (Training cards, Curses); c.rg holds one Star's own (Skills).
+// Each effect: { h: hook name, v: value, when: { conditions }, per: "streak" (optional) }
+// Hooks add up: a "spike" of 0.1 and another of 0.05 make spikes 15% stronger. With no effects
+// everything here returns 0 (or x1), so Story, Free Play and Online play exactly as before.
+function rgMatch(team, c, w, ctx) {
+  if (!w) return true;
+  if (w.tag && !(c && (c.tags || []).some((t) => w.tag.includes(t)))) return false;
+  if (w.cls && !(c && c.classes.includes(w.cls))) return false;
+  if (w.notCls && !(c && !c.classes.includes(w.notCls))) return false;
+  if (w.back && (ctx.pos == null || Rules.isFront(ctx.pos))) return false;
+  if (w.front && (ctx.pos == null || !Rules.isFront(ctx.pos))) return false;
+  if (w.kind && !w.kind.includes(ctx.kind)) return false;
+  if (w.type && ctx.type !== w.type) return false;
+  if (w.behind && !team.behind) return false;
+  if (w.clutch && !team.gamePoint) return false;
+  if (w.dug && !(team.buffs && team.buffs.dug)) return false;
+  if (w.first && c && c.spikes > 0) return false;
+  return true;
+}
+Rules.rgAdd = (team, c, h, ctx = {}) => {
+  let sum = 0;
+  const one = (list) => {
+    if (!list || !list.length) return;
+    for (const e of list) {
+      if (e.h !== h || !rgMatch(team, c, e.when, ctx)) continue;
+      sum += e.per === "streak" ? e.v * Math.min(e.cap || 6, team.streak || 0) : e.v;
+    }
+  };
+  if (team) one(team.rg);
+  if (c) one(c.rg);
+  return sum;
+};
+Rules.rgMul = (team, c, h, ctx = {}) => Math.max(0.1, 1 + Rules.rgAdd(team, c, h, ctx));
+Rules.ultMax = (team) => team.ultMax || CONFIG.ultMax;
 Rules.clearRecovering = (team) => Rules.POSITIONS.forEach((p) => { team.at[p].recovering = false; });
 // Who can play a ball aimed at pos? Recovering blockers can't; the nearest free teammate dives.
 Rules.availablePos = (team, pos) => {
@@ -319,13 +364,15 @@ Rules.digBoostReady = (team, pos, ctx) => {
 Rules.digBoost = (team, pos, q) => {
   const c = team.at[pos];
   const nq = Rules.clamp(Rules.DIG_BOOST[c.active.id].q(q), 0, 100);
-  c.cooldown = c.active.cooldown || ABILITY_COOLDOWN; // some abilities set a longer wait
+  c.cooldown = Rules.cooldownFor(team, c);
   team.buffs[c.active.id] = true;
   return Math.max(q, nq);
 };
+// some abilities set a longer wait; Roguelike skills can shorten it (never below 1 rally)
+Rules.cooldownFor = (team, c) => Math.max(1, (c.active.cooldown || ABILITY_COOLDOWN) + Rules.rgAdd(team, c, "cooldown"));
 Rules.useAbility = (team, pos) => {
   const c = team.at[pos];
-  c.cooldown = c.active.cooldown || ABILITY_COOLDOWN; // some abilities set a longer wait
+  c.cooldown = Rules.cooldownFor(team, c);
   if (Rules.PERSONAL_BUFFS.includes(c.active.id)) c.buffOn = true;
   else if (Rules.BUFF_ABILITIES.includes(c.active.id)) { team.buffs[c.active.id] = true; (team.buffBy = team.buffBy || {})[c.active.id] = pos; }
 };
@@ -335,19 +382,20 @@ Rules.useAbility = (team, pos) => {
 // type "hard": timing bar; strong, but can go out.
 Rules.serve = (team, type, timing = "ok") => {
   const s = team.at[1];
+  const boost = Rules.rgMul(team, s, "serve", { pos: 1, type });
   if (type === "float") {
-    return { power: Rules.eff(team, s, "str") * 0.45 + 15 + Rules.rand(0, 10) };
+    return { power: (Rules.eff(team, s, "str") * 0.45 + 15 + Rules.rand(0, 10)) * boost };
   }
   const t = CONFIG.timing[timing];
-  const outChance = timing === "perfect" ? 0 : t.serveOut + (100 - Rules.eff(team, s, "ctrl")) * 0.001; // perfect never goes out
+  const outChance = timing === "perfect" ? 0 : (t.serveOut + (100 - Rules.eff(team, s, "ctrl")) * 0.001) * Rules.rgMul(team, s, "serveOut", { pos: 1, type }); // perfect never goes out
   if (Rules.random() < outChance) return { fault: true };
-  return { power: (Rules.eff(team, s, "str") * 0.85 + Rules.rand(0, 15)) * t.power };
+  return { power: (Rules.eff(team, s, "str") * 0.85 + Rules.rand(0, 15)) * t.power * boost };
 };
 // Hard serves can only be aimed at the back row; floats can go anywhere
 Rules.serveTargets = (type) => (type === "hard" ? [1, 5, 6] : Rules.POSITIONS);
 Rules.servePowerEstimate = (team, type) => {
   const s = team.at[1];
-  return type === "float" ? Rules.eff(team, s, "str") * 0.45 + 20 : (Rules.eff(team, s, "str") * 0.85 + 7) * 1.1;
+  return (type === "float" ? Rules.eff(team, s, "str") * 0.45 + 20 : (Rules.eff(team, s, "str") * 0.85 + 7) * 1.1) * Rules.rgMul(team, s, "serve", { pos: 1, type });
 };
 
 // ---------- receiving ----------
@@ -366,6 +414,7 @@ function receiveSkill(team, pos, kind) {
   if (c.passive.id === "slippery" && kind !== "spike") skill *= 1.1;
   const adapting = kind === "spike" && c.read > 0;
   if (adapting) skill *= 1 + CONFIG.adaptPerLevel * c.read;
+  skill *= Rules.rgMul(team, c, "receive", { pos, kind });
   const cls = Rules.has(c, "receiver") ? CONFIG.classBonus : CONFIG.classPenalty;
   return { skill: skill * cls, spread: STEADY.includes(c.passive.id) ? 10 : 20, rooted, adapting };
 }
@@ -420,7 +469,13 @@ function receiveBall(team, pos, power, kind, aimMult) {
   if (quality < CONFIG.errorBelow && team.buffs.iceFloe) { // saves the first shank this rally, then melts
     quality = CONFIG.errorBelow + 5; team.buffs.iceFloe = false; passives.push("Ice Floe!");
   }
+  if (quality < CONFIG.errorBelow && team.buffs.safetyNet) { // Safety Net (ultimate) / Safety Pad (item)
+    quality = CONFIG.errorBelow + 8; passives.push("Safety Net!");
+    if (team.buffs.safetyNet === "once") team.buffs.safetyNet = false;
+  }
   if (quality < CONFIG.errorBelow) {
+    const save = Rules.rgAdd(team, c, "save", { pos, kind }); // Roguelike: Lucky Socks and friends
+    if (save > 0 && Rules.random() < save) return { quality: 35, passives: [...passives, "Lucky save!"] };
     // Nine Lives: every Felimelon on the team has a chance to save it, every time
     const feliPos = Rules.POSITIONS.find((p) => team.at[p].passive.id === "nineLives" && Rules.random() < CONFIG.nineLives);
     if (feliPos) return { quality: 45, savedBy: feliPos, passives: ["Nine Lives!"] };
@@ -459,7 +514,7 @@ Rules.bump = (team, from, to, inQ) => {
   }
   const spread = STEADY.includes(c.passive.id) ? 5 : 10;
   const poisoned = Rules.isAfflicted(c) ? 12 : 0;
-  const q = inQ * 0.55 + Rules.eff(team, c, "ctrl") * 0.45 - poisoned - farPenalty(team, c, from, to) + Rules.rand(-spread, spread);
+  const q = inQ * 0.55 + Rules.eff(team, c, "ctrl") * 0.45 - poisoned - farPenalty(team, c, from, to) + Rules.rgAdd(team, c, "bump", { pos: from }) + Rules.rand(-spread, spread);
   return { quality: Rules.clamp(q, 0, 100), error: q < CONFIG.errorBelow, passives: spread === 5 ? [c.passive.name] : [] };
 };
 
@@ -492,9 +547,12 @@ Rules.set = (team, from, to, inQ, tidal = false, lantern = false, special = null
   if (c.passive.id === "tidePool" && team.buffs.dug) { q += 12; passives.push("Tide Pool"); }
   const sh = team.buffs.shaken || 0;
   if (sh) { q -= CONFIG.shake.setLoss[sh]; passives.push(CONFIG.shake.words[sh]); }
+  q += Rules.rgAdd(team, c, "set", { pos: from });
   q += Rules.rand(-10, 10);
   if (c.passive.id === "pigsFly" && Rules.random() < CONFIG.pigsFly) { q = 100; passives.push("When Pigs Fly!"); } // Hamflap: pure luck
   if (c.passive.id === "softLanding" && q < CONFIG.errorBelow) { q = CONFIG.errorBelow; passives.push("Soft Landing"); } // never botches
+  const chem = q >= 80 ? Rules.rgAdd(team, c, "chem", { pos: from }) : 0; // Roguelike: Perfect Chemistry
+  if (chem > 0) { team.buffs.chem = chem; passives.push("Chemistry!"); }
   return { quality: Rules.clamp(q, 0, 100), error: q < CONFIG.errorBelow, passives };
 };
 
@@ -529,10 +587,10 @@ Rules.spikeBasePower = (atk, fromPos, inQ, combo, special) => {
   const c = atk.at[fromPos];
   let power = Rules.eff(atk, c, "str") * (0.6 + inQ / 250);
   if (atk.buffs.updraft) power *= Rules.isFront(fromPos) ? CONFIG.updraft : 1; // Updraft Set: stronger, and no back-row penalty
-  else if (!Rules.isFront(fromPos)) power *= c.passive.id === "ironFists" ? CONFIG.ironFistsBack : CONFIG.backRowSpikeMult; // Iron Fists: smaller back-row penalty
+  else if (!Rules.isFront(fromPos)) power *= Math.min(1, (c.passive.id === "ironFists" ? CONFIG.ironFistsBack : CONFIG.backRowSpikeMult) + Rules.rgAdd(atk, c, "backSpike", { pos: fromPos })); // Iron Fists: smaller back-row penalty
   if (c.winded > 0) power *= CONFIG.windedMult;
   // anyone can spike a set ball, but Setters and Receivers hit weaker (same penalty as playing any role off-class)
-  if (!Rules.has(c, "spiker") && special !== "headbutt") power *= CONFIG.classPenalty;
+  if (!Rules.has(c, "spiker") && special !== "headbutt") power *= Math.min(1, CONFIG.classPenalty + Rules.rgAdd(atk, c, "offClass", { pos: fromPos }));
   if (special === "fireball") power *= 1.35;
   if (special === "venomSpike" || special === "magmaSpit") power *= 1.1;
   if (special === "eruption") power *= 1.6;
@@ -553,8 +611,10 @@ Rules.spikeBasePower = (atk, fromPos, inQ, combo, special) => {
   if (atk.nuke) power *= 1.8; // Nuclear Spike
   if (atk.buffs.tidal) power *= 1.15;
   if (c.passive.id === "heatingUp") power *= 1 + Math.min(0.2, 0.02 * c.spikes);
-  power *= 1 + CONFIG.comboPowerPerLevel * combo;
+  power *= 1 + CONFIG.comboPowerPerLevel * (1 + Rules.rgAdd(atk, c, "combo", { pos: fromPos })) * combo;
   power *= CONFIG.shake.spikeMult[atk.buffs.shaken || 0]; // still shaky from digging their spike
+  power *= Rules.rgMul(atk, c, "spike", { pos: fromPos }); // Roguelike skills and training
+  if (atk.buffs.chem) power *= 1 + atk.buffs.chem;
   return power;
 };
 
@@ -574,7 +634,7 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power) => {
     const gap = Math.abs(Rules.lane(def.side, bp) - tLane);
     const leap = gap > 0 && b.active.id === "leapBlock" && !!b.buffOn;
     const wall = b.active.id === "greatWall" && !!b.buffOn; // guards every row head-on
-    const weight = gap === 0 || wall ? 1 : leap ? CONFIG.leapRow : gap === 1 ? CONFIG.blockNeighborRow : 0;
+    const weight = gap === 0 || wall ? 1 : leap ? CONFIG.leapRow : gap === 1 ? Math.min(0.8, CONFIG.blockNeighborRow + Rules.rgAdd(def, b, "neighborBlock", { pos: bp })) : 0;
     if (!weight) return;
     // blocking: Defense matters most, then Perception (reading the hitter), a little Strength
     const blockSkill = Rules.eff(def, b, "def") * 0.5 + Rules.eff(def, b, "per") * 0.35 + Rules.eff(def, b, "str") * 0.15;
@@ -588,6 +648,7 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power) => {
     if (spiker.passive.id === "menacing") chance *= 0.65;
     if (spiker.passive.id === "longNeck") chance *= CONFIG.longNeck;
     if (!Rules.isFront(fromPos)) chance *= 0.8;
+    chance *= Rules.rgMul(def, b, "block", { pos: bp }) * Rules.rgMul(atk, spiker, "blockVs", { pos: fromPos });
     chance *= Rules.isFront(targetPos) ? 1.1 : 0.9;
     if (fortress) chance = Math.max(chance * 1.25, 0.55);
     if (atk.nuke) chance *= 0.5;
@@ -600,8 +661,9 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power) => {
 
 Rules.spikeOutChance = (atk, fromPos, inQ, aimRisk, timing) => {
   const c = atk.at[fromPos];
-  return 0.01 + (100 - Rules.eff(atk, c, "ctrl")) * 0.001 + (100 - inQ) * 0.0008 + aimRisk + CONFIG.timing[timing].out
-    + CONFIG.shake.outAdd[atk.buffs.shaken || 0]; // a shaken team sprays its counter more often
+  return (0.01 + (100 - Rules.eff(atk, c, "ctrl")) * 0.001 + (100 - inQ) * 0.0008 + aimRisk + CONFIG.timing[timing].out
+    + CONFIG.shake.outAdd[atk.buffs.shaken || 0]) // a shaken team sprays its counter more often
+    * Rules.rgMul(atk, c, "spikeOut", { pos: fromPos });
 };
 
 // How long a spike leaves the spiker winded. Easy spikes (little combo, little power) cost
@@ -637,9 +699,13 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0) =>
   atk.buffs.tidal = false;
   atk.buffs.slipBoost = false;
   c.spikes++;
-  c.winded = Rules.windFrom(c, power, combo, atk.nuke); // only big swings tire a spiker out
+  c.winded = Math.max(0, Rules.windFrom(c, power, combo, atk.nuke) + Rules.rgAdd(atk, c, "wind", { pos: fromPos })); // only big swings tire a spiker out
+  atk.buffs.chem = 0;
 
   const a = Rules.aim(atk.side, fromPos, def.side, targetPos);
+  a.aimMult *= Rules.rgMul(atk, c, "pierce", { pos: fromPos }); // Roguelike: harder to dig
+  const chillCh = Rules.rgAdd(atk, c, "chillHit", { pos: fromPos });
+  const chillTarget = chillCh > 0 && Rules.random() < chillCh;
   if (special === "blitzKick") { a.aimMult *= CONFIG.blitzDig; passives.push("Blitz Kick!"); }
   if (c.passive.id === "razorEdge") a.aimMult *= CONFIG.razorEdge;
   if (special === "shardStorm") passives.push("Shard Storm!");
@@ -672,7 +738,7 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0) =>
   if (spooked) passives.push("Blockers spooked!");
   atk.buffs.thunder = false; atk.buffs.undertow = false;
   return { power, aimMult: a.aimMult, passives, poison: special === "venomSpike", burn: special === "eruption" || special === "magmaSpit" || frostfire || c.passive.id === "searingSpikes",
-    burnRallies: special === "eruption" || special === "magmaSpit" || frostfire ? 3 : 2, chillAttacker, setBy };
+    burnRallies: special === "eruption" || special === "magmaSpit" || frostfire ? 3 : 2, chillAttacker, setBy, chillTarget };
 };
 
 // Estimated chance a spike at targetPos wins the point (for the red target glow)
@@ -682,6 +748,7 @@ Rules.killChance = (atk, fromPos, inQ, def, targetPos, combo, special) => {
   if (special === "blitzKick") a.aimMult *= CONFIG.blitzDig;
   if (atk.at[fromPos].passive.id === "razorEdge") a.aimMult *= CONFIG.razorEdge;
   if (special === "tubeBounce") a.aimMult *= CONFIG.tubeBounce.dig;
+  a.aimMult *= Rules.rgMul(atk, atk.at[fromPos], "pierce", { pos: fromPos });
   const out = Rules.spikeOutChance(atk, fromPos, inQ, a.risk, "good");
   const blocks = special === "shadowStrike" || special === "shardStorm" ? [] : Rules.blockChances(atk, fromPos, def, targetPos, power);
   if (special === "haymaker") blocks.forEach((b) => { b.chance = Math.min(0.95, b.chance * CONFIG.haymaker.block); });
@@ -773,13 +840,22 @@ AI.chooseBlocker = (def, atk, spikerPos, smart) => {
 
 // Ultimate meter
 // team.ult can be null (no ultimate unlocked yet): then the meter never charges
-Rules.ultReady = (team) => !!team.ult && team.ultCharge >= CONFIG.ultMax;
-Rules.chargeUlt = (team, n) => { if (n > 0 && team.ult) team.ultCharge = Math.min(CONFIG.ultMax, team.ultCharge + n); };
+Rules.ultReady = (team) => !!team.ult && team.ultCharge >= Rules.ultMax(team);
+Rules.chargeUlt = (team, n) => { if (n > 0 && team.ult) team.ultCharge = Math.min(Rules.ultMax(team), team.ultCharge + n); };
+Rules.ultInfo = (id) => CONFIG.ultimates[id] || CONFIG.rogueUltimates[id] || { name: id, text: "" };
 Rules.useUlt = (team) => {
-  team.ultCharge = 0;
+  team.ultCharge = Math.floor(Rules.ultMax(team) * Math.min(0.9, Rules.rgAdd(team, null, "ultKeep"))); // Roguelike: keeps some charge
   if (team.ult === "comboStar") team.buffs.comboStar = true;
   if (team.ult === "fortress") { team.buffs.fortress = true; team.blockerPos = null; }
+  // Roguelike ultimates (team.opp is the other team, set when the match starts)
+  const opp = team.opp;
+  if (team.ult === "blizzard" && opp) Rules.POSITIONS.forEach((p) => Rules.afflict(opp.at[p], "chill", 3));
+  if (team.ult === "toxicCloud" && opp) Rules.POSITIONS.forEach((p) => Rules.afflict(opp.at[p], "poison", 3));
+  if (team.ult === "secondWind") Rules.POSITIONS.forEach((p) => { const c = team.at[p]; c.winded = 0; c.cooldown = 0; c.poison = 0; c.burn = 0; c.chill = 0; });
+  if (team.ult === "safetyNet") team.buffs.safetyNet = true;
 };
+// Ultimates you fire whenever it's your turn (everything except Nuclear Spike, which goes with a spike)
+Rules.ANYTIME_ULTS = ["comboStar", "fortress", "blizzard", "toxicCloud", "secondWind", "safetyNet", "fullThrottle"];
 
 // Use team-wide abilities at the start of a rally
 AI.preRally = (team, receivingServe, smart) => {

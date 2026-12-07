@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VolleyStars</title>
   <link rel="icon" href="assets/volleyball.png">
-  <link rel="stylesheet" href="style.css?v=202612042029">
-  <link rel="stylesheet" href="pixel.css?v=202612042029">
+  <link rel="stylesheet" href="style.css?v=202612071238">
+  <link rel="stylesheet" href="pixel.css?v=202612071238">
 </head>
 <body>
   <!-- ================= MAIN MENU ================= -->
@@ -23,6 +23,7 @@
       <div class="menu-buttons">
         <button id="menuFree" class="menu-btn"><b>Free Play</b><span>Build any team, pick a difficulty</span></button>
         <button id="menuStory" class="menu-btn gold"><b>Story</b><span>Recruit Stars and conquer 5 regions</span></button>
+        <button id="menuRogue" class="menu-btn"><b>Roguelike</b><span>Endless runs, powerups and bosses</span></button>
         <button id="menuOnline" class="menu-btn"><b>Online</b><span>Play a friend with a room code</span></button>
         <button id="menuCustomize" class="menu-btn"><b>Customize</b><span>Shop for recolors, set up your team</span></button>
         <button id="menuSettings" class="menu-btn"><b>Settings</b><span>Sound and game options</span></button>
@@ -53,6 +54,24 @@
       </div>
     </div>
   </section>
+
+  <!-- ================= ROGUELIKE ================= -->
+  <section id="rogue" class="screen hidden rogue-screen">
+    <div class="screen-head">
+      <button class="btn secondary back-btn" data-go="menu">◂ Menu</button>
+      <h1>Roguelike</h1>
+      <span class="tokens-here"></span>
+    </div>
+    <div id="rogueBody"></div>
+  </section>
+  <div id="rogueModal" class="overlay hidden">
+    <div class="overlay-box rogue-modal">
+      <h2 id="rmTitle"></h2>
+      <p id="rmSub" class="muted"></p>
+      <div id="rmBody" class="rm-body"></div>
+      <div id="rmButtons" class="rm-buttons"></div>
+    </div>
+  </div>
 
   <!-- ================= SETTINGS ================= -->
   <!-- ================= ONLINE ================= -->
@@ -316,6 +335,8 @@
         <div class="hud-sub">
           <div class="hud-left">
             <button id="ultBtn" class="ult-btn hidden"></button>
+            <button id="bagBtn" class="bag-btn hidden" title="Your item bag">🎒 Bag</button>
+            <div id="bagPop" class="bag-pop hidden"></div>
           </div>
           <div class="momentum-wrap"><span class="m-label you">YOU</span>
             <div id="power" class="momentum" title="Momentum: good plays swing it your way and power up your spikes"><div id="mFill" class="m-fill"></div><div class="m-center"></div></div>
@@ -421,25 +442,27 @@
   <div id="tooltip" class="tooltip hidden"></div>
   <button id="fsBtn" class="fs-btn hidden" title="Fullscreen (F11)" aria-label="Fullscreen"></button>
 
-  <script src="js/sound.js?v=202612042029"></script>
-  <script src="js/creatures.js?v=202612042029"></script>
-  <script src="js/cast.js?v=202612042029"></script>
-  <script src="js/chapters/ch1_sunny.js?v=202612042029"></script>
-  <script src="js/chapters/ch2_thornwood.js?v=202612042029"></script>
-  <script src="js/chapters/ch3_gloom.js?v=202612042029"></script>
-  <script src="js/chapters/ch4_frostwater.js?v=202612042029"></script>
-  <script src="js/story.js?v=202612042029"></script>
-  <script src="js/courts.js?v=202612042029"></script>
-  <script src="js/save.js?v=202612042029"></script>
-  <script src="js/rules.js?v=202612042029"></script>
-  <script src="js/storyteams.js?v=202612042029"></script>
-  <script src="js/dialogue.js?v=202612042029"></script>
-  <script src="js/idle.js?v=202612042029"></script>
-  <script src="js/game.js?v=202612042029"></script>
-  <script src="js/storymode.js?v=202612042029"></script>
-  <script src="js/customize.js?v=202612042029"></script>
-  <script src="js/online.js?v=202612042029"></script>
-  <script src="js/menu.js?v=202612042029"></script>
-  <script src="js/tutorial.js?v=202612042029"></script>
+  <script src="js/sound.js?v=202612071238"></script>
+  <script src="js/creatures.js?v=202612071238"></script>
+  <script src="js/cast.js?v=202612071238"></script>
+  <script src="js/chapters/ch1_sunny.js?v=202612071238"></script>
+  <script src="js/chapters/ch2_thornwood.js?v=202612071238"></script>
+  <script src="js/chapters/ch3_gloom.js?v=202612071238"></script>
+  <script src="js/chapters/ch4_frostwater.js?v=202612071238"></script>
+  <script src="js/story.js?v=202612071238"></script>
+  <script src="js/courts.js?v=202612071238"></script>
+  <script src="js/rogue_data.js?v=202612071238"></script>
+  <script src="js/save.js?v=202612071238"></script>
+  <script src="js/rules.js?v=202612071238"></script>
+  <script src="js/storyteams.js?v=202612071238"></script>
+  <script src="js/dialogue.js?v=202612071238"></script>
+  <script src="js/idle.js?v=202612071238"></script>
+  <script src="js/game.js?v=202612071238"></script>
+  <script src="js/storymode.js?v=202612071238"></script>
+  <script src="js/customize.js?v=202612071238"></script>
+  <script src="js/online.js?v=202612071238"></script>
+  <script src="js/rogue.js?v=202612071238"></script>
+  <script src="js/menu.js?v=202612071238"></script>
+  <script src="js/tutorial.js?v=202612071238"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 //  VolleyStars main menu, the Path, and Settings.
 // =====================================================================
 
-const SCREENS = ["menu", "story", "settings", "builder", "match", "customize", "shop", "locker", "online", "odraft"];
+const SCREENS = ["menu", "story", "settings", "builder", "match", "customize", "shop", "locker", "online", "odraft", "rogue"];
 function showScreen(id) {
   SCREENS.forEach((s) => $(s).classList.toggle("hidden", s !== id));
   tip.classList.add("hidden");
@@ -12,6 +12,7 @@ function showScreen(id) {
   if (id === "shop") renderShop();
   if (id === "locker") renderLocker();
   if (id === "online") Online.renderOnline();
+  if (id === "rogue") Rogue.render();
   Parade.active(id === "menu");
   updateMusic();
 }
@@ -25,6 +26,7 @@ function battleMusic() {
   if (!M) return "battle";
   const bt = M.mode === "story" && REGIONS[M.region] && REGIONS[M.region].battles[M.battle];
   if (bt) return bt.music || (bt.shadow ? "eclipse" : bt.champion || bt.important ? "clash" : "battle");
+  if (M.mode === "rogue" && M.rogue && M.rogue.boss) return M.rogue.boss === "eclipse" ? "eclipse" : "clash";
   return "battle";
 }
 function updateMusic() {
@@ -33,7 +35,7 @@ function updateMusic() {
   const inMatch = M && !$("match").classList.contains("hidden");
   if (inMatch) {
     if (!M.ended) return Sound.music(battleMusic());
-    if (M.mode === "story") return Sound.music("menu");
+    if (M.mode === "story" || M.mode === "rogue") return Sound.music("menu");
     return; // free play / online results: let the battle music keep going
   }
   const scr = SCREENS.find((s) => !$(s).classList.contains("hidden"));
@@ -112,6 +114,7 @@ $("giftInput").addEventListener("input", (e) => { e.target.value = e.target.valu
 // ---------- menu buttons ----------
 $("menuFree").addEventListener("click", () => { Sound.play("click"); enterBuilder("free"); });
 $("menuStory").addEventListener("click", () => { Sound.play("click"); showScreen("story"); });
+$("menuRogue").addEventListener("click", () => { Sound.play("click"); showScreen("rogue"); });
 $("menuSettings").addEventListener("click", () => { Sound.play("click"); showScreen("settings"); });
 $("menuCustomize").addEventListener("click", () => { Sound.play("click"); showScreen("customize"); });
 $("goShop").addEventListener("click", () => { Sound.play("click"); showScreen("shop"); });
