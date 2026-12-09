@@ -1569,8 +1569,8 @@ async function landSpike(side, pos, fl, missed) {
     streaks((from.x + dest.x) / 2, (from.y + dest.y) / 2, WAVE_COLOR[[...M.fx].pop()] || "#ffffff", 10, 9);
   }
   await flyBall(dest, missed ? fl.ms * 0.85 : fl.ms, missed ? fl.groundArc || 0 : fl.arc);
-  // the explosion goes off on the floor (missed) or at the receiver (dug)
-  spikeImpact(dest, fl.power, fl.lvl, fl.nuke, missed); // missed: it blows up on the floor where it landed
+  // the explosion always goes off on the floor at the receiver's feet, dug or not (never up around their head)
+  spikeImpact(dest, fl.power, fl.lvl, fl.nuke, true);
   if (missed) { playSprite("puff_dust", dest.x, dest.y, { anchor: "bottom" }); courtShake(fl.power >= CONFIG.bounceSpikePower ? "m" : "s"); }
   if (fl.after) fl.after();
   releaseBlock();
