@@ -307,6 +307,16 @@ const CREATURES = [
     active: { id: "lanceCharge", name: "Lance Charge", text: "A charging spike: stronger, and only the Star it's aimed at can dig it." },
   },
   {
+    id: "zappelope", name: "Zappelope", looks: ["assets/creatures/zappelope.png"],
+    recolors: [{ id: "storm", name: "Storm Stag", img: "assets/creatures/recolors/zappelope_storm.png" }, { id: "ember", name: "Ember Buck", img: "assets/creatures/recolors/zappelope_ember.png" }, { id: "neon", name: "Neon Fawn", img: "assets/creatures/recolors/zappelope_neon.png" }],
+    classes: ["spiker"],
+    rank: "B",
+    tags: ["electric", "beast"],
+    str: 84, ctrl: 72, def: 58, per: 74,
+    passive: { id: "quickHooves", name: "Quick Hooves", text: "Light on its hooves: covers much more ground diving for balls." },
+    active: { id: "risingVoltage", name: "Rising Voltage", text: "Charges your court for the rally: your spikes can Shock whoever digs them, and your blockers Shock any spiker they stop." },
+  },
+  {
     id: "frillet", name: "Frillet", looks: ["assets/creatures/frillet.png"],
     recolors: [{ id: "bog", name: "Bog", img: "assets/creatures/recolors/frillet_bog.png" }, { id: "lava", name: "Lava Newt", img: "assets/creatures/recolors/frillet_lava.png" }, { id: "ghost", name: "Ghost Newt", img: "assets/creatures/recolors/frillet_ghost.png" }],
     rank: "D",

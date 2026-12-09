@@ -829,7 +829,7 @@ Rules.onAfflict = (c, kind, src, srcC, fresh) => {
 };
 
 // ---------- ability buffs drawn on the court: thorns on the net, water in a row, an ice floe... ----------
-const TEAM_BUFF_FX = ["thornWall", "glacier", "coldSnap", "highTide", "slipstream", "iceFloe", "hypnoticWings"];
+const TEAM_BUFF_FX = ["thornWall", "glacier", "coldSnap", "highTide", "slipstream", "iceFloe", "hypnoticWings", "risingVoltage"];
 const STAR_BUFF_FX = ["hornWall", "snowdrift", "splashGuard", "bubblePass", "cactusCover", "leapBlock"];
 const buffEls = new Map(); // key -> element
 // a tile of the court in % (columns 21.5 wide from x=7, rows 28 tall from y=10)
@@ -890,6 +890,8 @@ function updateBuffFx() {
       e.style.left = netX(14 * S); e.style.top = "6%"; e.style.height = "88%";
     }
     if (T.buffs.highTide) { const h = halfRect(side); place(buffEl(`${side}:tide`, (el) => { el.className = "bf bf-tide"; }), h.x, h.y, h.w, h.h); }
+    // Rising Voltage: sparks crackle across your floor
+    if (T.buffs.risingVoltage) { const h = halfRect(side); place(buffEl(`${side}:volt`, (el) => { el.className = "bf bf-volt"; }), h.x, h.y, h.w, h.h); }
     if (T.buffs.slipstream) { const h = halfRect(side); place(buffEl(`${side}:current`, (el) => { el.className = "bf bf-current " + side; }), h.x, h.y, h.w, h.h); }
     if (T.buffs.iceFloe) {
       const h = halfRect(side);
@@ -1418,6 +1420,7 @@ function abilityFx(side, team, pos) {
       Rules.POSITIONS.forEach((p) => { const ff = feet(side, p); playSprite("puff_tidal", ff.x, ff.y, { anchor: "bottom" }); });
       Sound.play("water"); break;
     case "joltSet": playSprite("puff_volt", h.x, h.y + 4); streaks(h.x, h.y + 6, "#fff27a", 8, 5); break;
+    case "risingVoltage": { playSprite("puff_volt", h.x, h.y + 4, { scale: fxScale() + 1 }); streaks(h.x, h.y + 6, "#fff27a", 12, 6); const r = halfRect(side); [0.25, 0.5, 0.75].forEach((k, i) => setTimeout(() => M && playSprite("puff_volt", r.x + r.w * k, r.y + r.h * (0.3 + 0.2 * i)), 90 * i)); Sound.play("spark"); break; }
     case "thunderSet":
       playSprite("puff_volt", h.x, h.y + 4, { scale: fxScale() + 1 }); streaks(h.x, h.y + 6, "#fff27a", 14, 8);
       flash("#fff27a"); courtShake("s"); break;
@@ -2734,6 +2737,13 @@ async function playRally() {
           pop(side, holder, w, k);
         }
         if (incoming.kind === "spike") rgProc(side, T.at[holder], "dig", incoming.attacker, { q: r.quality });
+        // Zappelope's Rising Voltage: the spike comes in charged
+        if (incoming.kind === "spike" && incoming.attackerSide && teamOf(incoming.attackerSide).buffs.risingVoltage && Math.random() < CONFIG.risingVoltage
+          && Rules.afflict(T.at[holder], "shock", 2, O, incoming.attacker)) {
+          pop(side, holder, "Shocked!", "ability");
+          const g = headPt(side, holder); playSprite("puff_volt", g.x, g.y + 8); Sound.play("spark");
+          updateStatus();
+        }
         popPassives(side, holder, r.passives);
         if (["chillyTouch", "frozenWall"].includes(rc.passive.id) && incoming.kind === "spike" && incoming.attacker && Rules.afflict(incoming.attacker, "chill", 3, T, rc)) {
           const ap = posOf(teamOf(incoming.attackerSide), incoming.attacker);
@@ -3088,6 +3098,11 @@ async function playRally() {
         rgProc(other(side), blocker, "block", hc);
         if (res.chillAttacker && Rules.afflict(hc, "chill", 3, O, blocker)) { pop(side, holder, "Chilled!", "ability"); updateStatus(); }
         if (res.chillBlocker && Rules.afflict(blocker, "chill")) { pop(other(side), res.blockerPos, "Chilled!", "ability"); updateStatus(); }
+        if (O.buffs.risingVoltage && Rules.afflict(hc, "shock", 2, O, blocker)) { // Rising Voltage: stopped dead by a charged block
+          pop(side, holder, "Shocked!", "ability");
+          const g = headPt(side, holder); playSprite("puff_volt", g.x, g.y + 8); Sound.play("spark");
+          updateStatus();
+        }
         // the spike smashes into the block...
         if (epic) {
           spikeImpact({ x: wall.x, y: wall.y - 6, gy: wall.gy }, Math.max(res.power, CONFIG.boomPower), lvl, wasNuke);

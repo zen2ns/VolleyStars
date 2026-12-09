@@ -41,6 +41,8 @@ const CONFIG = {
   glacialBlubber: { from: 60, per: 0.45 }, // Glacirus
   enGarde: 1.25,            // Squirk: block chance
   lanceCharge: 1.12,        // Squirk's Lance Charge: power (and nobody can cover it)
+  risingVoltage: 0.5,       // Zappelope: chance your spike Shocks whoever digs it (blocks always Shock the spiker)
+  quickHooves: { r0: 5, rmax: 10, cover: 0.12 }, // Zappelope: extra range diving for balls (aimed play) / cover chance (classic)
   wind: { hardCombo: 2, hardPower: 85, bigCombo: 4, bigPower: 110 }, // what counts as a tiring spike
 
   // Momentum: one shared tug-of-war meter per rally (-6 CPU ... +6 you).
@@ -311,12 +313,13 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "glacier":      return !team.buffs.glacier;
     case "hypnoticWings": return !team.buffs.hypnoticWings;
     case "iceFloe":      return !team.buffs.iceFloe;
+    case "risingVoltage": return !team.buffs.risingVoltage;
     case "bigSqueal":    return true; // any time
   }
   return false;
 };
 Rules.BUFF_ABILITIES = ["hornWall", "thornWall", "stampede", "cactusCover", "leapBlock", "greatWall", "bubblePass", "slipstream", "splashGuard",
-  "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings", "iceFloe"];
+  "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings", "iceFloe", "risingVoltage"];
 // Abilities that belong to the Star that used them (its own block, row or pass): every copy on a team
 // can use its own in the same rally. All other buff abilities help the whole team and work once per rally.
 Rules.PERSONAL_BUFFS = ["hornWall", "leapBlock", "greatWall", "cactusCover", "bubblePass", "splashGuard", "snowdrift"];
@@ -344,12 +347,14 @@ Rules.autoCoverInfo = (team, pos, kind) => {
   let best = null;
   Rules.POSITIONS.forEach((p) => {
     const c = team.at[p];
-    if (p === pos || c.recovering || !Rules.has(c, "receiver") || Rules.dist(team.side, p, pos) !== 1) return;
+    const hooves = c.passive.id === "quickHooves";
+    if (p === pos || c.recovering || !(Rules.has(c, "receiver") || hooves) || Rules.dist(team.side, p, pos) !== 1) return;
     const skill = receiveSkill(team, p, kind).skill * CONFIG.coverDiveMult;
     if (skill <= tSkill) return;
     const avg = (Rules.eff(team, c, "def") + Rules.eff(team, c, "per")) / 2;
     let chance = Rules.clamp((avg - CONFIG.coverStatFloor) / CONFIG.coverStatScale, 0, CONFIG.coverMax);
     if (c.passive.id === "lightningReflexes") chance = Math.min(0.5, Math.max(chance, 0.06) * 2);
+    if (hooves) chance = Math.max(chance, CONFIG.quickHooves.cover);
     if (chance > 0 && (!best || chance > best.chance)) best = { pos: p, chance };
   });
   return best;
@@ -901,8 +906,8 @@ Rules.reachOf = (team, c, kind = "spike") => {
   const per = Rules.eff(team, c, "per");
   const slow = kind === "tip" ? GEO.tipReach : kind === "free" ? GEO.tipReach : 0; // soft balls hang in the air
   return {
-    r0: (rcv ? GEO.rcvR0 : GEO.r0) + (per - 60) * 0.05 + slow * 0.5,
-    rmax: (rcv ? GEO.rcvRmax : GEO.rmax) + (per - 60) * 0.12 + (c.passive.id === "lightningReflexes" ? 6 : 0) - (Rules.isAfflicted(c) ? 4 : 0) + slow,
+    r0: (rcv ? GEO.rcvR0 : GEO.r0) + (per - 60) * 0.05 + slow * 0.5 + (c.passive.id === "quickHooves" ? CONFIG.quickHooves.r0 : 0),
+    rmax: (rcv ? GEO.rcvRmax : GEO.rmax) + (per - 60) * 0.12 + (c.passive.id === "lightningReflexes" ? 6 : 0) + (c.passive.id === "quickHooves" ? CONFIG.quickHooves.rmax : 0) - (Rules.isAfflicted(c) ? 4 : 0) + slow,
     minF: rcv ? GEO.rcvMinF : GEO.minF,
   };
 };
@@ -1053,6 +1058,7 @@ AI.preRally = (team, receivingServe, smart) => {
     if (["coldSnap", "snowdrift", "glacier"].includes(id) && !receivingServe && Math.random() < smart * 0.6) used.push(p);
     if (id === "hypnoticWings" && Math.random() < smart * 0.6) used.push(p);
     if (id === "iceFloe" && Math.random() < smart * 0.6) used.push(p);
+    if (id === "risingVoltage" && Math.random() < smart * 0.6) used.push(p);
     if (id === "bigSqueal" && Math.random() < smart * 0.5) used.push(p);
   });
   used.forEach((p) => Rules.useAbility(team, p));

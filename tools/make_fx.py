@@ -571,6 +571,26 @@ def snow_pile(w=64, h=18, frames=4):
         sh.paste(im, (f * w, 0))
     return sh
 
+def volt_tile(seed, w=56, h=56):
+    """A tile of little floor sparks for Rising Voltage (two tiles flicker in turn)."""
+    rnd = random.Random(seed)
+    im = Image.new("RGBA", (w, h)); px = im.load()
+    for _ in range(2):
+        x, y = rnd.uniform(6, w - 12), rnd.uniform(6, h - 10)
+        pts = [(x, y)]
+        for k in range(5):  # a short zig-zag along the floor
+            x += rnd.uniform(2, 4); y += rnd.choice([-3, 3]) * rnd.uniform(0.6, 1)
+            pts.append((x, y))
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            n = int(max(abs(x1 - x0), abs(y1 - y0)) * 2) + 1
+            for i in range(n + 1):
+                xx, yy = int(round(x0 + (x1 - x0) * i / n)) % w, int(round(y0 + (y1 - y0) * i / n)) % h
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    q = ((xx + dx) % w, (yy + dy) % h)
+                    if px[q][3] == 0: px[q] = (255, 200, 40, 110)
+                px[xx, yy] = rgb("#fffbe0")
+    return im
+
 def ice_floe(w=44, h=16, frames=4):
     """A slab of ice floating on the court (Ice Floe)."""
     I = ["#2a5aa0", "#6ab0f0", "#bfe8ff", "#ffffff"]
@@ -680,4 +700,6 @@ if __name__ == "__main__":
     save(hypno(), "buff_hypno")
     save(spiral(), "buff_spiral")
     save(small_spark(), "flame_volt")
+    save(volt_tile(7), "buff_volt_a")
+    save(volt_tile(23), "buff_volt_b")
     print("done", len(os.listdir(OUT)), "files")

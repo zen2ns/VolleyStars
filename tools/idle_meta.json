@@ -1286,6 +1286,33 @@
 "sheet": "assets/anim/creatures/recolors/zaplet_plasma.png?v=8f31425d",
 "w": 43
 },
+"assets/creatures/recolors/zappelope_ember.png": {
+"cols": 12,
+"h": 90,
+"ms": 33.333,
+"n": 72,
+"pad": 13.333333333333334,
+"sheet": "assets/anim/creatures/recolors/zappelope_ember.png?v=069e1f83",
+"w": 80
+},
+"assets/creatures/recolors/zappelope_neon.png": {
+"cols": 12,
+"h": 90,
+"ms": 33.333,
+"n": 72,
+"pad": 13.333333333333334,
+"sheet": "assets/anim/creatures/recolors/zappelope_neon.png?v=ad61d508",
+"w": 80
+},
+"assets/creatures/recolors/zappelope_storm.png": {
+"cols": 12,
+"h": 90,
+"ms": 33.333,
+"n": 72,
+"pad": 13.333333333333334,
+"sheet": "assets/anim/creatures/recolors/zappelope_storm.png?v=4b25062d",
+"w": 80
+},
 "assets/creatures/recolors/zigazolt_crimson.png": {
 "cols": 12,
 "h": 79,
@@ -1429,6 +1456,15 @@
 "pad": 6.5,
 "sheet": "assets/anim/creatures/zaplet.png?v=d9a84ecb",
 "w": 43
+},
+"assets/creatures/zappelope.png": {
+"cols": 12,
+"h": 90,
+"ms": 33.333,
+"n": 72,
+"pad": 13.333333333333334,
+"sheet": "assets/anim/creatures/zappelope.png?v=5e775d91",
+"w": 80
 },
 "assets/creatures/zigazolt.png": {
 "cols": 12,

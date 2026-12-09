@@ -205,6 +205,12 @@ PARTS = {
         "belly": [(161, 136, 127), (188, 170, 164)],
         "ice":   [(0, 96, 100), (0, 131, 143), (0, 172, 193), (38, 198, 218), (128, 222, 234)],
     },
+    "zappelope": {
+        "fur":    [(213, 187, 108), (255, 204, 128), (255, 224, 130)],
+        "legs":   [(145, 118, 78), (177, 145, 97)],
+        "hooves": [(117, 117, 117), (158, 158, 158)],
+        "bolts":  [(253, 216, 53), (255, 238, 88)],
+    },
     "squirk": {
         "cloak": [(19, 19, 19), (33, 33, 33)],
         "plume": [(101, 12, 7), (132, 15, 9), (176, 18, 10), (221, 25, 29)],
@@ -467,6 +473,11 @@ SKINS = {
         "arctic": ("Arctic", dict(hide=H("#5a6a7c", "#8a9aac", "#a8b6c6", "#c4d0dc"), belly=H("#e0e8f0", "#f8fbff"), ice=H("#0a1a6a", "#10308a", "#1a4ab0", "#3a7ae0", "#8ab8ff"))),
         "magma": ("Magma", dict(hide=H("#060506", "#121012", "#1c1618", "#262022"), belly=H("#3a2a28", "#5a4440"), ice=H("#5a0a00", "#a02000", "#ff5a00", "#ff9a20", "#ffe070"))),
         "aurora": ("Aurora", dict(hide=H("#04081c", "#0a1230", "#121c44", "#1a2858"), belly=H("#6a6ab0", "#9a9ad8"), ice="shimmer")),
+    },
+    "zappelope": {
+        "storm": ("Storm Stag", dict(fur=H("#5a6a8a", "#8a9ab8", "#c8d4ea"), legs=H("#34405a", "#4a5878"), hooves=H("#1e2230", "#2e3448"), bolts=H("#3ad8ff", "#c8f6ff"))),
+        "ember": ("Ember Buck", dict(fur=H("#9a2a14", "#d0481e", "#f08a3a"), legs=H("#5a1a0a", "#7a2810"), hooves=H("#2a1a14", "#3e2a20"), bolts=H("#ff8a1a", "#ffe070"))),
+        "neon": ("Neon Fawn", dict(fur=H("#6a2a9a", "#9a4ad0", "#d08aff"), legs=H("#3e1460", "#56207e"), hooves=H("#1a1a2a", "#2a2a40"), bolts=H("#6aff3a", "#d8ffb0"))),
     },
     "squirk": {
         "silver": ("Silver Knight", dict(cloak=H("#0e1638", "#1a2658"), plume=H("#0a2a8a", "#1240b8", "#1a5ae0", "#4a8aff"), armor=H("#8a94a4", "#d0d8e4"))),
