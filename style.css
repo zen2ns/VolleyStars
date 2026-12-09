@@ -904,3 +904,6 @@ select { background: var(--panel-2); color: var(--text); border: 1px solid #ffff
 .bag-item { font: inherit; text-align: left; color: #fff; background: var(--panel-2); border: 2px solid #fff3; border-radius: 8px; padding: 4px 8px; cursor: pointer; }
 .bag-item:hover { border-color: #fff; }
 @media (max-width: 860px) { .rg-main { grid-template-columns: 1fr; } .rg-banner { grid-template-columns: 1fr; } .rm-cards, .rm-stars.offers { grid-template-columns: 1fr; } .rm-stars { grid-template-columns: repeat(2, 1fr); } }
+/* clicks on court Stars go to .crt-hit (trimmed to the Star's tile), not the drawing itself */
+#creatures .crt { pointer-events: none; }
+.crt-hit { position: absolute; z-index: 10; transition: left 0.7s ease-in-out, top 0.7s ease-in-out; }

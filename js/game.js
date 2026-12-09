@@ -433,6 +433,7 @@ function sizeOf(c) {
 }
 
 const elOf = new Map(); // creature instance -> its element on court
+const hitOf = new Map(); // creature instance -> its click area (trimmed to its tile)
 // Shadow Stars (Team Eclipse): a battle's  shadow: true  (whole team) or  shadow: [2, 4]  (those spots)
 function isShadowAt(shadow, p) { return shadow === true || (Array.isArray(shadow) && shadow.includes(+p)); }
 
@@ -560,6 +561,7 @@ function buildCourt() {
   holder.innerHTML = "";
   $("fxLayer").innerHTML = "";
   elOf.clear();
+  hitOf.clear();
   ["player", "cpu"].forEach((side) => {
     Rules.POSITIONS.forEach((p) => {
       const c = teamOf(side).at[p];
@@ -590,12 +592,18 @@ function buildCourt() {
       bob.style.animationDuration = (2 + Math.random() * 1.2).toFixed(2) + "s";
       bob.style.animationDelay = (-Math.random() * 3).toFixed(2) + "s";
       addIdleAnim(el, c);
-      el.addEventListener("click", () => onCreatureClick(side, c));
-      el.addEventListener("mouseenter", () => showBlockers(side, c));
-      el.addEventListener("mouseleave", clearBlockers);
-      attachTooltip(el, () => c);
+      // Clicks go to a hitbox trimmed to the Star's own grid tile, so a big Star (Bramblehorn...) whose
+      // drawing reaches into the tile above doesn't steal clicks meant for the Star standing there.
+      const hit = document.createElement("div");
+      hit.className = "crt-hit";
+      hit.addEventListener("click", () => onCreatureClick(side, c));
+      hit.addEventListener("mouseenter", () => { hit.style.cursor = el.classList.contains("pick-mate") || el.classList.contains("pick-opp") ? "pointer" : ""; showBlockers(side, c); });
+      hit.addEventListener("mouseleave", clearBlockers);
+      attachTooltip(hit, () => c);
       holder.appendChild(el);
+      holder.appendChild(hit);
       elOf.set(c, el);
+      hitOf.set(c, hit);
     });
   });
   placeAll();
@@ -668,14 +676,26 @@ const IdleClock = (() => {
   };
 })();
 
+// A Star's grid tile on the court (in % of the court): columns are 21.5 wide, rows 28 tall, feet 7 above the bottom
+const TILE = { halfW: 10.75, up: 21, down: 7 };
 function placeAll() {
   ["player", "cpu"].forEach((side) => {
     Rules.POSITIONS.forEach((p) => {
-      const el = elOf.get(teamOf(side).at[p]);
+      const c = teamOf(side).at[p];
+      const el = elOf.get(c);
       const f = feet(side, p);
       el.style.left = f.x + "%";
       el.style.top = f.y + "%";
       el.style.zIndex = 5 + Rules.lane(side, p);
+      // hitbox = the Star's box (drawing + name tag) cut down to its own tile
+      const hit = hitOf.get(c);
+      if (hit) {
+        const w = 7.5 * sizeOf(c), h = 1.8 * w + 5; // box height in % of court height (court is 2:1)
+        const x0 = Math.max(f.x - w / 2, f.x - TILE.halfW), x1 = Math.min(f.x + w / 2, f.x + TILE.halfW);
+        const y0 = Math.max(f.y - h, f.y - TILE.up), y1 = f.y + 1;
+        hit.style.left = x0 + "%"; hit.style.top = y0 + "%";
+        hit.style.width = x1 - x0 + "%"; hit.style.height = y1 - y0 + "%";
+      }
     });
   });
 }
@@ -1910,6 +1930,8 @@ async function playRally() {
   const sEl = elOf.get(server);
   const lane = Rules.lane(offSide, 1);
   sEl.style.left = XS[offSide].serve + "%";
+  const sHit = hitOf.get(server), hitShift = XS[offSide].serve - feet(offSide, 1).x; // its click area walks with it
+  if (sHit) sHit.style.left = parseFloat(sHit.style.left) + hitShift + "%";
   setHolder(offSide, 1);
   setStep(offSide, 0, "serve");
   await flyBall({ x: XS[offSide].serve, y: LANE_Y[lane] - HEAD, gy: LANE_Y[lane] }, 650, 8);
@@ -1952,6 +1974,7 @@ async function playRally() {
   Sound.play("serve");
   setHolder(null);
   sEl.style.left = feet(offSide, 1).x + "%"; // walk back in
+  if (sHit) sHit.style.left = parseFloat(sHit.style.left) - hitShift + "%";
   if (sv.fault) {
     const tg = headPt(defSide, target);
     await flyBall({ x: offSide === "player" ? 99 : 1, y: tg.y, gy: tg.gy }, 700, 25);
