@@ -264,13 +264,22 @@ const Rogue = (() => {
     if (m.skills.includes(p.id)) return false;
     return true;
   }
+  // Card luck grows slowly as the run goes on: each rank above D gets a little likelier every battle
+  // (S cards: 1.5% at the start, ~5% by battle 20, ~13% by battle 50; capped at battle 81)
+  function rankWeightsNow(boosted) {
+    const base = boosted ? ROGUE.bossRankWeights : ROGUE.rankWeights;
+    const f = Math.min(3, 1 + 0.025 * ((run ? run.wave : 1) - 1));
+    const out = {};
+    RO.forEach((r, i) => { out[r] = base[r] * f ** i; });
+    return out;
+  }
   function rollCards(boosted) {
     const out = [];
     const listOf = { skill: ROGUE.skills, training: ROGUE.training, curse: ROGUE.curses, item: ROGUE.items };
     let guard = 0;
     while (out.length < 3 && guard++ < 300) {
       const type = weighted(Object.keys(ROGUE.typeWeights), (k) => ROGUE.typeWeights[k]);
-      const w = boosted ? ROGUE.bossRankWeights : ROGUE.rankWeights;
+      const w = rankWeightsNow(boosted);
       let r = rankIdx(weighted(RO, (k) => w[k]));
       let pick = null;
       for (; r >= 0 && !pick; r--) {
