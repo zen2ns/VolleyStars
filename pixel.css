@@ -143,12 +143,17 @@ img, .pix { image-rendering: pixelated; }
   box-shadow: 0 0 0 3px #05070c, 0 0 0 5px #3a4560, 0 0 0 8px #05070c; }
 .timing-good { background: linear-gradient(#b4ffd2 0 3px, #45c97f 3px calc(100% - 5px), #23935a calc(100% - 5px));
   box-shadow: inset 3px 0 0 #05070c66, inset -3px 0 0 #05070c66; }
+/* the gold zone's glint is part of its own background, so it can never spill into the green */
 .timing-perfect { overflow: hidden;
-  background: linear-gradient(#fffbd2 0 3px, #ffd23a 3px calc(100% - 5px), #cf8f12 calc(100% - 5px));
-  box-shadow: inset 3px 0 0 #05070c, inset -3px 0 0 #05070c, 0 0 14px #ffd23a99; }
-.timing-perfect::after { content: ""; position: absolute; top: 3px; bottom: 5px; width: 4px; left: -6px;
-  background: #ffffffcc; animation: perfShine 1.2s steps(12) infinite; }
-@keyframes perfShine { to { left: 110%; } }
+  background:
+    linear-gradient(90deg, transparent 0 46%, #ffffffcc 46% 54%, transparent 54%) no-repeat,
+    linear-gradient(#fffbd2 0 3px, #ffd23a 3px calc(100% - 5px), #cf8f12 calc(100% - 5px));
+  background-size: 300% 100%, 100% 100%;
+  background-position: 100% 0, 0 0;
+  padding: 0 4px; box-sizing: border-box; background-clip: content-box, border-box; background-origin: content-box, border-box;
+  box-shadow: inset 3px 0 0 #05070c, inset -3px 0 0 #05070c, 0 0 14px #ffd23a99;
+  animation: perfShine 1.4s steps(14) infinite; }
+@keyframes perfShine { from { background-position: 100% 0, 0 0; } to { background-position: 0% 0, 0 0; } }
 .timing-marker { width: 4px; margin-left: -2px; top: -6px; bottom: -6px; background: #fff; border-radius: 0;
   box-shadow: 0 0 0 2px #05070c, 0 0 10px #ffffffaa; }
 .timing-marker::before, .timing-marker::after { content: ""; position: absolute; left: -4px; width: 12px; height: 4px; background: #fff; box-shadow: 0 0 0 2px #05070c; }
