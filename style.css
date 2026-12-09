@@ -931,3 +931,8 @@ img.px-ico { display: inline-block; height: 1.15em !important; width: auto !impo
 img.px-ico.big { height: 2em !important; vertical-align: middle; }
 img.px-ico.huge { height: 4.5rem !important; }
 .stop-crown img.px-ico { height: 26px !important; }
+/* team logos are 24x24 pixel art: show them at whole-pixel sizes */
+.logo-pick .logo-card { width: 54px; height: 54px; }
+.logo-pick { padding: 0; border-width: 2px; }
+.logo-pick .logo-card img, .logo-card.big img { width: 48px; height: 48px; }
+.logo-grid { grid-template-columns: repeat(5, auto); justify-content: space-between; }

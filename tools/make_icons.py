@@ -15,7 +15,6 @@ LOGO = {
     "trophy":  ("trophy",    "#ffd23a", "#c98a10", "#3a2400"),
     "crown":   ("crown",     "#ffd23a", "#c98a10", "#3a2400"),
     "star":    ("star",      "#ffd23a", "#c98a10", "#3a2400"),
-    "ball":    ("ball",      "#ffffff", "#ffd23a", "#1a2a6a"),
     "bolt":    ("bolt",      "#ffe94a", "#d8a800", "#3a2a00"),
     "fire":    ("flame",     "#ff9a2a", "#ff4a1a", "#4a0a00"),
     "ice":     ("snowflake", "#e8faff", "#7ad4ff", "#1a5aa0"),
@@ -32,6 +31,9 @@ for name, (src, main, shade, line) in LOGO.items():
             if not a: continue
             px[x, y] = hx(main) if (r, g, b) == (255, 255, 255) else hx(line) if r < 80 else hx(shade)
     im.save(os.path.join(OUT, f"{name}.png"))
+
+# the ball icon is the game's own volleyball sprite, in its own colours
+Image.open(os.path.join(ROOT, "assets/volleyball.png")).convert("RGBA").save(os.path.join(OUT, "ball.png"))
 
 # ---- hand-drawn 12x12 ----
 PAL = {

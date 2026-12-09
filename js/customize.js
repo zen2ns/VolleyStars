@@ -4,7 +4,8 @@
 // =====================================================================
 
 const TEAM_LOGOS = ["star", "flame", "wave", "bolt", "leaf", "crown", "skull", "sun", "moon", "heart", "shield", "snowflake",
-  "mushroom", "paw", "fox", "fish", "castle", "pumpkin", "beetle", "mountain", "drop", "spiral", "eye", "trophy", "ball"];
+  "mushroom", "paw", "fox", "fish", "castle", "pumpkin", "beetle", "mountain", "drop", "spiral", "eye", "trophy", "ball",
+  "anchor", "wing", "rocket", "clover", "gem"];
 const TEAM_COLORS = ["#2f6fdd", "#22a6e0", "#17a99a", "#3aa845", "#8cbf26", "#e0a800", "#f07a1a", "#d93a3a",
   "#e04f9a", "#8a4fd8", "#8a5a3a", "#4a5a78"];
 
