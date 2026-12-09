@@ -251,9 +251,9 @@ def small_flame(pal, w=14, h=20, frames=6):
 
 # ---------------------------------------------------------------- water: a swirling current around the ball
 WATER = ["#082a6a", "#1450c8", "#2f8cff", "#7fd0ff", "#eaf8ff"]
-def put(px, size, x, y, col):
+def put(px, size, x, y, col, h=None):
     x, y = int(round(x)), int(round(y))
-    if 0 <= x < size and 0 <= y < size: px[x, y] = col
+    if 0 <= x < size and 0 <= y < (h or size): px[x, y] = col
 def water_ring(size, length, frames=8, rb=11.5, seed=1):
     rnd = random.Random(seed)
     sh = sheet(frames, size)
@@ -486,6 +486,150 @@ def small_spark(w=14, h=20, frames=6):
         sh.paste(im, (f * w, 0))
     return sh
 
+# ---------------------------------------------------------------- ability buffs drawn on the court
+def net_thorns(w=16, h=96, frames=4):
+    """Thorny vines winding up the net (Thorn Wall)."""
+    G = ["#123d14", "#1f6a22", "#2f9a34", "#5fd35f"]
+    sh = Image.new("RGBA", (w * frames, h))
+    for f in range(frames):
+        im = Image.new("RGBA", (w, h)); px = im.load()
+        for strand, ph0 in enumerate((0.0, 2.6)):
+            pts = []
+            for y in range(h):
+                x = w / 2 + (w / 2 - 3) * math.sin(y / 7.0 + ph0 + f * 0.35)
+                pts.append((x, y))
+            for y, (x, _) in enumerate(pts):
+                put(px, w, x - 1, y, rgb(G[0]), h); put(px, w, x, y, rgb(G[1 + strand]), h); put(px, w, x + 1, y, rgb(G[0]), h)
+            for y in range(4 + strand * 5, h - 2, 9):                     # thorns
+                x = pts[y][0]
+                side = 1 if (y // 9) % 2 else -1
+                put(px, w, x + side * 2, y - 1, rgb("#e8e0b0"), h); put(px, w, x + side * 3, y - 2, rgb("#fff8d8"), h)
+            for y in range(8 + strand * 3, h - 4, 17):                    # little leaves
+                x = pts[y][0]
+                for dx, dy in ((2, 0), (3, 0), (3, -1), (4, -1), (2, 1)):
+                    put(px, w, x - dx if strand else x + dx, y + dy, rgb(G[3] if dx < 4 else G[2]), h)
+        sh.paste(im, (f * w, 0))
+    return sh
+
+def net_ice(w=20, h=96, frames=4, frost=False):
+    """A wall of ice along the net (Glacier) / a crust of frost crystals (Cold Snap)."""
+    I = ["#2a5aa0", "#6ab0f0", "#bfe8ff", "#ffffff"]
+    rnd = random.Random(31 if not frost else 37)
+    cx = (w - 1) / 2
+    core = 3.2 if not frost else 1.2                       # half-width of the solid ice column
+    shards = []
+    y = 2
+    while y < h - 2:
+        side = rnd.choice((-1, 1))
+        shards.append((y, side, rnd.uniform(3, w / 2 - 1) if not frost else rnd.uniform(2, w / 2 - 2), rnd.uniform(1.5, 3) if not frost else 1.0))
+        y += rnd.randint(3, 6) if not frost else rnd.randint(2, 4)
+    sh = Image.new("RGBA", (w * frames, h))
+    for f in range(frames):
+        im = Image.new("RGBA", (w, h)); px = im.load()
+        for y in range(h):                                  # the column
+            wob = core + 0.8 * math.sin(y / 5.0)
+            for x in range(w):
+                dx = x - cx
+                if abs(dx) <= wob:
+                    px[x, y] = rgb(I[3] if dx < -wob + 1 else I[2] if dx < 0 else I[1])
+        for y0, side, L, thick in shards:                  # crystals sticking out, pointing up and away
+            for k in range(int(L)):
+                x = cx + side * (core + k)
+                yy = y0 - k * 0.6
+                t = thick * (1 - k / L)
+                for oy in range(-int(t) - 1, int(t) + 1):
+                    col = I[0] if oy == -int(t) - 1 or oy == int(t) else (I[3] if oy < 0 else I[2])
+                    put(px, w, x, yy + oy, rgb(col), h)
+        for x in range(w):                                  # dark outline left/right edges
+            for y in range(h):
+                if px[x, y][3] and (x == 0 or not px[x - 1, y][3] or x == w - 1 or not px[x + 1, y][3]):
+                    px[x, y] = rgb(I[0])
+        gy = (f * h // frames + 10) % h                     # a glint sliding down
+        for y in range(gy, min(h, gy + 3)):
+            for x in range(w):
+                if px[x, y][3] and px[x, y][:3] != rgb(I[0])[:3]: px[x, y] = rgb(I[3])
+        sh.paste(im, (f * w, 0))
+    return sh
+
+def snow_pile(w=64, h=18, frames=4):
+    """A snowdrift across a row (Snowdrift)."""
+    S = ["#6a88b8", "#a8c8ec", "#e4f2ff", "#ffffff"]
+    rnd = random.Random(41)
+    bumps = [(rnd.uniform(4, w - 4), rnd.uniform(4, 7)) for _ in range(7)]
+    sh = Image.new("RGBA", (w * frames, h))
+    for f in range(frames):
+        im = Image.new("RGBA", (w, h)); px = im.load()
+        for x in range(w):
+            top = h - 3 - max([b[1] * math.exp(-((x - b[0]) / 7) ** 2) for b in bumps] + [0]) - 2 * math.sin(math.pi * x / (w - 1))
+            for y in range(int(top), h):
+                d = y - top
+                px[x, y] = rgb(S[0] if y >= h - 2 else S[3] if d < 1.5 else S[2] if d < 4 else S[1])
+        for k in range(3):                                                  # twinkles
+            x = int((k * 23 + f * 7) % (w - 6)) + 3
+            top = min(y for y in range(h) if px[x, y][3]) if any(px[x, y][3] for y in range(h)) else h - 4
+            put(px, w, x, top + 1, rgb("#bff0ff"))
+        sh.paste(im, (f * w, 0))
+    return sh
+
+def ice_floe(w=44, h=16, frames=4):
+    """A slab of ice floating on the court (Ice Floe)."""
+    I = ["#2a5aa0", "#6ab0f0", "#bfe8ff", "#ffffff"]
+    sh = Image.new("RGBA", (w * frames, h))
+    for f in range(frames):
+        im = Image.new("RGBA", (w, h)); px = im.load()
+        bob = 1 if f in (1, 2) else 0
+        cx, cy = (w - 1) / 2, 6 + bob
+        for y in range(h):
+            for x in range(w):
+                e = ((x - cx) / (w / 2 - 1)) ** 2 + ((y - cy) / 4.5) ** 2
+                if e <= 1: px[x, y] = rgb(I[3] if e < 0.25 and x < cx else I[2] if e < 0.7 else I[1])
+                elif ((x - cx) / (w / 2 - 1)) ** 2 + ((y - cy - 2.5) / 4.5) ** 2 <= 1 and y > cy: px[x, y] = rgb(I[0])
+        for y in range(h):                                                  # ripples around it
+            for x in range(w):
+                e = ((x - cx) / (w / 2 + 1)) ** 2 + ((y - cy - 3) / 5.5) ** 2
+                if 0.92 <= e <= 1.08 and px[x, y][3] == 0 and (x + f) % 3: px[x, y] = rgb("#4fc3ff")
+        sh.paste(im, (f * w, 0))
+    return sh
+
+def hypno(size=24, frames=8):
+    """A spinning hypnotic spiral (Hypnotic Wings)."""
+    P = ["#3a0a6a", "#8a3ae0", "#d08aff", "#ffffff"]
+    sh = sheet(frames, size)
+    c = (size - 1) / 2
+    for f in range(frames):
+        im = Image.new("RGBA", (size, size)); px = im.load()
+        for y in range(size):
+            for x in range(size):
+                dx, dy = x - c, y - c
+                r = math.hypot(dx, dy)
+                if r > c: continue
+                a = math.atan2(dy, dx) + 2 * math.pi * f / frames
+                band = (r * 0.55 - a / math.pi) % 2
+                px[x, y] = rgb(P[2] if band < 0.9 else P[1]) if r < c - 1 else rgb(P[0])
+        sh.paste(im, (f * size, 0))
+    return sh
+
+def spiral(frames=4):
+    """A tiny spinning spiral that drifts off a mesmerized blocker (Hypnotic Wings)."""
+    A = ["..#####..",
+         ".#.....#.",
+         "#..###..#",
+         "#.#...#.#",
+         "#.#.#.#.#",
+         "#.#..##.#",
+         "#..#....#",
+         ".#..####.",
+         "..#......"]
+    n = len(A); sh = sheet(frames, n)
+    base = Image.new("RGBA", (n, n)); px = base.load()
+    for y, row in enumerate(A):
+        for x, ch in enumerate(row):
+            if ch == "#": px[x, y] = rgb("#c46aff" if (x + y) % 3 else "#f4dcff")
+    for f in range(frames):
+        im = base.rotate(-90 * f)
+        sh.paste(im, (f * n, 0))
+    return sh
+
 def save(img, name): img.save(os.path.join(OUT, name + ".png"))
 
 if __name__ == "__main__":
@@ -522,5 +666,14 @@ if __name__ == "__main__":
     for name in ["fire", "shadow", "toxic", "seed", "lantern", "gold", "ice"]:
         save(small_flame(PAL[name]), f"flame_{name}")
     save(small_drop(), "flame_tidal")
+    # ability buffs on the court
+    save(net_thorns(), "buff_thorns")
+    save(net_ice(), "buff_glacier")
+    save(net_ice(w=14, frost=True), "buff_frost")
+    save(snow_pile(), "buff_snow")
+    save(snow_pile(frames=1), "buff_snow_tile")
+    save(ice_floe(), "buff_floe")
+    save(hypno(), "buff_hypno")
+    save(spiral(), "buff_spiral")
     save(small_spark(), "flame_volt")
     print("done", len(os.listdir(OUT)), "files")

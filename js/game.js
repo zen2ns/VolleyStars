@@ -563,6 +563,7 @@ function buildCourt() {
   const holder = $("creatures");
   holder.innerHTML = "";
   $("fxLayer").innerHTML = "";
+  $("buffLayer").innerHTML = ""; buffEls.clear();
   elOf.clear();
   hitOf.clear();
   ["player", "cpu"].forEach((side) => {
@@ -723,18 +724,14 @@ function updateStatus() {
       el.classList.toggle("st-poison", c.poison > 0 && !(c.burn > 0));
       el.classList.toggle("st-chill", c.chill > 0 && !(c.burn > 0) && !(c.poison > 0));
       el.classList.toggle("st-shock", c.shock > 0);
-      // a little pixel flame over the head shows buffs and poison (green glow only ever means "pass here")
-      const buffOn = (["thornWall", "cactusCover", "leapBlock", "hornWall", "greatWall", "bubblePass", "slipstream", "splashGuard",
-        "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings", "iceFloe"].includes(c.active.id) && mine);
-      const buffFlame = { hornWall: "flame_gold", greatWall: "flame_gold", bubblePass: "flame_tidal", slipstream: "flame_tidal", splashGuard: "flame_tidal",
-        highTide: "flame_tidal", coldSnap: "flame_gold", snowdrift: "flame_gold", glacier: "flame_gold", hypnoticWings: "flame_lantern", iceFloe: "flame_gold" }[c.active.id] || "flame_seed"; // (a blue flame only ever means Chilled)
-      const badge = buffOn ? buffFlame : null; // (statuses have their own effects on the Star now)
+      const badge = null; // buffs and statuses both show as effects on the court / the Star now (see updateBuffFx)
       setBadge(el, badge);
       el.classList.toggle("recovering", !!c.recovering);
       el.classList.toggle("fortress", !!T.buffs.fortress && Rules.isFront(p));
       el.classList.toggle("roots", (c.active.id === "thornWall" || c.active.id === "cactusCover") && mine);
     });
   });
+  updateBuffFx();
 }
 
 // ---------- Roguelike triggered powerups ("when X happens, do Y") ----------
@@ -811,6 +808,109 @@ Rules.onAfflict = (c, kind, src, srcC, fresh) => {
   } finally { M.procDepth--; }
 };
 
+// ---------- ability buffs drawn on the court: thorns on the net, water in a row, an ice floe... ----------
+const TEAM_BUFF_FX = ["thornWall", "glacier", "coldSnap", "highTide", "slipstream", "iceFloe", "hypnoticWings"];
+const STAR_BUFF_FX = ["hornWall", "snowdrift", "splashGuard", "bubblePass", "cactusCover", "leapBlock"];
+const buffEls = new Map(); // key -> element
+// a tile of the court in % (columns 21.5 wide from x=7, rows 28 tall from y=10)
+function tileRect(side, pos) {
+  const front = Rules.isFront(pos), lane = Rules.lane(side, pos);
+  const x0 = side === "player" ? (front ? 28.5 : 7) : (front ? 50 : 71.5);
+  return { x: x0, y: 10 + 28 * lane, w: 21.5, h: 28 };
+}
+const halfRect = (side) => ({ x: side === "player" ? 7 : 50, y: 10, w: 43, h: 84 });
+function buffEl(key, make, layer = "buffLayer") {
+  let el = buffEls.get(key);
+  if (!el) {
+    el = document.createElement("div");
+    make(el);
+    $(layer).appendChild(el);
+    buffEls.set(key, el);
+    el.classList.add("bf-in");
+  }
+  el._keep = true;
+  return el;
+}
+// an animated pixel strip: frames side by side in assets/fx/<name>.png
+function bfSprite(el, name, w, h, frames, { tileY = false, ms = 140 } = {}) {
+  const S = fxScale();
+  el.classList.add("bf-sprite");
+  el.style.backgroundImage = `url(assets/fx/${name}.png)`;
+  el.style.backgroundSize = `${w * frames * S}px ${h * S}px`;
+  el.style.backgroundRepeat = tileY ? "repeat-y" : "no-repeat";
+  el.style.width = w * S + "px";
+  if (!tileY) el.style.height = h * S + "px";
+  el.style.setProperty("--endx", -w * frames * S + "px");
+  el.style.setProperty("--dur", frames * ms + "ms");
+  el.style.setProperty("--n", frames);
+}
+function place(el, x, y, w, h) {
+  el.style.left = x + "%"; el.style.top = y + "%";
+  if (w != null) el.style.width = w + "%";
+  if (h != null) el.style.height = h + "%";
+}
+function updateBuffFx() {
+  if (!M || !$("buffLayer")) return;
+  buffEls.forEach((el) => { el._keep = false; });
+  const S = fxScale();
+  ["player", "cpu"].forEach((side) => {
+    const T = teamOf(side), foe = other(side), toNet = side === "player" ? -1 : 1; // which way the net side sits
+    const netX = (px) => (side === "player" ? `calc(50% - ${px}px)` : "50%");
+    // team buffs
+    if (T.buffs.thornWall) {
+      const e = buffEl(`${side}:thorns`, (el) => { el.className = "bf bf-net"; bfSprite(el, "buff_thorns", 16, 96, 4, { tileY: true, ms: 220 }); });
+      e.style.left = netX(16 * S); e.style.top = "6%"; e.style.height = "88%";
+    }
+    if (T.buffs.glacier) {
+      const e = buffEl(`${side}:glacier`, (el) => { el.className = "bf bf-net"; bfSprite(el, "buff_glacier", 20, 96, 4, { tileY: true, ms: 180 }); });
+      e.style.left = netX(20 * S); e.style.top = "6%"; e.style.height = "88%";
+    }
+    if (T.buffs.coldSnap) {
+      const e = buffEl(`${side}:frost`, (el) => { el.className = "bf bf-net"; bfSprite(el, "buff_frost", 14, 96, 4, { tileY: true, ms: 200 }); });
+      e.style.left = netX(14 * S); e.style.top = "6%"; e.style.height = "88%";
+    }
+    if (T.buffs.highTide) { const h = halfRect(side); place(buffEl(`${side}:tide`, (el) => { el.className = "bf bf-tide"; }), h.x, h.y, h.w, h.h); }
+    if (T.buffs.slipstream) { const h = halfRect(side); place(buffEl(`${side}:current`, (el) => { el.className = "bf bf-current " + side; }), h.x, h.y, h.w, h.h); }
+    if (T.buffs.iceFloe) {
+      const h = halfRect(side);
+      const e = buffEl(`${side}:floe`, (el) => { el.className = "bf bf-center"; bfSprite(el, "buff_floe", 44, 16, 4, { ms: 260 }); });
+      place(e, h.x + h.w / 2, 52);
+    }
+    // buffs that belong to one Star
+    Rules.POSITIONS.forEach((p) => {
+      const c = T.at[p], id = c.active.id;
+      if (!STAR_BUFF_FX.includes(id)) return;
+      const on = Rules.PERSONAL_BUFFS.includes(id) ? !!c.buffOn : !!T.buffs[id] && !!T.buffBy && T.buffBy[id] === p;
+      if (!on) return;
+      const r = tileRect(side, p), lane = Rules.lane(side, p);
+      if (id === "hornWall") {
+        const e = buffEl(`${side}:horn${p}`, (el) => { el.className = "bf bf-center"; bfSprite(el, "shield", 14, 44, 4, { ms: 110 }); });
+        e.style.left = (side === "player" ? 47 : 53) + "%"; e.style.top = LANE_Y[lane] - 9 + "%";
+      }
+      if (id === "snowdrift") {
+        const h = halfRect(side);
+        const e = buffEl(`${side}:snow${lane}`, (el) => { el.className = "bf bf-snow"; el.style.backgroundSize = `${64 * S}px ${18 * S}px`; el.style.height = 18 * S + "px"; });
+        e.style.left = h.x + "%"; e.style.width = h.w + "%"; e.style.top = `calc(${r.y + r.h - 3}% - ${12 * S}px)`;
+      }
+      if (id === "splashGuard") { const h = halfRect(side); place(buffEl(`${side}:splash${lane}`, (el) => { el.className = "bf bf-water"; }), h.x, r.y + 3, h.w, r.h - 6); }
+      if (id === "cactusCover") {
+        [p, ...neighborsOf(p)].forEach((q) => { const t = tileRect(side, q); place(buffEl(`${side}:cactus${q}`, (el) => { el.className = "bf bf-cactus"; }), t.x + 1, t.y + 1.5, t.w - 2, t.h - 3); });
+      }
+      if (id === "leapBlock") {
+        const t = tileRect(side, p);
+        place(buffEl(`${side}:leap`, (el) => { el.className = "bf bf-leap"; }), t.x + t.w * (side === "player" ? 0.78 : 0.12), 12, t.w * 0.1, 80);
+      }
+      if (id === "bubblePass") {
+        const se = elOf.get(c), w = 7.5 * sizeOf(c) * 1.15, hh = headH(side, p);
+        const e = buffEl(`${side}:bubble${p}`, (el) => { el.className = "bf bf-bubble"; }, "fxLayer"); // in front of the Star
+        const fx = parseFloat(se && se.style.left) || feet(side, p).x, fy = parseFloat(se && se.style.top) || feet(side, p).y;
+        place(e, fx - w / 2, fy - hh - 3, w, hh + 5);
+      }
+    });
+  });
+  buffEls.forEach((el, key) => { if (!el._keep) { el.remove(); buffEls.delete(key); } });
+}
+
 // ---------- status effects on the Stars: embers, bubbles, frost, jolts ----------
 function statusParticle(side, pos, kind) {
   const c = teamOf(side).at[pos], h = headH(side, pos);
@@ -820,7 +920,8 @@ function statusParticle(side, pos, kind) {
   const el = document.createElement("div");
   el.className = "sfx sfx-" + kind;
   el.style.left = f.x + (Math.random() - 0.5) * w + "%";
-  el.style.top = f.y - (kind === "snow" ? h * (0.55 + Math.random() * 0.5) : h * (0.1 + Math.random() * 0.75)) + "%";
+  el.style.top = f.y - (kind === "snow" || kind === "spiral" ? h * (0.55 + Math.random() * 0.5) : h * (0.1 + Math.random() * 0.75)) + "%";
+  if (kind === "spiral") el.style.setProperty("--dx", ((Math.random() - 0.5) * 16).toFixed(1));
   if (kind === "spark") el.style.rotate = Math.round(Math.random() * 8) * 45 + "deg";
   $("fxLayer").appendChild(el);
   el.addEventListener("animationend", () => el.remove());
@@ -840,6 +941,8 @@ function statusFxTick() {
     if (c.poison > 0 && Math.random() < 0.45) statusParticle(side, p, "bubble");
     if (c.chill > 0 && Math.random() < 0.5) statusParticle(side, p, "snow");
     if (c.shock > 0 && Math.random() < 0.14) statusJolt(side, p);
+    // Hypnotic Wings: little spirals drift off the other team's dazzled blockers
+    if (teamOf(other(side)).buffs.hypnoticWings && Rules.isFront(p) && Math.random() < 0.3) statusParticle(side, p, "spiral");
   }));
 }
 setInterval(statusFxTick, 160);
