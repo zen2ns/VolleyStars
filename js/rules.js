@@ -827,14 +827,13 @@ const GEO = {
   r0: 13, rmax: 34,          // anyone: no penalty inside r0, can dive out to rmax (units)
   rcvR0: 19, rcvRmax: 46,    // Receivers cover a lot more ground
   minF: 0.6, rcvMinF: 0.72,  // dig skill left at the very edge of the range
-  leanShift: 16, leanSlide: 0.35, // shifting your court: the whole formation slides up to this far...
-  leanIn: 7, leanPull: 0.18,      // ...and the Stars nearest the spot lean in a little more
+  homeKeep: 0.12,                  // shifting: how much of their usual spot the others keep while spreading out
   sep: 24,                         // Stars never stand closer than this to each other
   blockFull: 11, blockFade: 18, stackBonus: 0.1,
   netGap: 1.2,               // a ball landing this close to the net hits the tape
   tipZone: 15,               // tips land within this far of the net (x %)
   tipReach: 12,              // a tip floats: everyone gets this much more range for it
-  spikeDig: 0.84,            // spikes are hard to dig wherever they land
+  spikeDig: 0.81,            // spikes are hard to dig wherever they land
   blockMult: 0.75,           // aimed play: blocks a bit less sure (you can aim around them)
 };
 Rules.GEO = GEO;
@@ -962,21 +961,49 @@ Rules.separate = (side, pts, fixed = []) => {
     if (!moved) break;
   }
 };
-Rules.applyLean = (team, lean, exclude = []) => {
+// Shift toward a read: the Star best placed to get to the spot goes there, and everyone else
+// spreads out to cover the rest of the court around it (so you don't leave a big hole behind).
+Rules.applyLean = (team, lean, exclude = [], kind = "spike") => {
   const ps = Rules.POSITIONS.filter((p) => !exclude.includes(p));
   if (!lean || !ps.length) { ps.forEach((p) => { team.at[p]._off = null; }); return; }
-  const homes = ps.map((p) => Rules.homeFeet(team.side, p));
-  const cx = homes.reduce((a, h) => a + h.x, 0) / homes.length, cy = homes.reduce((a, h) => a + h.y, 0) / homes.length;
-  const vx = (lean.x - cx) * 2, vy = lean.y - cy, d = Math.hypot(vx, vy) || 0.01;
-  const m = Math.min(GEO.leanShift, d * GEO.leanSlide);
-  const pts = homes.map((h) => {
-    const t = { x: h.x + (vx / d) * m / 2, y: h.y + (vy / d) * m };
-    const wx = (lean.x - t.x) * 2, wy = lean.y - t.y, dw = Math.hypot(wx, wy) || 0.01;
-    const k = Math.min(GEO.leanIn, dw * GEO.leanPull);
-    return Rules.clampIn(team.side, { x: t.x + (wx / dw) * k / 2, y: t.y + (wy / dw) * k }, 3);
+  const side = team.side, half = Rules.half(side);
+  // who takes the spot: closest for their range (wide-ranging Receivers win ties)
+  let taker = ps[0], best = Infinity;
+  ps.forEach((p) => {
+    const R = Rules.reachOf(team, team.at[p], kind);
+    const sc = Rules.gdist(Rules.homeFeet(side, p), lean) / R.rmax;
+    if (sc < best) { best = sc; taker = p; }
   });
-  Rules.separate(team.side, pts, exclude.map((p) => Rules.standAt(team, p)));
-  ps.forEach((p, i) => { team.at[p]._off = offFrom(team, p, pts[i]); });
+  const pts = {};
+  ps.forEach((p) => { pts[p] = { ...Rules.homeFeet(side, p) }; });
+  const th = pts[taker], R = Rules.reachOf(team, team.at[taker], kind);
+  const d = Rules.gdist(th, lean), go = Math.min(1, (R.rmax * 0.9) / Math.max(d, 0.01)); // can't run further than it could dive
+  pts[taker] = Rules.clampIn(side, { x: th.x + (lean.x - th.x) * go, y: th.y + (lean.y - th.y) * go }, 3);
+  Rules.separate(side, [pts[taker]], exclude.map((p) => Rules.standAt(team, p))); // not on top of a blocker
+  // everyone else: spread over the court (a few rounds of "move to the middle of the patch you cover"),
+  // keeping a little of their usual spot so the formation still looks like itself
+  const others = ps.filter((p) => p !== taker);
+  const grid = [];
+  for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) grid.push({ x: half.x0 + ((i + 0.5) * (half.x1 - half.x0)) / 12, y: half.y0 + ((j + 0.5) * (half.y1 - half.y0)) / 12 });
+  for (let it = 0; it < 12; it++) {
+    const acc = {}; others.forEach((p) => { acc[p] = { x: 0, y: 0, n: 0 }; });
+    grid.forEach((g) => {
+      let who = taker, bd = Rules.gdist(pts[taker], g);
+      others.forEach((p) => { const dd = Rules.gdist(pts[p], g); if (dd < bd) { bd = dd; who = p; } });
+      if (acc[who]) { acc[who].x += g.x; acc[who].y += g.y; acc[who].n++; }
+    });
+    others.forEach((p) => {
+      const h = Rules.homeFeet(side, p), a = acc[p];
+      if (!a.n) return;
+      const cx = a.x / a.n, cy = a.y / a.n;
+      pts[p] = { x: h.x * GEO.homeKeep + cx * (1 - GEO.homeKeep), y: h.y * GEO.homeKeep + cy * (1 - GEO.homeKeep) };
+    });
+  }
+  const list = others.map((p) => pts[p]);
+  Rules.separate(side, list, [pts[taker], ...exclude.map((p) => Rules.standAt(team, p))]);
+  others.forEach((p, i) => { pts[p] = list[i]; });
+  ps.forEach((p) => { team.at[p]._off = offFrom(team, p, pts[p]); });
+  return taker;
 };
 // After a dig: everyone heads back to their spot, but makes room around the Star holding the ball
 // (and drifts toward the gap it left behind)

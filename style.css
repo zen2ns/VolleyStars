@@ -1026,7 +1026,7 @@ img.px-ico.huge { height: 4.5rem !important; }
 .aim-zone { position: absolute; pointer-events: none; background: #ffffff14; outline: 2px dashed #ffffff55; outline-offset: -2px; }
 .aim-ring, .land-ring, .lean-mark { --rc: #ffffff; --rf: #ff3b3b22; }
 .aim-ring { position: absolute; pointer-events: none; transform: translate(-50%, -50%); }
-.aim-ring svg, .land-ring svg, .lean-mark svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.aim-ring svg, .land-ring svg, .lean-mark svg, .reach-out svg, .reach-in svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .rg-fill { fill: var(--rf); }
 .rg-line { fill: none; stroke: var(--rc); stroke-width: 2; stroke-dasharray: 5 4; }
 .rg-dot { position: absolute; left: 50%; top: 50%; width: calc(var(--px, 2px) * 3); height: calc(var(--px, 2px) * 3); transform: translate(-50%, -50%);
@@ -1050,3 +1050,11 @@ img.px-ico.huge { height: 4.5rem !important; }
 .bf-volt::before { background-image: url(assets/fx/buff_volt_a.png); animation: voltFlick 0.9s steps(1) infinite; }
 .bf-volt::after { background-image: url(assets/fx/buff_volt_b.png); background-position: calc(var(--px, 2px) * 23) calc(var(--px, 2px) * 31); animation: voltFlick 0.9s steps(1) infinite 0.45s; }
 @keyframes voltFlick { 0% { opacity: 1; } 18% { opacity: 0.25; } 30% { opacity: 0.9; } 45%, 100% { opacity: 0; } }
+
+/* the read: how far each of your diggers can get (inner = clean, outer = a dive) */
+.reach-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.reach-out, .reach-in { position: absolute; transform: translate(-50%, -50%); transition: left 0.38s ease-in-out, top 0.38s ease-in-out; }
+.reach-out { --rc: #bfeaff88; --rf: #4fa3ff12; }
+.reach-in { --rc: #bfeaff00; --rf: #4fa3ff26; }
+.reach.rcv .reach-out { --rc: #8fffb088; --rf: #3ad86a14; }
+.reach.rcv .reach-in { --rf: #3ad86a2a; }

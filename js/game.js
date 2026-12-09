@@ -2228,8 +2228,9 @@ function setLean(pt) {
   const R = M.read;
   if (!R) return;
   R.lean = pt;
-  Rules.applyLean(M.player, pt, [...R.blockers]);
+  Rules.applyLean(M.player, pt, [...R.blockers], R.kind);
   placeShifts("player", 380);
+  drawReach();
   const mk = $("leanMark");
   mk.style.left = pt.x + "%"; mk.style.top = pt.y + "%";
   mk.classList.remove("hidden");
@@ -2252,9 +2253,33 @@ function toggleBlocker(pos) {
   if (!R || M.player.buffs.fortress) return;
   if (R.blockers.has(pos)) { R.blockers.delete(pos); M.player.at[pos]._off = null; } else R.blockers.add(pos);
   elOf.get(M.player.at[pos]).classList.toggle("blocking", R.blockers.has(pos));
-  Rules.applyLean(M.player, R.lean, [...R.blockers]);
+  Rules.applyLean(M.player, R.lean, [...R.blockers], R.kind);
   placeShifts("player", 300);
+  drawReach();
   Sound.play("click");
+}
+// While you read the attack: faint circles show how far each of your diggers can get
+// (inner = plays it cleanly, outer dashed = can just dive to it). Holes between them are where you're open.
+function drawReach() {
+  const R = M && M.read;
+  const box = $("reachLayer");
+  if (!R) { box.innerHTML = ""; return; }
+  const T = M.player, svg = $("aimRing").querySelector("svg").outerHTML;
+  Rules.POSITIONS.forEach((p) => {
+    let outer = box.querySelector(`[data-p="${p}"]`);
+    if (R.blockers.has(p)) { if (outer) outer.remove(); return; }
+    if (!outer) {
+      outer = document.createElement("div");
+      outer.dataset.p = p;
+      outer.className = "reach";
+      outer.innerHTML = `<div class="reach-out">${svg}</div><div class="reach-in">${svg}</div>`;
+      box.appendChild(outer);
+    }
+    const c = T.at[p], rr = Rules.reachOf(T, c, R.kind === "serve" ? "serve" : "spike"), f = feet("player", p);
+    ringBox(outer.querySelector(".reach-out"), f, rr.rmax);
+    ringBox(outer.querySelector(".reach-in"), f, rr.r0);
+    outer.classList.toggle("rcv", Rules.has(c, "receiver"));
+  });
 }
 function resetShifts(side, ms = 700, keep = null) {
   const T = teamOf(side);
@@ -2353,6 +2378,7 @@ function readyRead() {
   Sound.play("click");
   M.pending = null;
   const R = M.read;
+  M.read = null; drawReach(); M.read = R;
   refreshControls();
   p.resolve({ type: "read", blockers: p.serveRead ? [] : [...R.blockers], lean: R.lean });
 }
@@ -2572,8 +2598,9 @@ async function playRally() {
   let target, serveType, timing = "ok", aimPt = null, serveLean = null;
   if (M.aim && defSide === "player") {
     // read the serve: shift your court toward where you think it's going
-    M.read = { blockers: new Set(), lean: M.lastServeLean || null };
+    M.read = { blockers: new Set(), lean: M.lastServeLean || null, kind: "serve" };
     if (M.read.lean) setLean(M.read.lean);
+    drawReach();
     const rd = await askPlayer({ defRead: true, serveRead: true });
     checkAlive(token);
     M.lastServeLean = rd.lean;
@@ -2857,10 +2884,11 @@ async function playRally() {
         Sound.play("alert");
         // start from your last read (same blockers, same shift) so a repeat is one click
         const last = M.lastRead || { blockers: [], lean: null };
-        M.read = { blockers: new Set(O.buffs.fortress ? Rules.FRONT : last.blockers), lean: last.lean };
+        M.read = { blockers: new Set(O.buffs.fortress ? Rules.FRONT : last.blockers), lean: last.lean, kind: "spike" };
         M.read.blockers.forEach((bp) => elOf.get(O.at[bp]).classList.add("blocking"));
         Rules.applyLean(O, M.read.lean, [...M.read.blockers]);
         placeShifts("player", 300);
+        drawReach();
         if (M.read.lean) { const mk = $("leanMark"); mk.style.left = M.read.lean.x + "%"; mk.style.top = M.read.lean.y + "%"; mk.classList.remove("hidden"); }
         const rd = await askPlayer({ defRead: true, attacker: holder });
         checkAlive(token);
