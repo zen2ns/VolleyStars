@@ -73,7 +73,7 @@ const CREATURES = [
     rank: "C",
     tags: ["forest", "water"],
     str: 86, ctrl: 66, def: 44, per: 54,
-    passive: { id: "lightFeet", name: "Light Feet", text: "Kicks instead of hitting: even its biggest spikes only leave it Winded briefly." },
+    passive: { id: "lightFeet", name: "Light Feet", text: "Kicks instead of hitting: big spikes barely leave it Winded." },
     active: { id: "blitzKick", name: "Blitz Kick", text: "A lightning-fast kicked spike: a bit stronger, and much harder to dig." },
   },
   {
@@ -94,7 +94,7 @@ const CREATURES = [
     tags: ["forest", "beast"],
     str: 41, ctrl: 59, def: 77, per: 71,
     passive: { id: "rooted", name: "Rooted", text: "Digs spikes even better from the back row." },
-    active: { id: "leapBlock", name: "Leaping Block", text: "For this rally, when Drylion blocks from the front row it can leap sideways to block spikes aimed at the other rows (a bit less likely than head-on)." },
+    active: { id: "leapBlock", name: "Leaping Block", text: "For this rally, it can leap sideways to block spikes aimed at the other rows." },
   },
   {
     id: "felimelon", name: "Felimelon", looks: ["assets/creatures/felimelon.png"],
@@ -124,7 +124,7 @@ const CREATURES = [
     tags: ["forest", "poison"],
     str: 57, ctrl: 51, def: 64, per: 49,
     passive: { id: "prickly", name: "Prickly", text: "Any spiker whose spike Toxipine digs gets Poisoned." },
-    active: { id: "venomSpike", name: "Venom Spike", text: "A toxic spike. Whoever it's aimed at is Poisoned (digs and passes much worse) for this rally and the next two." },
+    active: { id: "venomSpike", name: "Venom Spike", text: "A toxic spike that Poisons its target (digs and passes much worse)." },
   },
   {
     id: "snumpkin", name: "Snumpkin", looks: ["assets/creatures/snumpkin.png"],
@@ -144,7 +144,7 @@ const CREATURES = [
     tags: ["desert", "plant"],
     str: 48, ctrl: 69, def: 82, per: 77,
     passive: { id: "desertCalm", name: "Desert Calm", text: "Desacti's big digs swing momentum 1 extra." },
-    active: { id: "cactusCover", name: "Cactus Cover", text: "For this rally, spikes aimed at a teammate next to Desacti get intercepted and dug by Desacti instead." },
+    active: { id: "cactusCover", name: "Cactus Cover", text: "For this rally, it dives in to dig spikes aimed at the teammates next to it." },
   },
   {
     id: "volcobra", name: "Volcobra", looks: ["assets/creatures/volcobra.png"],
@@ -153,8 +153,8 @@ const CREATURES = [
     tags: ["fire", "rock", "snake"],
     classes: ["spiker"],
     str: 100, ctrl: 95, def: 84, per: 87,
-    passive: { id: "searingSpikes", name: "Searing Spikes", text: "The Star each of its spikes is aimed at gets Burned (passes and digs worse) for this rally and the next." },
-    active: { id: "eruption", name: "Eruption", text: "A lava spike with massive power. Whoever digs it is Burned (passes and digs worse) for this rally and the next two." },
+    passive: { id: "searingSpikes", name: "Searing Spikes", text: "Its spikes Burn their target (passes and digs worse)." },
+    active: { id: "eruption", name: "Eruption", text: "A massive lava spike that Burns whoever digs it." },
   },
   {
     id: "aquero", name: "Aquero", looks: ["assets/creatures/aquero.png"],
@@ -174,7 +174,7 @@ const CREATURES = [
     classes: ["receiver"],
     str: 69, ctrl: 83, def: 89, per: 83,
     passive: { id: "tailwind", name: "Tailwind", text: "Every pass it makes swings momentum +1." },
-    active: { id: "slipstream", name: "Slipstream", text: "Use any time on your turn: for this rally your whole team rides the current. Every pass your team makes is much cleaner, and your team's next spike gets +25% power." },
+    active: { id: "slipstream", name: "Slipstream", text: "For this rally, every pass your team makes is much cleaner, and your next spike gets +25% power." },
   },
   {
     id: "bramblet", name: "Bramblet", looks: ["assets/creatures/bramblet.png"],
@@ -184,7 +184,7 @@ const CREATURES = [
     classes: ["receiver"],
     str: 66, ctrl: 62, def: 76, per: 72,
     passive: { id: "thickHide", name: "Thick Hide", text: "Can't be Poisoned or Burned." },
-    active: { id: "thornWall", name: "Thorn Wall", text: "For this rally, Bramblet's vines back up your block from anywhere: your blocker is 30% stronger, and a spike that gets past the block is slowed by the thorns (15% weaker)." },
+    active: { id: "thornWall", name: "Thorn Wall", text: "For this rally, its vines make your blocker 30% stronger, and spikes that get past are 15% weaker." },
   },
   {
     id: "bramblehorn", name: "Bramblehorn", looks: ["assets/creatures/bramblehorn.png"],
@@ -224,7 +224,7 @@ const CREATURES = [
     tags: ["rock", "dino"],
     str: 94, ctrl: 80, def: 72, per: 74,
     passive: { id: "rockShell", name: "Rock Shell", text: "Hard spikes bounce off its shell: digs spikes much better than other spikers." },
-    active: { id: "crystalLash", name: "Crystal Lash", text: "A sweeping tail spike: stronger, and the amethyst tail whips around the block (much harder to block)." },
+    active: { id: "crystalLash", name: "Crystal Lash", text: "A sweeping tail spike: stronger, and much harder to block." },
   },
   {
     id: "obsiblade", name: "Obsiblade", looks: ["assets/creatures/obsiblade.png"],
@@ -243,7 +243,7 @@ const CREATURES = [
     rank: "C",
     tags: ["beach", "beast"],
     str: 84, ctrl: 64, def: 50, per: 58,
-    passive: { id: "longNeck", name: "Long Neck", text: "Its head pokes up over the net: blockers facing its spikes are weaker." },
+    passive: { id: "longNeck", name: "Long Neck", text: "Its head pokes over the net: blockers are weaker against its spikes." },
     active: { id: "tubeBounce", name: "Tube Bounce", text: "A wobbly spike off the beach tube: stronger, and a bit harder to dig." },
   },
   {
@@ -254,7 +254,7 @@ const CREATURES = [
     tags: ["spooky", "plant", "snake"],
     str: 60, ctrl: 92, def: 60, per: 74,
     passive: { id: "hauntedCoils", name: "Haunted Coils", text: "No penalty for passing or setting far away, and its sets are a little better." },
-    active: { id: "tripleLantern", name: "Triple Lantern Set", text: "A perfect set lit by three lanterns: the other team's blockers are too scared to block the next spike, and momentum swings very hard your way." },
+    active: { id: "tripleLantern", name: "Triple Lantern Set", text: "A perfect set: their blockers are too scared to block, and momentum swings very hard your way." },
   },
   {
     id: "papillon", name: "Papillon", looks: ["assets/creatures/papillon.png"],
@@ -264,7 +264,7 @@ const CREATURES = [
     tags: ["bug"],
     str: 44, ctrl: 70, def: 45, per: 58,
     passive: { id: "softLanding", name: "Soft Landing", text: "Its sets always float down gently: it never botches a set." },
-    active: { id: "hypnoticWings", name: "Hypnotic Wings", text: "Use before a rally: its wing patterns mesmerize the other team's blockers, who block much worse for the whole rally." },
+    active: { id: "hypnoticWings", name: "Hypnotic Wings", text: "Its wing patterns mesmerize the other team's blockers: they block much worse this rally." },
   },
   {
     id: "blubrus", name: "Blubrus", looks: ["assets/creatures/blubrus.png"],
@@ -274,7 +274,7 @@ const CREATURES = [
     tags: ["ice", "water", "beast"],
     str: 62, ctrl: 60, def: 84, per: 70,
     passive: { id: "blubberBounce", name: "Blubber Bounce", text: "Spikes bounce off its blubber: the harder the spike, the better it digs it." },
-    active: { id: "iceFloe", name: "Ice Floe", cooldown: 6, text: "For this rally, the first dig your team would shank lands on a floe of ice and stays up (as a weak pass). Long cooldown: 6 rallies." },
+    active: { id: "iceFloe", name: "Ice Floe", cooldown: 6, text: "For this rally, the first ball your team would shank lands on a floe of ice and stays up." },
   },
   {
     id: "hamflap", name: "Hamflap", looks: ["assets/creatures/hamflap.png"],
@@ -284,7 +284,7 @@ const CREATURES = [
     tags: ["beast", "bird"],
     str: 50, ctrl: 76, def: 55, per: 62,
     passive: { id: "pigsFly", name: "When Pigs Fly", text: "Every now and then, by pure luck, one of its sets comes out perfect." },
-    active: { id: "bigSqueal", name: "Big Squeal", cooldown: 4, text: "Use any time: an ear-splitting squeal that swings momentum 3 your way. Cooldown: 4 rallies." },
+    active: { id: "bigSqueal", name: "Big Squeal", cooldown: 4, text: "An ear-splitting squeal that swings momentum 3 your way." },
   },
   {
     id: "glacirus", name: "Glacirus", looks: ["assets/creatures/glacirus.png"],
@@ -293,8 +293,8 @@ const CREATURES = [
     rank: "A",
     tags: ["ice", "water", "beast"],
     str: 70, ctrl: 66, def: 94, per: 80,
-    passive: { id: "glacialBlubber", name: "Glacial Blubber", text: "Spikes bounce off its icy blubber: it digs hard spikes much better, and the harder they're hit the better it gets." },
-    active: { id: "deepFreeze", name: "Deep Freeze", text: "Use right after Glacirus digs a spike: the ball freezes on its tusks for a perfect pass, and the Star who spiked it gets Chilled (spikes 20% weaker)." },
+    passive: { id: "glacialBlubber", name: "Glacial Blubber", text: "Digs hard spikes much better: the harder they're hit, the better it digs." },
+    active: { id: "deepFreeze", name: "Deep Freeze", text: "Freezes a dug spike on its tusks for a perfect pass, and Chills the spiker (spikes 20% weaker)." },
   },
   {
     id: "squirk", name: "Squirk", looks: ["assets/creatures/squirk.png"],
@@ -304,7 +304,7 @@ const CREATURES = [
     tags: ["rock"],
     str: 82, ctrl: 62, def: 54, per: 56,
     passive: { id: "enGarde", name: "En Garde", text: "Sword up at all times: it blocks much better than other spikers." },
-    active: { id: "lanceCharge", name: "Lance Charge", text: "A charging spike: stronger, and so straight down the line that nobody can dive over to cover it. Only the Star it's aimed at can dig it." },
+    active: { id: "lanceCharge", name: "Lance Charge", text: "A charging spike: stronger, and only the Star it's aimed at can dig it." },
   },
   {
     id: "frillet", name: "Frillet", looks: ["assets/creatures/frillet.png"],
@@ -333,7 +333,7 @@ const CREATURES = [
     tags: ["ice", "rock"],
     classes: ["receiver"],
     str: 51, ctrl: 55, def: 79, per: 64,
-    passive: { id: "chillyTouch", name: "Chilly Touch", text: "Any spiker whose spike Frostone digs becomes Chilled (spikes 20% weaker) for this rally and the next." },
+    passive: { id: "chillyTouch", name: "Chilly Touch", text: "Chills any spiker whose spike it digs (spikes 20% weaker)." },
     active: { id: "snowdrift", name: "Snowdrift", text: "For this rally, every spike hit into Frostone's row loses 25% of its power." },
   },
   {
@@ -343,8 +343,8 @@ const CREATURES = [
     tags: ["ice", "rock"],
     classes: ["receiver"],
     str: 69, ctrl: 69, def: 100, per: 85,
-    passive: { id: "frozenWall", name: "Frozen Wall", text: "Blocks much harder, and any spiker it blocks or digs gets Chilled (spikes 20% weaker) for this rally and the next." },
-    active: { id: "glacier", name: "Glacier", text: "For this rally, every spike at your team loses 20% of its power, and every spiker who hits into it gets Chilled." },
+    passive: { id: "frozenWall", name: "Frozen Wall", text: "Blocks much harder, and Chills any spiker it blocks or digs." },
+    active: { id: "glacier", name: "Glacier", text: "For this rally, spikes at your team lose 20% power and Chill their spiker." },
   },
   {
     id: "timbolt", name: "Timbolt", looks: ["assets/creatures/timbolt.png"],
@@ -374,7 +374,7 @@ const CREATURES = [
     classes: ["setter"],
     str: 61, ctrl: 63, def: 44, per: 52,
     passive: { id: "hardHorns", name: "Hard Horns", text: "Blocks 25% better." },
-    active: { id: "headbutt", name: "Headbutt", text: "On the 2nd touch, instead of setting, Stook rams the ball over as a real attack, before the other team can set a block." },
+    active: { id: "headbutt", name: "Headbutt", text: "On the 2nd touch, rams the ball over as an attack before the other team can block." },
   },
   {
     id: "arbur", name: "Arbur", looks: ["assets/creatures/arbur.png"],
@@ -384,7 +384,7 @@ const CREATURES = [
     classes: ["setter"],
     str: 62, ctrl: 87, def: 59, per: 69,
     passive: { id: "thermalShock", name: "Thermal Shock", text: "When the other team digs a spike off Arbur's set, the digger gets Chilled." },
-    active: { id: "frostfireSet", name: "Frostfire Set", text: "A perfect set. The spike Burns whoever it's hit at; if it gets blocked, the blocker is Chilled instead." },
+    active: { id: "frostfireSet", name: "Frostfire Set", text: "A perfect set whose spike Burns its target, or Chills the blocker if it's blocked." },
   },
   {
     id: "flarrow", name: "Flarrow", looks: ["assets/creatures/flarrow.png"],
@@ -414,7 +414,7 @@ const CREATURES = [
     classes: ["receiver"],
     str: 44, ctrl: 52, def: 66, per: 61,
     passive: { id: "sparkDig", name: "Spark Dig", text: "Every clean dig of a spike gives +1 momentum." },
-    active: { id: "jumpstart", name: "Jumpstart", text: "Use right after Zaplet digs a spike: that pass gets a little better." },
+    active: { id: "jumpstart", name: "Jumpstart", text: "Makes its pass off a dug spike a little better." },
   },
   {
     id: "zigazolt", name: "Zigazolt", looks: ["assets/creatures/zigazolt.png"],
@@ -424,7 +424,7 @@ const CREATURES = [
     classes: ["receiver"],
     str: 55, ctrl: 63, def: 86, per: 72,
     passive: { id: "lightningReflexes", name: "Lightning Reflexes", text: "Dives to cover teammates' spikes twice as often as other receivers." },
-    active: { id: "overcharge", name: "Overcharge", text: "Use right after Zigazolt digs a spike: that pass gets better, and your next spike gets a slower, easier timing bar." },
+    active: { id: "overcharge", name: "Overcharge", text: "Makes its pass off a dug spike better, and your next spike gets an easier timing bar." },
   },
   {
     id: "rexlet", name: "Rexlet", looks: ["assets/creatures/rexlet.png"],
@@ -433,7 +433,7 @@ const CREATURES = [
     tags: ["dino", "forest"],
     classes: ["spiker"],
     str: 74, ctrl: 55, def: 47, per: 45,
-    passive: { id: "tremor", name: "Tremor", text: "Its spikes shake up whoever digs them one level more (weaker set and counter-spike)." },
+    passive: { id: "tremor", name: "Tremor", text: "Its spikes shake up the digger more, weakening their set and counter-spike." },
     active: { id: "groundPound", name: "Ground Pound", text: "A +30% spike that rattles the whole other team: they all dig worse against it." },
   },
 ];
