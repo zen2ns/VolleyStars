@@ -200,7 +200,9 @@ const Rogue = (() => {
     Story.addTokens(earned);
     run.tokens += earned;
     run.wins++;
-    run.notice = `Beat ${run.opp.name}! +${earned} Star Tokens.`;
+    const bonusRerolls = kind === "boss" ? 3 : kind === "mini" ? 1 : 0; // beating bosses refills your rerolls a bit
+    run.rerolls += bonusRerolls;
+    run.notice = `Beat ${run.opp.name}! +${earned} Star Tokens${bonusRerolls ? ` and +${bonusRerolls} reroll${bonusRerolls > 1 ? "s" : ""}` : ""}.`;
     recordBest();
     // recruit offers: 3 of the Stars you just beat (or, with a Golden Ticket, 3 A/S Stars)
     let offers;
@@ -346,7 +348,7 @@ const Rogue = (() => {
       <ul class="rg-rules">
         <li>Start with <b>six random D-rank Stars</b>: 2 Spikers, 2 Setters, 2 Receivers.</li>
         <li>Games are <b>first to 3</b>. Battle 5 of each region is a <b>Mini-Boss</b> (first to 5) and battle 10 a <b>Boss</b> (first to 7). Always win by 2.</li>
-        <li>After every win, <b>recruit</b> one of the Stars you beat by trading one of yours, then pick <b>1 of 3 powerup cards</b>: Skills, Training, Items and Curses, ranked D to S. You get <b>5 rerolls</b> for the whole run.</li>
+        <li>After every win, <b>recruit</b> one of the Stars you beat by trading one of yours, then pick <b>1 of 3 powerup cards</b>: Skills, Training, Items and Curses, ranked D to S. You start with <b>5 rerolls</b>, and get +1 for beating a Mini-Boss and +3 for a Boss.</li>
         <li>Beat a region's Boss to travel to a new one. Every win pays <b>Star Tokens</b>. You have <b>3 lives</b>.</li>
       </ul>
       <p class="rg-best">${b.wave ? `Best run: <b>battle ${b.wave}</b>${b.region ? ` (${escapeHtml(b.region)})` : ""}` : "No runs yet. Good luck!"}</p>
