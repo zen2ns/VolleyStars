@@ -1404,12 +1404,14 @@ function spikeImpact(pt, power, level, nuke = false, ground = false) {
   // Big explosions only for genuinely huge spikes (about one every three rallies)
   const tier = nuke || power >= CONFIG.bigBoomPower ? 3 : power >= CONFIG.boomPower ? 2 : power >= 80 ? 1 : 0;
   Sound.play(nuke ? "nuke" : tier >= 3 ? "bigboom" : tier === 2 ? "boom" : tier === 1 ? "dig" : "spark");
+  // on the floor the blast is drawn behind the Stars, so the receiver stays in front of it instead of being buried
+  const lay = ground ? "floorFx" : "fxLayer";
   if (nuke) {
     const S0 = fxScale();
-    const ny = ground ? pt.gy : pt.y + 2, na = ground ? 0.86 : "center";
-    playSprite("boom_fire", pt.x, ny, { scale: S0 + 3, frameMs: 75, anchor: na });
-    setTimeout(() => M && playSprite("boom_fire", pt.x - 4, ground ? pt.gy : pt.y + 10, { scale: S0 + 1, frameMs: 70, anchor: na }), 120);
-    setTimeout(() => M && playSprite("boom_fire", pt.x + 4, ground ? pt.gy : pt.y + 8, { scale: S0 + 1, frameMs: 70, anchor: na }), 200);
+    const ny = ground ? pt.gy : pt.y + 2, na = ground ? 0.62 : "center";
+    playSprite("boom_fire", pt.x, ny, { scale: S0 + 3, frameMs: 75, anchor: na, layer: lay });
+    setTimeout(() => M && playSprite("boom_fire", pt.x - 4, ground ? pt.gy : pt.y + 10, { scale: S0 + 1, frameMs: 70, anchor: na, layer: lay }), 120);
+    setTimeout(() => M && playSprite("boom_fire", pt.x + 4, ground ? pt.gy : pt.y + 8, { scale: S0 + 1, frameMs: 70, anchor: na, layer: lay }), 200);
     setTimeout(() => M && flash("#ffffff"), 150);
   }
   const newest = primaryFx();
@@ -1425,12 +1427,14 @@ function spikeImpact(pt, power, level, nuke = false, ground = false) {
     setTimeout(() => {
       if (!M) return;
       if (k === "spark") {
-        playSprite(tier >= 1 ? "puff_gold" : "sparkle", x, y, { scale: S + (tier >= 1 ? 1 : 0), anchor: at(k) });
+        playSprite(tier >= 1 ? "puff_gold" : "sparkle", x, y, { scale: S + (tier >= 1 ? 1 : 0), anchor: at(k), layer: lay });
       } else if (tier === 0) {
-        playSprite("puff_" + BOOM_OF[k], x, y, { scale: S + 1, anchor: at(BOOM_OF[k]) });
+        playSprite("puff_" + BOOM_OF[k], x, y, { scale: S + 1, anchor: at(BOOM_OF[k]), layer: lay });
       } else {
         const name = "boom_" + BOOM_OF[k];
-        playSprite(name, x, k === "tidal" ? gy : y, { scale: S + (tier >= 2 ? 1 : 0) + (tier >= 3 ? 1 : 0), anchor: ground ? at(BOOM_OF[k]) : k === "tidal" ? 0.74 : "center", frameMs: 60 });
+        // round blasts (fire, shadow...) centre just above the feet so they spread around the receiver, not up over them
+        const blastAt = FLOOR[BOOM_OF[k]] || 0.62;
+        playSprite(name, x, k === "tidal" ? gy : y, { scale: S + (tier >= 2 ? 1 : 0) + (tier >= 3 ? 1 : 0), anchor: ground ? blastAt : k === "tidal" ? 0.74 : "center", frameMs: 60, layer: lay });
       }
     }, i * 70);
   });
