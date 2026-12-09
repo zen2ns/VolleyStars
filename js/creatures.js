@@ -308,7 +308,7 @@ const CREATURES = [
   },
   {
     id: "zappelope", name: "Zappelope", looks: ["assets/creatures/zappelope.png"],
-    recolors: [{ id: "storm", name: "Storm Stag", img: "assets/creatures/recolors/zappelope_storm.png" }, { id: "ember", name: "Ember Buck", img: "assets/creatures/recolors/zappelope_ember.png" }, { id: "neon", name: "Neon Fawn", img: "assets/creatures/recolors/zappelope_neon.png" }],
+    recolors: [{ id: "storm", name: "Storm Stag", img: "assets/creatures/recolors/zappelope_storm.png" }, { id: "ember", name: "Ember Buck", img: "assets/creatures/recolors/zappelope_ember.png" }, { id: "neon", name: "Neon Fawn", img: "assets/creatures/recolors/zappelope_neon.png" }], size: 1.35, faces: "right", // drawn facing right; a bit bigger on court
     classes: ["spiker"],
     rank: "B",
     tags: ["electric", "beast"],
