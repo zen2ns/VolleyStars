@@ -40,7 +40,7 @@ const ROGUE = {
   rankWeights: { D: 50, C: 28, B: 14.5, A: 6, S: 1.5 },
   // after a Mini-Boss or Boss: better odds
   bossRankWeights: { D: 22, C: 33, B: 27, A: 13, S: 5 },
-  typeWeights: { skill: 40, training: 30, item: 18, curse: 12 },
+  typeWeights: { skill: 42, training: 32, item: 20, curse: 5 }, // curses are rare (about 1 card in 20)
   rankOrder: ["D", "C", "B", "A", "S"],
   // points to win (always win by 2)
   points: { normal: 3, mini: 5, boss: 7 },
