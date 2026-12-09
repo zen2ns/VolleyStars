@@ -229,7 +229,7 @@ const Tutorial = (() => {
     let recruited = false, wonFirst = false;
     return [
       { key: "welcome", dim: true, place: "center", wide: true,
-        text: `<h2>Welcome to VolleyStars! 🏐</h2>Turn-based volleyball with creatures called <b>Stars</b>.
+        text: `<h2>Welcome to VolleyStars! ${ico("ball")}</h2>Turn-based volleyball with creatures called <b>Stars</b>.
           <p>Do you already know how to play? If not, a quick tutorial will set up your team and teach you
           during your first match. It only takes a few minutes.</p>`,
         buttons: [
@@ -301,7 +301,7 @@ const Tutorial = (() => {
         done: () => Story.progress(0) >= 1 },
       { key: "won", dim: true, target: "#playAgain", allow: ["#playAgain"], wide: true,
         ready: () => visible("endOverlay"),
-        text: `<b>You won!</b> 🎉 You earned <b>Star Tokens</b> (more on those soon).
+        text: `<b>You won!</b> ${ico("party")} You earned <b>Star Tokens</b> (more on those soon).
           Beating a team also lets you <b>recruit</b> one of its Stars. Click <b>Recruit!</b>`,
         done: () => visible("draft") || recruited },
       { key: "draft", dim: true, target: "#draftCards", allow: [".draft-card"], wide: true,
@@ -323,7 +323,7 @@ const Tutorial = (() => {
           Story wins pay tokens, and Champions pay triple!`,
         buttons: [{ label: "Next", go: () => next() }] },
       { key: "end", dim: true, place: "center", ready: () => visible("menu"),
-        text: `<h2>You're all set! ⭐</h2>Keep going in Story to recruit more Stars and take down all 5 regions. Have fun!`,
+        text: `<h2>You're all set! ${ico("star")}</h2>Keep going in Story to recruit more Stars and take down all 5 regions. Have fun!`,
         buttons: [{ label: "Play!", go: () => { finish(); } }] },
     ].map((s) => {
       // live text: put the team's name in

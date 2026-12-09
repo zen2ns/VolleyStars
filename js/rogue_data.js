@@ -58,17 +58,17 @@ const ROGUE = {
 
 // Special stages: two per region (one somewhere in stages 1-4, one in 6-9), picked at random
 ROGUE.specials = {
-  shop:     { name: "Traveling Shop",  icon: "🛒", text: "Spend Coins on powerup cards." },
-  training: { name: "Training Hall",   icon: "🏋", text: "Pay Coins to raise a Star's rank by one (up to S): every stat goes up." },
-  forge:    { name: "The Forge",       icon: "🔨", text: "Pay Coins to upgrade a skill to its next rank." },
-  refresh:  { name: "Refresh Station", icon: "🚿", text: "Remove any skills you don't want, for free (frees up slots)." },
-  purifier: { name: "Purifier",        icon: "✨", text: "Wash the drawback off one Curse: keep the good part." },
-  gamble:   { name: "Gambling Den",    icon: "🎲", text: "Trade a Star for a completely random one. It gets random skills of the same ranks as the ones you lose." },
-  chaos:    { name: "Chaos Shrine",    icon: "🌀", text: "Reroll every Skill and Training card your team has into random ones of the same rank." },
-  dojo:     { name: "Skill Dojo",      icon: "🥋", text: "Move skills from one Star to another, for free." },
-  chest:    { name: "Treasure Chest",  icon: "🎁", text: "A free random card... but there's a 25% chance it's a Curse." },
-  scout:    { name: "Scout Camp",      icon: "🔭", text: "Buy one of three Stars a rank above your team, trading one of yours." },
-  spring:   { name: "Healing Spring",  icon: "⛲", text: "Pay a lot of Coins for +1 life." },
+  shop:     { name: "Traveling Shop",  icon: "cart", text: "Spend Coins on powerup cards." },
+  training: { name: "Training Hall",   icon: "dumbbell", text: "Pay Coins to raise a Star's rank by one (up to S): every stat goes up." },
+  forge:    { name: "The Forge",       icon: "hammer", text: "Pay Coins to upgrade a skill to its next rank." },
+  refresh:  { name: "Refresh Station", icon: "shower", text: "Remove any skills you don't want, for free (frees up slots)." },
+  purifier: { name: "Purifier",        icon: "sparkle", text: "Wash the drawback off one Curse: keep the good part." },
+  gamble:   { name: "Gambling Den",    icon: "dice", text: "Trade a Star for a completely random one. It gets random skills of the same ranks as the ones you lose." },
+  chaos:    { name: "Chaos Shrine",    icon: "chaos", text: "Reroll every Skill and Training card your team has into random ones of the same rank." },
+  dojo:     { name: "Skill Dojo",      icon: "gi", text: "Move skills from one Star to another, for free." },
+  chest:    { name: "Treasure Chest",  icon: "gift", text: "A free random card... but there's a 25% chance it's a Curse." },
+  scout:    { name: "Scout Camp",      icon: "telescope", text: "Buy one of three Stars a rank above your team, trading one of yours." },
+  spring:   { name: "Healing Spring",  icon: "fountain", text: "Pay a lot of Coins for +1 life." },
 };
 
 // ---------------- regions ----------------

@@ -27,9 +27,9 @@ function rankHTML(c) {
 }
 function tooltipHTML(c) {
   const live = c.cooldown !== undefined
-    ? `<div class="tip-ab">${c.cooldown > 0 ? `Ability recharging: ${c.cooldown} rall${c.cooldown === 1 ? "y" : "ies"}` : "Ability ready ✨"}${c.winded > 0 ? "<br>💨 Winded: spikes weaker" : ""}` +
-      (c.burn > 0 ? `<br>🔥 Burned (${c.burn}): digs and passes worse` : "") + (c.poison > 0 ? `<br>☠ Poisoned (${c.poison}): digs and passes worse` : "") +
-      (c.chill > 0 ? `<br>❄ Chilled (${c.chill}): spikes 20% weaker` : "") + (c.shock > 0 ? `<br>⚡ Shocked (${c.shock}): blocks worse, ability can't recharge` : "") + `</div>` : "";
+    ? `<div class="tip-ab">${c.cooldown > 0 ? `Ability recharging: ${c.cooldown} rall${c.cooldown === 1 ? "y" : "ies"}` : `Ability ready ${ico("sparkle")}`}${c.winded > 0 ? `<br>${ico("wind")} Winded: spikes weaker` : ""}` +
+      (c.burn > 0 ? `<br>${ico("fire")} Burned (${c.burn}): digs and passes worse` : "") + (c.poison > 0 ? `<br>${ico("poison")} Poisoned (${c.poison}): digs and passes worse` : "") +
+      (c.chill > 0 ? `<br>${ico("ice")} Chilled (${c.chill}): spikes 20% weaker` : "") + (c.shock > 0 ? `<br>${ico("bolt")} Shocked (${c.shock}): blocks worse, ability can't recharge` : "") + `</div>` : "";
   // rank only shows on the team select screen (in a match, creatures carry a cooldown field)
   return `${c.cooldown === undefined ? rankHTML(c) + " " : ""}<b>${c.name}</b> <span class="muted">${c.classes.join(", ")}</span>` +
     STATS.map(([k, , , full]) => `<div>${full}: ${c[k]}</div>`).join("") +
@@ -350,9 +350,9 @@ function renderBuilder() {
   renderUltPick();
   renderOpponent();
   const path = builder.mode === "story", online = builder.mode === "online";
-  $("builderTitle").textContent = path
-    ? `${REGIONS[builder.region].name}: ${REGIONS[builder.region].battles[builder.battle].champion ? "🏆 Championship" : `Battle ${builder.battle + 1}`}`
-    : online ? builder.online.title : "Free Play";
+  $("builderTitle").innerHTML = path
+    ? `${REGIONS[builder.region].name}: ${REGIONS[builder.region].battles[builder.battle].champion ? `${ico("trophy")} Championship` : `Battle ${builder.battle + 1}`}`
+    : online ? escapeHtml(builder.online.title) : "Free Play";
   $("diffLabel").classList.toggle("hidden", path || online);
   $("courtLabel").classList.toggle("hidden", path || online);
   if (!path && !online) renderCourtPick();
@@ -1967,7 +1967,7 @@ async function matchLoop(token) {
         $("playAgain").textContent = "Back to team select";
         $("endSecond").textContent = "Main menu";
         endAction = { first: backToBuilder, second: () => { backToBuilder(); showScreen("menu"); } };
-        $("endTitle").textContent = a > b ? "You win! 🏐" : "CPU wins!";
+        $("endTitle").innerHTML = a > b ? `You win! ${ico("ball")}` : "CPU wins!";
         $("endScore").textContent = `Final score: ${a} – ${b}`;
         $("endOverlay").classList.remove("hidden");
         return;

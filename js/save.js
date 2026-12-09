@@ -1,3 +1,6 @@
+// Pixel-art icons (assets/ui/icons, made by tools/make_icons.py) used in place of emojis
+function ico(name, cls = "") { return `<img class="px-ico${cls ? " " + cls : ""}" src="assets/ui/icons/${name}.png" alt="">`; }
+
 // =====================================================================
 //  VolleyStars story save: autosaved in this browser after every change.
 //  collection = how many copies of each creature you own (you can field that many).

@@ -19,7 +19,7 @@ function renderStory() {
     b.className = "region-tab" + (r === storyRegion ? " on" : "") + (open ? "" : " locked") + (done ? " done" : "");
     b.style.setProperty("--rc", reg.color);
     b.disabled = !open;
-    b.innerHTML = `<div class="rt-num">${done ? "🏆 " : open ? "" : "🔒 "}Chapter ${r + 1}</div>
+    b.innerHTML = `<div class="rt-num">${done ? ico("trophy") + " " : open ? "" : ico("lock") + " "}Chapter ${r + 1}</div>
       <div class="rt-name">${open ? reg.name : "???"}</div>
       <div class="rt-prog">${open ? `${Math.min(n, Story.progress(r))} / ${n}` : `Beat ${REGIONS[r - 1].name}`}</div>`;
     b.addEventListener("click", () => { storyRegion = r; storyPick = null; Sound.play("click"); renderStory(); });
@@ -58,7 +58,7 @@ function renderStory() {
         <path d="${trail}" class="ps-bg"/><path d="${prog ? trailDone : ""}" class="ps-done"/>
       </svg>
     </div>
-    <div class="chapter-end">${Story.regionDone(R) ? "🏆 Chapter complete!" : "· · ·"}</div>`;
+    <div class="chapter-end">${Story.regionDone(R) ? `${ico("trophy")} Chapter complete!` : "· · ·"}</div>`;
   const area = path.querySelector(".path-area");
   reg.battles.forEach((bt, i) => {
     const beaten = i < prog;
@@ -70,7 +70,7 @@ function renderStory() {
     const cap = byId(bt.team[1]) || byId(Object.values(bt.team)[0]);
     const label = bt.coach ? castOf(bt.coach).name : bt.name;
     node.innerHTML = `
-      <div class="stop-disc">${state === "locked" ? "🔒" : `<img src="${spriteSrc(cap.looks[0])}" alt="">`}${beaten ? '<span class="stop-check">✓</span>' : ""}${bt.champion ? '<span class="stop-crown">👑</span>' : ""}</div>
+      <div class="stop-disc">${state === "locked" ? ico("lock", "big") : `<img src="${spriteSrc(cap.looks[0])}" alt="">`}${beaten ? '<span class="stop-check">✓</span>' : ""}${bt.champion ? '<span class="stop-crown">${ico("crown")}</span>' : ""}</div>
       <div class="stop-label">${state === "locked" ? `Battle ${i + 1}` : escapeHtml(label)}</div>`;
     node.disabled = state === "locked";
     node.addEventListener("click", () => { Sound.play("click"); storyPick = { r: R, b: i }; renderStory(); });
@@ -119,7 +119,7 @@ function renderBattleCard() {
     <div class="bc-top">
       <div class="bc-portrait"></div>
       <div class="bc-id">
-        <div class="bc-kicker">${bt.champion ? "👑 Regional Championship" : `Battle ${b + 1} of ${reg.battles.length}`}${beaten ? " · Won" : ""}</div>
+        <div class="bc-kicker">${bt.champion ? `${ico("crown")} Regional Championship` : `Battle ${b + 1} of ${reg.battles.length}`}${beaten ? " · Won" : ""}</div>
         <div class="bc-name">${open ? (coach ? `Coach ${escapeHtml(coach.name)}` : escapeHtml(bt.name)) : "???"}</div>
         ${open && coach ? `<div class="bc-team">${logoCard(bt.logo || "ball", bt.color || "#d93a3a")} ${escapeHtml(bt.name)}</div>` : ""}
       </div>
@@ -232,7 +232,7 @@ async function showStoryEnd(won) {
   Story.beat(r, b);
   const earned = storyTokens(r, !!bt.champion, wasNew);
   Story.addTokens(earned);
-  $("endTitle").textContent = bt.champion ? `${reg.name} Champion! 🏆` : "Victory!";
+  $("endTitle").innerHTML = bt.champion ? `${reg.name} Champion! ${ico("trophy")}` : "Victory!";
   const tokensLine = `<div class="token-earn"><span class="token-icon">★</span> +${earned} Star Tokens${wasNew ? "" : " (replay)"} · ${Story.tokens()} total</div>`;
   const after = () => championRewards(r, b, wasNew);
   if (bt.noRecruit) { // this coach won't let any of their Stars go (e.g. Sterling)
@@ -303,7 +303,7 @@ function showDraft(bt, reg, then) {
     card.className = "draft-card" + (o.wild ? " wild" : "");
     card.style.animationDelay = i * 0.12 + "s";
     card.innerHTML = `
-      ${o.wild ? '<div class="wild-tag">✨ Wildcard</div>' : ""}
+      ${o.wild ? '<div class="wild-tag">${ico("sparkle")} Wildcard</div>' : ""}
       <img src="${spriteSrc(c.looks[0])}" alt=""${sizeStyle(c)}>
       <div class="dc-name">${rankHTML(c)} ${c.name}</div>
       ${badgesHTML(c)}
@@ -338,7 +338,7 @@ function championRewards(r, b, firstTime) {
       storyRegion = r + 1;
       toast(`New region unlocked: ${REGIONS[r + 1].name}!`);
     } else if (bt.champion && firstTime) {
-      toast("You conquered every region! 🏆");
+      toast("You conquered every region!", "trophy");
     }
     showScreen("story");
   };
@@ -364,11 +364,12 @@ function championRewards(r, b, firstTime) {
 }
 
 // little message that pops up at the bottom of the screen
-function toast(text) {
+function toast(text, icon = null) { // icon: a pixel icon name shown before the text
   document.querySelectorAll(".toast").forEach((t) => t.remove()); // newest message replaces the last
   const el = document.createElement("div");
   el.className = "toast";
   el.textContent = text;
+  if (icon) el.insertAdjacentHTML("afterbegin", ico(icon) + " ");
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 3200);
 }

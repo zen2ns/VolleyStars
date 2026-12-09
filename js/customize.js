@@ -167,7 +167,7 @@ function renderLocker() {
       b.className = "skin-opt" + (on ? " on" : "") + (have ? "" : " locked");
       b.disabled = !have;
       b.title = have ? r.name : `${r.name} (buy it in the Shop)`;
-      b.innerHTML = `<img src="${spriteSrc(r.img)}" alt=""><span>${have ? r.name : "🔒 " + r.name}</span>`;
+      b.innerHTML = `<img src="${spriteSrc(r.img)}" alt=""><span>${have ? r.name : ico("lock") + " " + r.name}</span>`;
       if (have) b.addEventListener("click", () => { Story.equipSkin(c.id, r.id); Sound.play("click"); renderLocker(); });
       opts.appendChild(b);
     });

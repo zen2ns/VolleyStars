@@ -334,7 +334,7 @@ const Rogue = (() => {
   const $b = () => $("rogueBody");
   const rankTag = (r) => `<span class="rk rk-${r}" style="--rk:${RANKS[r].color}">${r}</span>`;
   const KIND_NAME = { skill: "Skill", training: "Training", curse: "Curse", item: "Item" };
-  const KIND_ICON = { skill: "⭐", training: "🏋", curse: "💀", item: "🎒" };
+  const KIND_ICON = { skill: ico("star"), training: ico("dumbbell"), curse: ico("curse"), item: ico("bag") };
   function cardHTML(id, extra = "") {
     const p = rogueCard(id);
     return `<div class="rg-card k-${p.kind} r-${p.rank} ${extra}" style="--rk:${RANKS[p.rank].color}">
@@ -371,7 +371,7 @@ const Rogue = (() => {
     const s = stageOf(run.wave);
     return `<div class="rg-pips">${Array.from({ length: 10 }, (_, i) => {
       const k = i + 1, sp = (run.specialAt || []).includes(k), cls = k === 10 ? "boss" : k === 5 ? "mini" : sp ? "special" : "";
-      return `<span class="pip ${cls} ${k < s ? "done" : k === s ? "now" : ""}">${k === 10 ? "👑" : k === 5 ? "★" : sp ? "✦" : ""}</span>`;
+      return `<span class="pip ${cls} ${k < s ? "done" : k === s ? "now" : ""}">${k === 10 ? ico("crown") : k === 5 ? "★" : sp ? "✦" : ""}</span>`;
     }).join("")}</div>`;
   }
 
@@ -440,14 +440,14 @@ const Rogue = (() => {
       ? memberCard(p, "slot" + (sel === p ? " sel" : ""))
       : starCard(team[p], null, "slot opp", null, o.looks[p] || 0)).join("")}</div>`;
     const ultName = run.ult ? Rules.ultInfo(run.ult).name : "None yet";
-    const kindLabel = kind === "boss" ? `<span class="rg-boss">👑 BOSS</span>` : kind === "mini" ? `<span class="rg-mini">★ MINI-BOSS</span>` : "";
+    const kindLabel = kind === "boss" ? `<span class="rg-boss">${ico("crown")} BOSS</span>` : kind === "mini" ? `<span class="rg-mini">★ MINI-BOSS</span>` : "";
     const lo = o ? o.loadout : null, cpuCount = o ? lo.team.length + Object.values(lo.skills).reduce((a, s) => a + s.length, 0) : 0;
     const sp = run.special && ROGUE.specials[run.special.type];
     $b().innerHTML = `
       <div class="rg-banner" style="--rc:${reg.color};background-image:linear-gradient(90deg,#000c,#0006 60%,#0000),url(${bgUrl})">
         <div><div class="rg-region">${escapeHtml(reg.name)}</div><div class="rg-wave">${kind === "special" ? "Special stage" : `Battle ${run.wave}`} · stage ${stageOf(run.wave)} of 10</div></div>
         ${stagePips()}
-        <div class="rg-stats">${hearts()}<span title="Coins (spend them at special stages)">🪙 ${run.coins || 0}</span><span title="Rerolls left">🎲 ${run.rerolls}</span><span title="Star Tokens earned this run">★ ${run.tokens}</span></div>
+        <div class="rg-stats">${hearts()}<span title="Coins (spend them at special stages)">${ico("coin")} ${run.coins || 0}</span><span title="Rerolls left">${ico("dice")} ${run.rerolls}</span><span title="Star Tokens earned this run">★ ${run.tokens}</span></div>
       </div>
       ${run.notice ? `<p class="rg-notice">${escapeHtml(run.notice)}</p>` : ""}
       <div class="rg-main">
@@ -459,13 +459,13 @@ const Rogue = (() => {
           <div class="rg-loadout">
             <div><b>Ultimate:</b> ${escapeHtml(ultName)}</div>
             <div><b>Training:</b> ${run.training.length ? run.training.map(chip).join("") : '<span class="muted">none</span>'}</div>
-            ${run.curses.length ? `<div><b>Curses:</b> ${run.curses.map((id) => chip(id) + ((run.purified || []).includes(id) ? "<span class=\"small\" title=\"Purified: no drawback\">✨</span>" : "")).join("")}</div>` : ""}
+            ${run.curses.length ? `<div><b>Curses:</b> ${run.curses.map((id) => chip(id) + ((run.purified || []).includes(id) ? `<span title="Purified: no drawback">${ico("sparkle")}</span>` : "")).join("")}</div>` : ""}
             <div><b>Bag (${run.bag.length}/${ROGUE.bagSize}):</b> ${run.bag.length ? run.bag.map(chip).join("") : '<span class="muted">empty</span>'}</div>
           </div>
         </div>
         ${!o ? `<div class="panel rg-opp rg-special-panel">
           <h2>✦ Special stage</h2>
-          <div class="rg-sp-big">${sp ? sp.icon : "✦"}</div>
+          <div class="rg-sp-big">${sp ? ico(sp.icon, "huge") : "✦"}</div>
           <h2>${sp ? escapeHtml(sp.name) : ""}</h2>
           <p>${sp ? escapeHtml(sp.text) : ""}</p>
           <button id="rgEnter" class="btn primary big-btn">Enter</button>
@@ -507,7 +507,7 @@ const Rogue = (() => {
 
   // ---------------- modals ----------------
   function showModal(title, sub, body, buttons) {
-    $("rmTitle").textContent = title;
+    $("rmTitle").innerHTML = title;
     $("rmSub").innerHTML = sub || "";
     $("rmBody").innerHTML = body;
     const bx = $("rmButtons");
@@ -515,7 +515,7 @@ const Rogue = (() => {
     (buttons || []).forEach((b) => {
       const el = document.createElement("button");
       el.className = "btn " + (b.primary ? "primary" : "secondary");
-      el.textContent = b.label;
+      el.innerHTML = b.label;
       if (b.disabled) el.disabled = true;
       el.addEventListener("click", () => { Sound.play("click"); b.fn(); });
       bx.appendChild(el);
@@ -559,7 +559,7 @@ const Rogue = (() => {
       `<div class="rm-cards">${run.offers.map((id) => { const p = rogueCard(id); return cardHTML(id, p.kind === "item" && !p.instant && full ? "off" : ""); }).join("")}</div>
        ${full ? '<p class="small muted">Your bag is full: use items in matches to make room.</p>' : ""}`,
       [
-        { label: `🎲 Reroll (${run.rerolls} left)`, disabled: run.rerolls <= 0, fn: () => { run.rerolls--; run.offers = rollCards(run.boosted); save(); Sound.play("swing"); render(); } },
+        { label: `${ico("dice")} Reroll (${run.rerolls} left)`, disabled: run.rerolls <= 0, fn: () => { run.rerolls--; run.offers = rollCards(run.boosted); save(); Sound.play("swing"); render(); } },
         { label: "Skip", fn: () => { advance(); } },
       ]);
     $("rmBody").querySelectorAll(".rg-card").forEach((el, i) => {
@@ -650,7 +650,7 @@ const Rogue = (() => {
     run.coins -= n;
     return true;
   }
-  const coinTag = (n) => `<span class="rg-price${(run.coins || 0) < n ? " poor" : ""}">🪙 ${n}</span>`;
+  const coinTag = (n) => `<span class="rg-price${(run.coins || 0) < n ? " poor" : ""}">${ico("coin")} ${n}</span>`;
   const leaveBtn = { label: "Leave ▸", primary: true, fn: leaveSpecial };
   // a random skill of this rank that this Star can hold (not one it has)
   function randomSkill(rank, id, have) {
@@ -663,8 +663,8 @@ const Rogue = (() => {
     const sp = run.special;
     if (!sp) return;
     const info = ROGUE.specials[sp.type];
-    const title = `${info.icon} ${info.name}`;
-    const sub = `${escapeHtml(info.text)} · You have <b>🪙 ${run.coins || 0}</b> Coins.`;
+    const title = `${ico(info.icon)} ${escapeHtml(info.name)}`;
+    const sub = `${escapeHtml(info.text)} · You have <b>${ico("coin")} ${run.coins || 0}</b> Coins.`;
     const body = $("rmBody");
     const starsOf = (cls = () => "") => `<div class="rm-stars">${POS.map((p) => memberCard(p, cls(p))).join("")}</div>`;
     const wire = (fn) => body.querySelectorAll(".rg-star").forEach((el) => {
@@ -676,7 +676,7 @@ const Rogue = (() => {
 
     if (sp.type === "shop") {
       showModal(title, sub, `<div class="rm-cards shop">${sp.offers.map((id, i) => `<div class="rg-shop-item">${cardHTML(id, sp.sold.includes(i) ? "off sold" : "")}${sp.sold.includes(i) ? '<span class="rg-price">Sold</span>' : coinTag(ROGUE.cardPrice[rogueCard(id).rank])}</div>`).join("")}</div>`,
-        [{ label: `🔄 New stock (🪙 ${ROGUE.shopReroll})`, fn: () => { if (pay(ROGUE.shopReroll)) { sp.offers = rollCards(false, 4); sp.sold = []; again(); } } }, leaveBtn]);
+        [{ label: `${ico("refresh")} New stock (${ico("coin")} ${ROGUE.shopReroll})`, fn: () => { if (pay(ROGUE.shopReroll)) { sp.offers = rollCards(false, 4); sp.sold = []; again(); } } }, leaveBtn]);
       body.querySelectorAll(".rg-card").forEach((el, i) => {
         if (sp.sold.includes(i)) return;
         const id = sp.offers[i], k = rogueCard(id), price = ROGUE.cardPrice[k.rank];
@@ -742,7 +742,7 @@ const Rogue = (() => {
     } else if (sp.type === "chaos") {
       if (sp.used) { showModal(title, "The shrine falls silent.", '<p>Your whole team has been rerolled. Good luck!</p>', [leaveBtn]); return; }
       showModal(title, sub, `<p>Every Skill on every Star, and every Training card (except Playbooks), becomes a random card of the same rank. Curses and items stay.</p>`,
-        [{ label: "🌀 Reroll everything", fn: () => {
+        [{ label: `${ico("chaos")} Reroll everything`, fn: () => {
           POS.forEach((p) => { const m = run.team[p], out = []; m.skills.forEach((id) => { const k = randomSkill(rogueCard(id).rank, m.id, out); out.push(k || id); }); m.skills = out; });
           run.training = run.training.map((id) => {
             const k = rogueCard(id);
@@ -764,7 +764,7 @@ const Rogue = (() => {
       body.querySelectorAll(".rg-x").forEach((el) => el.addEventListener("click", () => { sp.moving = { p: +el.dataset.p, i: +el.dataset.i }; again(); }));
     } else if (sp.type === "chest") {
       if (!sp.card) {
-        showModal(title, sub, '<div class="rg-sp-big">🎁</div>', [{ label: "Open it!", primary: true, fn: () => {
+        showModal(title, sub, '<div class="rg-sp-big">${ico("gift", "huge")}</div>', [{ label: "Open it!", primary: true, fn: () => {
           const cursed = Math.random() < 0.25 && ROGUE.curses.some(allowed);
           sp.card = cursed ? rnd(ROGUE.curses.filter(allowed)).id : rollCards(false, 1, ["skill", "training", "item"])[0];
           Sound.play(cursed ? "shank" : "perfect"); again();
@@ -790,8 +790,8 @@ const Rogue = (() => {
         });
       });
     } else if (sp.type === "spring") {
-      showModal(title, sub, `<div class="rg-sp-big">⛲</div><p>Lives: ${hearts()}</p>`, [
-        { label: `Drink (🪙 ${ROGUE.springPrice} for +1 life)`, disabled: sp.used || run.lives >= ROGUE.maxLives, fn: () => {
+      showModal(title, sub, `<div class="rg-sp-big">${ico("fountain", "huge")}</div><p>Lives: ${hearts()}</p>`, [
+        { label: `Drink (${ico("coin")} ${ROGUE.springPrice} for +1 life)`, disabled: sp.used || run.lives >= ROGUE.maxLives, fn: () => {
           if (!pay(ROGUE.springPrice)) return;
           run.lives = Math.min(ROGUE.maxLives, run.lives + 1); sp.used = true; Sound.play("ult"); toast("+1 life!"); again();
         } }, leaveBtn]);
@@ -804,7 +804,7 @@ const Rogue = (() => {
     const on = M && M.mode === "rogue" && run;
     b.classList.toggle("hidden", !on);
     if (!on) { $("bagPop").classList.add("hidden"); return; }
-    b.textContent = `🎒 Bag (${run.bag.length})`;
+    b.innerHTML = `${ico("bag")} Bag (${run.bag.length})`;
   }
   function renderBagPop() {
     const pop = $("bagPop");

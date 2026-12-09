@@ -926,3 +926,8 @@ select { background: var(--panel-2); color: var(--text); border: 1px solid #ffff
 .rg-x:hover { border-color: #ff6a6a; }
 .rg-card.sold { filter: grayscale(1); }
 @media (max-width: 860px) { .rm-cards.shop { grid-template-columns: repeat(2, 1fr); } }
+/* pixel-art icons that replace emojis (tools/make_icons.py) */
+img.px-ico { display: inline-block; height: 1.15em !important; width: auto !important; vertical-align: -0.2em; image-rendering: pixelated; object-fit: contain; margin: 0; }
+img.px-ico.big { height: 2em !important; vertical-align: middle; }
+img.px-ico.huge { height: 4.5rem !important; }
+.stop-crown img.px-ico { height: 26px !important; }

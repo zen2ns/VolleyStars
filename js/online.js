@@ -415,7 +415,7 @@ const Online = (() => {
     const end = Date.now() + TURN_SECONDS * 1000;
     const tick = () => {
       const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-      el.textContent = `⏱ ${left}`;
+      el.innerHTML = `${ico("timer")} ${left}`;
       el.classList.toggle("low", left <= 10);
       if (left <= 0) { stopTimer(); onTimeout(); }
     };
@@ -429,7 +429,7 @@ const Online = (() => {
   function matchOver(won, a, b) {
     phase = "over";
     stopTimer();
-    $("endTitle").textContent = won ? "You win! 🏐" : `${opp.name} wins!`;
+    $("endTitle").innerHTML = won ? `You win! ${ico("ball")}` : `${escapeHtml(opp.name)} wins!`;
     $("endScore").textContent = `Final score: ${a} – ${b}`;
     $("playAgain").textContent = "Rematch";
     $("endSecond").textContent = "Leave";
@@ -594,7 +594,7 @@ const Online = (() => {
       const tick = () => {
         if (!d || d.round !== r || !iPick()) { clearInterval(dTimer); return; }
         const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-        $("odraftTimer").textContent = `⏱ ${left}`;
+        $("odraftTimer").innerHTML = `${ico("timer")} ${left}`;
         $("odraftTimer").classList.toggle("low", left <= 10);
         if (left <= 0) { clearInterval(dTimer); const o = optionsFor(r); choose(o[Math.floor(Math.random() * o.length)]); }
       };
