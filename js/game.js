@@ -1289,7 +1289,7 @@ function clearRallyFx() {
 // Big, satisfying hit landing: a pixel explosion that matches the ball's ability,
 // drawn bigger (chunkier) and with more shake the more power and momentum there is.
 const BOOM_OF = { fire: "fire", flame: "fire", shadow: "shadow", toxic: "toxic", tidal: "tidal", seed: "seed", lantern: "lantern", volt: "volt" };
-const WAVE_COLOR = { fire: "#ff6a00", flame: "#ffb020", shadow: "#b14dff", toxic: "#7dff5a", tidal: "#4fc3ff", seed: "#5fd35f", lantern: "#ff8c1a", spark: "#ffd65c", volt: "#4fc3ff" };
+const WAVE_COLOR = { fire: "#ff6a00", flame: "#ffb020", shadow: "#b14dff", toxic: "#7dff5a", tidal: "#4fc3ff", seed: "#5fd35f", lantern: "#ff8c1a", spark: "#ffd65c", volt: "#ffd65c" };
 function spikeImpact(pt, power, level, nuke = false) {
   // Big explosions only for genuinely huge spikes (about one every three rallies)
   const tier = nuke || power >= CONFIG.bigBoomPower ? 3 : power >= CONFIG.boomPower ? 2 : power >= 80 ? 1 : 0;

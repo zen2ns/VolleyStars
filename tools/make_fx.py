@@ -248,34 +248,278 @@ def small_flame(pal, w=14, h=20, frames=6):
         sh.paste(im, (f * w, 0))
     return sh
 
+
+# ---------------------------------------------------------------- water: a swirling current around the ball
+WATER = ["#082a6a", "#1450c8", "#2f8cff", "#7fd0ff", "#eaf8ff"]
+def put(px, size, x, y, col):
+    x, y = int(round(x)), int(round(y))
+    if 0 <= x < size and 0 <= y < size: px[x, y] = col
+def water_ring(size, length, frames=8, rb=11.5, seed=1):
+    rnd = random.Random(seed)
+    sh = sheet(frames, size)
+    c = (size - 1) / 2
+    T = 2.5 + length * 0.75                       # how thick the water band is
+    drops = [(rnd.uniform(0, 2 * math.pi), rnd.uniform(0, 1)) for _ in range(5 + int(length))]
+    for f in range(frames):
+        ph = 2 * math.pi * f / frames
+        im = Image.new("RGBA", (size, size)); px = im.load()
+        for y in range(size):
+            for x in range(size):
+                dx, dy = x - c, y - c
+                r = math.hypot(dx, dy)
+                if r < rb - 1: continue
+                th = math.atan2(dy, dx)
+                rout = rb + T * (0.78 + 0.16 * math.sin(4 * th - ph) + 0.08 * math.sin(7 * th + 2 * ph))
+                if r > rout: continue
+                depth = (r - (rb - 1)) / max(1, rout - (rb - 1))          # 0 inner .. 1 outer edge
+                flow = math.sin(3 * th - 2 * ph + depth * 3.2)            # spiralling currents
+                lit = -(dx + dy) / (r + 0.01) * 0.5                        # light from the top-left
+                v = 0.45 + 0.25 * flow + 0.25 * lit - 0.2 * depth
+                idx = 0 if v < 0.2 else 1 if v < 0.45 else 2 if v < 0.7 else 3
+                if depth > 0.82: idx = max(idx, 3) if flow > 0.3 else 1   # bright crest on the swell, darker trough
+                if flow > 0.86 and depth > 0.35: idx = 4                  # foam streaks
+                px[x, y] = rgb(WATER[idx])
+        # droplets flung off the spin
+        for i, (a, off) in enumerate(drops):
+            t = (f / frames + off) % 1
+            ang = a + ph * 0.5 + t * 0.8
+            rr = rb + T + 1 + t * (length * 1.6 + 4)
+            dx, dy = math.cos(ang) * rr, math.sin(ang) * rr + t * t * 4
+            if t < 0.8:
+                put(px, size, c + dx, c + dy, rgb(WATER[4]))
+                put(px, size, c + dx + 1, c + dy, rgb(WATER[3]))
+                put(px, size, c + dx, c + dy + 1, rgb(WATER[2]))
+        sh.paste(im, (f * size, 0))
+    return sh
+
+# ---------------------------------------------------------------- electricity: crackling bolts
+VOLT = ["#1a2a9a", "#3f7bff", "#8fe0ff", "#fff27a", "#ffffff"]
+def bolt(px, size, x, y, ang, length, rnd, fork=True, width=1):
+    pts = [(x, y)]
+    step = 1.6
+    n = max(2, int(length / step))
+    for i in range(n):
+        ang += rnd.uniform(-0.6, 0.6)
+        x += math.cos(ang) * step; y += math.sin(ang) * step
+        pts.append((x, y))
+        if fork and i == n // 2 and rnd.random() < 0.6:
+            bolt(px, size, x, y, ang + rnd.choice((-0.9, 0.9)), length * 0.45, rnd, fork=False)
+    # fill in the path pixel by pixel so the bolt is one solid line
+    line = []
+    for k in range(len(pts) - 1):
+        (ax, ay), (bx, by) = pts[k], pts[k + 1]
+        m = max(1, int(max(abs(bx - ax), abs(by - ay)) * 2))
+        for j in range(m): line.append((ax + (bx - ax) * j / m, ay + (by - ay) * j / m, k))
+    for bx, by, k in line:                                   # blue glow round a white-hot core
+        for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            xx, yy = int(round(bx + ox)), int(round(by + oy))
+            if 0 <= xx < size and 0 <= yy < size and px[xx, yy][3] == 0: px[xx, yy] = rgb(VOLT[1 if k > n * 0.7 else 2])
+    for bx, by, k in line:
+        put(px, size, bx, by, rgb(VOLT[4] if k < n * 0.6 else VOLT[3]))
+        if width > 1: put(px, size, bx + 1, by, rgb(VOLT[4]))
+def volt_ring(size, length, frames=8, rb=11.5, seed=1):
+    sh = sheet(frames, size)
+    c = (size - 1) / 2
+    nb = 2 + int(length / 2.5)
+    for f in range(frames):
+        rnd = random.Random(seed * 100 + f)
+        im = Image.new("RGBA", (size, size)); px = im.load()
+        # a thin crackling halo hugging the ball
+        for y in range(size):
+            for x in range(size):
+                r = math.hypot(x - c, y - c)
+                if rb - 0.5 <= r <= rb + 1.6:
+                    th = math.atan2(y - c, x - c)
+                    w = math.sin(9 * th + f * 2.1) + math.sin(13 * th - f * 1.3)
+                    if w > -0.6: px[x, y] = rgb(VOLT[2] if w > 0.8 else VOLT[1])
+        for b in range(nb):                                  # bolts jumping off it, new ones every frame
+            a = rnd.uniform(0, 2 * math.pi)
+            bolt(px, size, c + math.cos(a) * (rb + 1), c + math.sin(a) * (rb + 1), a, rnd.uniform(0.9, 1.6) * (length + 3), rnd, fork=length > 4)
+        for _ in range(3):                                   # loose sparks
+            a = rnd.uniform(0, 2 * math.pi); rr = rb + rnd.uniform(2, length + 6)
+            put(px, size, c + math.cos(a) * rr, c + math.sin(a) * rr, rgb(VOLT[3]))
+        sh.paste(im, (f * size, 0))
+    return sh
+
+def volt_boom(size=64, frames=10, seed=29, scale=1.0):
+    sh = sheet(frames, size)
+    c = (size - 1) / 2
+    core = [3, 7, 9, 8, 6, 4, 2, 0, 0, 0]
+    reach = [0, 12, 20, 26, 28, 24, 18, 0, 0, 0]
+    for f in range(frames):
+        rnd = random.Random(seed * 37 + f)
+        im = Image.new("RGBA", (size, size)); px = im.load()
+        R = core[f] * scale
+        if R > 0:
+            for y in range(size):
+                for x in range(size):
+                    d = math.hypot(x - c, y - c)
+                    if d <= R: px[x, y] = rgb(VOLT[4] if d < R * 0.5 else VOLT[3] if d < R * 0.8 else VOLT[2])
+        L = reach[f] * scale
+        if L > 0:
+            for b in range(8):
+                a = b * math.pi / 4 + rnd.uniform(-0.35, 0.35)
+                bolt(px, size, c + math.cos(a) * R * 0.8, c + math.sin(a) * R * 0.8, a, L * rnd.uniform(0.7, 1.0), rnd, fork=True, width=2 if f < 3 and scale >= 1 else 1)
+        if f >= 3:                                            # sparks scattering as it fades
+            for k in range(14):
+                a = k * 2 * math.pi / 14 + seed
+                rr = (8 + (f - 3) * 4.5) * scale * (0.8 + 0.4 * ((k * 7) % 5) / 5)
+                if f < frames - 1:
+                    put(px, size, c + math.cos(a) * rr, c + math.sin(a) * rr + (f - 3) * 0.8, rgb(VOLT[3] if f < 7 else VOLT[2]))
+        sh.paste(im, (f * size, 0))
+    return sh
+
+# ---------------------------------------------------------------- water: a crown splash
+def crown_splash(size=64, frames=10, seed=5, scale=1.0):
+    """A crown splash seen from the side: a ring wall of water flaring up and out with spiky
+    foam tips, then a jet shooting up the middle, droplets everywhere and ripples on the floor."""
+    rnd = random.Random(seed)
+    sh = sheet(frames, size)
+    c = (size - 1) / 2
+    base = c + 16 * scale
+    spikes = [(k * 2 * math.pi / 9 + rnd.uniform(-0.2, 0.2), rnd.uniform(0.6, 1.0)) for k in range(9)]
+    drops = [(rnd.uniform(-1, 1), rnd.uniform(1.8, 3.4), rnd.choice((1, 2))) for _ in range(16)]
+    def seg(px, x0, y0, x1, y1, cols, th=1):
+        m = max(1, int(max(abs(x1 - x0), abs(y1 - y0)) * 2))
+        for j in range(m + 1):
+            f_ = j / m
+            col = cols[min(len(cols) - 1, int(f_ * len(cols)))]
+            for o in range(th): put(px, size, x0 + (x1 - x0) * f_ + o, y0 + (y1 - y0) * f_, rgb(col))
+    for f in range(frames):
+        im = Image.new("RGBA", (size, size)); px = im.load()
+        t = f / (frames - 1)
+        H = 18 * scale * math.sin(math.pi * min(1, t * 1.5))       # rim height
+        Rb = (5 + 10 * t) * scale                                   # wall foot radius
+        Rr = (8 + 16 * t) * scale                                   # rim radius (flares out)
+        if H > 1:
+            # walls: back half first (darker), then the front half over it (lighter)
+            for front in (False, True):
+                for k in range(160):
+                    a = 2 * math.pi * k / 160
+                    if (math.sin(a) > 0) != front: continue
+                    spk = 0
+                    for sa, sl in spikes:
+                        d = abs((a - sa + math.pi) % (2 * math.pi) - math.pi)
+                        if d < 0.22: spk = max(spk, (1 - d / 0.22) * sl * 6 * scale * min(1, t * 2.5))
+                    x0, y0 = c + math.cos(a) * Rb, base + math.sin(a) * Rb * 0.3
+                    x1, y1 = c + math.cos(a) * Rr, base - H + math.sin(a) * Rr * 0.3 - spk
+                    lit = -math.cos(a) * 0.5
+                    cols = ([WATER[1], WATER[2], WATER[3]] if front else [WATER[0], WATER[1], WATER[2]])
+                    if lit > 0.2 and front: cols = [WATER[2], WATER[3], WATER[3]]
+                    seg(px, x0, y0, x1, y1, cols + [WATER[4]])
+        # the jet: a column of water that shoots up the middle once the crown falls back
+        if 0.35 < t < 0.95:
+            jt = (t - 0.35) / 0.6
+            jh = 24 * scale * math.sin(math.pi * jt)
+            jw = max(1, int(2 * scale))
+            cx0 = int(c)
+            for y in range(int(base - jh), int(base)):
+                for o in range(-jw, jw + 1):
+                    px[cx0 + o, y] = rgb(WATER[4] if o == -jw else WATER[3] if o <= 0 else WATER[2])
+            top = int(base - jh) - 3
+            for o in range(-jw - 1, jw + 2):                       # a fat drop on top
+                for oy in range(0, 3):
+                    if 0 <= top + oy < size: px[cx0 + o, top + oy] = rgb(WATER[4] if o < 0 and oy == 0 else WATER[3])
+        # ripple rings spreading on the floor
+        for delay in (0.0, 0.3):
+            tt = t - delay
+            if tt <= 0 or tt > 0.95: continue
+            rr = (6 + 24 * tt) * scale
+            for x in range(size):
+                for y in range(size):
+                    e = ((x - c) / rr) ** 2 + ((y - base) / (rr * 0.3)) ** 2
+                    if 0.78 <= e <= 1.0 and px[x, y][3] == 0: px[x, y] = rgb(WATER[3 if tt < 0.5 else 2])
+        # chunky droplets arcing out
+        for vx, vy, sz in drops:
+            tt = t * 3
+            dxp = c + vx * 20 * scale * tt
+            dyp = base - 10 * scale - (vy * 9 * tt - 4.5 * tt * tt) * scale
+            if 0 < f < frames - 1 and dyp <= base:
+                for ox in range(sz + 1):
+                    for oy in range(sz + 1):
+                        put(px, size, dxp + ox, dyp + oy, rgb(WATER[4] if ox + oy == 0 else WATER[2] if ox + oy < sz + 1 else WATER[1]))
+        sh.paste(im, (f * size, 0))
+    return sh
+
+# ---------------------------------------------------------------- little status badges: a water drop, a spark
+def small_drop(w=14, h=20, frames=6):
+    sh = Image.new("RGBA", (w * frames, h))
+    cx = (w - 1) / 2
+    for f in range(frames):
+        im = Image.new("RGBA", (w, h)); px = im.load()
+        bob = round(1.5 * math.sin(2 * math.pi * f / frames))
+        for y in range(h):
+            for x in range(w):
+                yy = y - 3 - bob
+                if yy < 0: continue
+                # teardrop: a point on top, round below
+                r = 5.2
+                cy = 10
+                if yy < cy: half = r * (yy / cy) ** 1.2
+                else: half = math.sqrt(max(0, r * r - (yy - cy) ** 2))
+                dx = x - cx
+                if abs(dx) > half: continue
+                v = 0.55 - dx / 10 - (yy - 8) / 22
+                idx = 3 if v > 0.75 else 2 if v > 0.45 else 1
+                px[x, y] = rgb(WATER[idx])
+        put(px, w, cx - 2, 10 + bob, rgb(WATER[4])); put(px, w, cx - 2, 11 + bob, rgb(WATER[4]))
+        sh.paste(im, (f * w, 0))
+    return sh
+def small_spark(w=14, h=20, frames=6):
+    sh = Image.new("RGBA", (w * frames, h))
+    for f in range(frames):
+        rnd = random.Random(500 + f)
+        im = Image.new("RGBA", (w, h)); px = im.load()
+        # a zig-zag bolt that re-strikes every frame
+        x, y = w / 2 + rnd.uniform(-2, 2), 1
+        pts = []
+        while y < h - 2:
+            pts.append((x, y))
+            x += rnd.choice((-2, 2)) * 0.8; y += 2.2
+        for bx, by in pts:
+            for ox, oy in ((1, 0), (-1, 0)): put(px, w, bx + ox, by, rgb(VOLT[1]))
+        for k in range(len(pts) - 1):
+            (ax, ay), (bx, by) = pts[k], pts[k + 1]
+            for s_ in range(4):
+                put(px, w, ax + (bx - ax) * s_ / 4, ay + (by - ay) * s_ / 4, rgb(VOLT[4] if f % 2 == 0 else VOLT[3]))
+        sh.paste(im, (f * w, 0))
+    return sh
+
 def save(img, name): img.save(os.path.join(OUT, name + ".png"))
 
 if __name__ == "__main__":
     # flame rings: one per ability color, 3 sizes (momentum tiers)
-    for name in ["fire", "hot", "shadow", "tidal", "toxic", "seed", "lantern", "ice", "volt"]:
+    for name in ["fire", "hot", "shadow", "toxic", "seed", "lantern", "ice"]:
         for tier, (size, length) in enumerate([(48, 3.2), (60, 6.0), (72, 8.6)], start=1):
             save(flame_ring(PAL[name], size, length, seed=tier), f"ring_{name}_{tier}")
+    # water swirls and crackling electricity instead of blue flames
+    for tier, (size, length) in enumerate([(48, 3.2), (60, 6.0), (72, 8.6)], start=1):
+        save(water_ring(size, length, seed=tier), f"ring_tidal_{tier}")
+        save(volt_ring(size, length, seed=tier), f"ring_volt_{tier}")
     # big impacts
     save(burst(PAL["fire"], smoke="gray"), "boom_fire")
     save(burst(PAL["shadow"], smoke="purple", seed=7), "boom_shadow")
     save(burst(PAL["toxic"], smoke="purple", ember_pal=PAL["toxic"], seed=11), "boom_toxic")
     save(burst(PAL["seed"], smoke=None, seed=13, n_embers=24), "boom_seed")
     save(burst(PAL["lantern"], smoke="purple", ember_pal=PAL["shadow"], seed=17), "boom_lantern")
-    save(splash(), "boom_tidal")
+    save(crown_splash(), "boom_tidal")
     save(burst(PAL["ice"], smoke=None, ember_pal=PAL["ice"], seed=23, n_embers=22), "boom_ice")
-    save(burst(PAL["volt"], smoke=None, ember_pal=PAL["volt"], seed=29, n_embers=26), "boom_volt")
+    save(volt_boom(), "boom_volt")
     save(sparkle(), "sparkle")
     # small bursts for ability activations, digs and blocks (32px)
     for name, pal, smk in [("fire", "fire", "gray"), ("shadow", "shadow", "purple"), ("toxic", "toxic", "purple"),
                            ("seed", "seed", None), ("lantern", "lantern", None), ("ghost", "shadow", None),
-                           ("dust", "dust", "dust"), ("gold", "gold", None), ("ice", "ice", None), ("volt", "volt", None)]:
+                           ("dust", "dust", "dust"), ("gold", "gold", None), ("ice", "ice", None)]:
         save(burst(PAL[pal], size=32, scale=0.5, smoke=smk, n_embers=8, n_puffs=4, seed=21), f"puff_{name}")
-    save(splash(size=32, scale=0.5), "puff_tidal")
+    save(crown_splash(size=32, scale=0.5), "puff_tidal")
+    save(volt_boom(size=32, scale=0.5), "puff_volt")
     # floor shockwaves
     for name, col in [("white", "#ffffff"), ("gold", "#ffcc33"), ("orange", "#ff7a1a"), ("purple", "#b14dff"),
                       ("blue", "#4fc3ff"), ("green", "#5fd35f"), ("toxic", "#9dff5a")]:
         save(wave(col), f"wave_{name}")
     save(shield(), "shield")
-    for name in ["fire", "shadow", "tidal", "toxic", "seed", "lantern", "gold", "ice", "volt"]:
+    for name in ["fire", "shadow", "toxic", "seed", "lantern", "gold", "ice"]:
         save(small_flame(PAL[name]), f"flame_{name}")
+    save(small_drop(), "flame_tidal")
+    save(small_spark(), "flame_volt")
     print("done", len(os.listdir(OUT)), "files")
