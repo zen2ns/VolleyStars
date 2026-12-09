@@ -157,12 +157,19 @@ Rules.rotate = (team) => {
 };
 
 Rules.has = (c, cls) => c.classes.includes(cls);
-// Poison / Burn a creature (Thick Hide is immune). Returns true if it stuck.
-Rules.afflict = (c, kind, rallies = 3) => {
-  if (c.immune) return false; // Roguelike: Iron Will
+// Poison / Burn / Chill / Shock a creature (Thick Hide is immune to all but Chill). Returns true if it stuck.
+// src / srcC: the team and Star causing it (Roguelike powerups can make it last longer and set off other effects)
+Rules.STATUSES = ["burn", "poison", "chill", "shock"];
+Rules.afflict = (c, kind, rallies = 3, src = null, srcC = null) => {
+  if (c.immune || (c.immuneTo && c.immuneTo.includes(kind))) return false; // Roguelike: Iron Will, Fireproof...
   if (c.passive.id === "thickHide" && kind !== "chill") return false;
   if (c.passive.id === "warmFeathers" && kind === "chill") return false; // Flarrow can't be Chilled
+  if (src) rallies += Rules.rgAdd(src, srcC, "statusLen", { kind });
+  if (c._team) rallies -= Rules.rgAdd(c._team, c, "resist", { kind });
+  rallies = Math.max(1, rallies);
+  const fresh = !(c[kind] > 0);
   c[kind] = Math.max(c[kind] || 0, rallies); // a shorter one never cuts a longer one short
+  if (Rules.onAfflict) Rules.onAfflict(c, kind, src, srcC, fresh);
   return true;
 };
 Rules.isAfflicted = (c) => c.poison > 0 || c.burn > 0;
@@ -179,6 +186,7 @@ Rules.makeInstance = (base, lookIndex = 0) => ({
   poison: 0,        // Poisoned: rallies left of digging/passing worse
   burn: 0,          // Burned: same effect as poison, from lava abilities
   chill: 0,         // Chilled: spikes 20% weaker (ice abilities)
+  shock: 0,         // Shocked: blocks much worse and its ability doesn't recharge (Roguelike powerups)
   recovering: false,// blocked and is getting back into position: can't play the next possession
 });
 
@@ -202,8 +210,14 @@ function rgMatch(team, c, w, ctx) {
   if (w.clutch && !team.gamePoint) return false;
   if (w.dug && !(team.buffs && team.buffs.dug)) return false;
   if (w.first && c && c.spikes > 0) return false;
+  const hasSt = (x, st) => !!x && (st === "any" ? Rules.STATUSES.some((k) => x[k] > 0) : x[st] > 0);
+  if (w.foeSt && !hasSt(ctx.foe, w.foeSt)) return false;   // the Star on the other side has this status
+  if (w.selfSt && !hasSt(c, w.selfSt)) return false;       // this Star has this status
+  if (w.st && !(Array.isArray(w.st) ? w.st.includes(ctx.kind) : ctx.kind === w.st)) return false; // which status (procs)
+  if (w.min && !(ctx.q >= w.min)) return false;            // pass / set quality at least this
   return true;
 }
+Rules.rgMatch = (team, c, w, ctx = {}) => rgMatch(team, c, w, ctx);
 Rules.rgAdd = (team, c, h, ctx = {}) => {
   let sum = 0;
   const one = (list) => {
@@ -236,12 +250,13 @@ Rules.availablePos = (team, pos) => {
 Rules.endRally = (team) => {
   Rules.POSITIONS.forEach((p) => {
     const c = team.at[p];
-    if (c.cooldown > 0) c.cooldown--;
+    if (c.cooldown > 0 && !(c.shock > 0)) c.cooldown--; // Shocked: the ability doesn't recharge
     if (c.winded > 0) c.winded--;
     if (c.read > 0) c.read--;
     if (c.poison > 0) c.poison--;
     if (c.burn > 0) c.burn--;
     if (c.chill > 0) c.chill--;
+    if (c.shock > 0) c.shock--;
     c.buffOn = false;
   });
   team.buffs = {};
@@ -255,7 +270,7 @@ Rules.endRally = (team) => {
 // When an active can be pressed. ctx = { holderPos, touch, canSpike, serve }
 Rules.abilityReady = (team, pos, ctx) => {
   const c = team.at[pos];
-  if (c.cooldown > 0) return false;
+  if (c.cooldown > 0 || c.shock > 0) return false;
   const holding = ctx.holderPos === pos && !ctx.serve;
   switch (c.active.id) {
     case "fireball":
@@ -358,7 +373,7 @@ Rules.digBoostReady = (team, pos, ctx) => {
   if (!ctx || !ctx.justDug || ctx.touch !== 1) return false;
   const c = team.at[pos];
   const b = Rules.DIG_BOOST[c.active.id];
-  return !!b && c.cooldown <= 0 && !team.buffs[c.active.id] && (!b.personal || ctx.holderPos === pos);
+  return !!b && c.cooldown <= 0 && !(c.shock > 0) && !team.buffs[c.active.id] && (!b.personal || ctx.holderPos === pos);
 };
 // Applies the ability and returns the upgraded dig quality
 Rules.digBoost = (team, pos, q) => {
@@ -414,7 +429,7 @@ function receiveSkill(team, pos, kind) {
   if (c.passive.id === "slippery" && kind !== "spike") skill *= 1.1;
   const adapting = kind === "spike" && c.read > 0;
   if (adapting) skill *= 1 + CONFIG.adaptPerLevel * c.read;
-  skill *= Rules.rgMul(team, c, "receive", { pos, kind });
+  skill *= Rules.rgMul(team, c, "receive", { pos, kind, foe: rcvFoe });
   const cls = Rules.has(c, "receiver") ? CONFIG.classBonus : CONFIG.classPenalty;
   return { skill: skill * cls, spread: STEADY.includes(c.passive.id) ? 10 : 20, rooted, adapting };
 }
@@ -431,8 +446,11 @@ Rules.shakeLevel = (power, attacker) => {
   if (attacker && attacker.passive.id === "tremor") lvl = Math.min(3, lvl + 1);
   return lvl;
 };
+let rcvFoe = null; // who hit the ball being received (Roguelike powerups look at their statuses)
 Rules.receive = (team, pos, power, kind, aimMult = 1, attacker = null) => {
+  rcvFoe = attacker;
   const r = receiveBall(team, pos, power, kind, aimMult);
+  rcvFoe = null;
   // digging a spike (without an ability doing it perfectly) leaves the team shaken this possession
   team.buffs.shaken = kind === "spike" && !r.error && !r.ability ? Rules.shakeLevel(power, attacker) : 0;
   r.shaken = team.buffs.shaken;
@@ -648,7 +666,8 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power) => {
     if (spiker.passive.id === "menacing") chance *= 0.65;
     if (spiker.passive.id === "longNeck") chance *= CONFIG.longNeck;
     if (!Rules.isFront(fromPos)) chance *= 0.8;
-    chance *= Rules.rgMul(def, b, "block", { pos: bp }) * Rules.rgMul(atk, spiker, "blockVs", { pos: fromPos });
+    chance *= Rules.rgMul(def, b, "block", { pos: bp, foe: spiker }) * Rules.rgMul(atk, spiker, "blockVs", { pos: fromPos });
+    if (b.shock > 0) chance *= 0.5; // Shocked: can't get the hands up in time
     chance *= Rules.isFront(targetPos) ? 1.1 : 0.9;
     if (fortress) chance = Math.max(chance * 1.25, 0.55);
     if (atk.nuke) chance *= 0.5;
@@ -684,6 +703,9 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0) =>
   if (c.passive.id === "heatingUp" && c.spikes > 0) passives.push("Heating Up");
   let power = Rules.spikeBasePower(atk, fromPos, inQ, combo, special) + Rules.rand(0, 12);
   power *= CONFIG.timing[timing].power;
+  // Roguelike: spikes aimed at a Star with a status (Predator, Shatter...), and Counterpunch-style "next spike" boosts
+  power *= Rules.rgMul(atk, c, "spikeVs", { pos: fromPos, foe: def.at[targetPos] });
+  if (atk.buffs.rgNext) { power *= 1 + atk.buffs.rgNext; atk.buffs.rgNext = 0; passives.push("Counterpunch!"); }
   // the defending team's ice
   let chillAttacker = false;
   if (def.buffs.coldSnap) { power *= 0.8; def.buffs.coldSnap = false; passives.push("Cold Snap!"); }
@@ -851,7 +873,7 @@ Rules.useUlt = (team) => {
   const opp = team.opp;
   if (team.ult === "blizzard" && opp) Rules.POSITIONS.forEach((p) => Rules.afflict(opp.at[p], "chill", 3));
   if (team.ult === "toxicCloud" && opp) Rules.POSITIONS.forEach((p) => Rules.afflict(opp.at[p], "poison", 3));
-  if (team.ult === "secondWind") Rules.POSITIONS.forEach((p) => { const c = team.at[p]; c.winded = 0; c.cooldown = 0; c.poison = 0; c.burn = 0; c.chill = 0; });
+  if (team.ult === "secondWind") Rules.POSITIONS.forEach((p) => { const c = team.at[p]; c.winded = 0; c.cooldown = 0; c.poison = 0; c.burn = 0; c.chill = 0; c.shock = 0; });
   if (team.ult === "safetyNet") team.buffs.safetyNet = (team.buffs.safetyNet || 0) + 1;
 };
 // Ultimates you fire whenever it's your turn (everything except Nuclear Spike, which goes with a spike)

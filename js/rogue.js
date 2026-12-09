@@ -108,7 +108,7 @@ const Rogue = (() => {
   }
 
   // ---------------- powerups in a match ----------------
-  const SPECIAL = ["stat", "statAll", "addClass", "immune"];
+  const SPECIAL = ["stat", "statAll", "addClass", "immune", "immuneTo"];
   const liteMatch = (c, w) => !w || ((!w.tag || (c.tags || []).some((g) => w.tag.includes(g))) && (!w.cls || c.classes.includes(w.cls)));
   function applyLoadout(team, lo) {
     if (!lo) return;
@@ -118,7 +118,7 @@ const Rogue = (() => {
     const elemCount = {};
     stars.forEach((c) => elems(c).forEach((g) => { elemCount[g] = (elemCount[g] || 0) + 1; }));
     team.rg = [];
-    tcards.forEach((card) => (card.fx || []).forEach((e) => {
+    tcards.forEach((card) => (card.fx || []).map((e) => ({ ...e, n: card.name })).forEach((e) => {
       if (SPECIAL.includes(e.h)) return;
       if (e.perTag) {
         const n = stars.filter((c) => (c.tags || []).includes(e.perTag)).length - 1;
@@ -130,9 +130,11 @@ const Rogue = (() => {
       c.rg = [];
       c.rgNames = (lo.skills && lo.skills[p] || []).map(rogueCard).filter(Boolean).map((k) => `${k.name} (${k.rank})`);
       let mult = 1;
-      (lo.skills && lo.skills[p] || []).map(rogueCard).filter(Boolean).forEach((card) => (card.fx || []).forEach((e) => {
+      const noSt = (st) => { c.immuneTo = [...new Set([...(c.immuneTo || []), ...[].concat(st)])]; };
+      (lo.skills && lo.skills[p] || []).map(rogueCard).filter(Boolean).forEach((card) => (card.fx || []).map((e) => ({ ...e, n: card.name })).forEach((e) => {
         if (e.h === "addClass") { if (!c.classes.includes(e.cls)) c.classes.push(e.cls); }
         else if (e.h === "immune") c.immune = true;
+        else if (e.h === "immuneTo") noSt(e.st);
         else if (e.h === "stat") c[e.stat] += e.v;
         else if (e.h === "statAll") mult += e.v;
         else c.rg.push(e);
@@ -140,6 +142,7 @@ const Rogue = (() => {
       tcards.forEach((card) => (card.fx || []).forEach((e) => {
         if (e.h === "stat" && liteMatch(c, e.when)) c[e.stat] += e.v;
         if (e.h === "immune" && liteMatch(c, e.when)) c.immune = true;
+        if (e.h === "immuneTo" && liteMatch(c, e.when)) noSt(e.st);
         if (e.h !== "statAll") return;
         if (e.perElement) mult += Math.min(e.cap || 1, e.v * Object.keys(elemCount).length);
         else if (e.mono) { if (elems(c).some((g) => elemCount[g] >= e.mono)) mult += e.v; }
@@ -581,7 +584,7 @@ const Rogue = (() => {
     const all = (fn) => Rules.POSITIONS.forEach((p) => fn(P.at[p], p));
     switch (id) {
       case "energyDrink": all((c) => { c.winded = 0; }); break;
-      case "salts": all((c) => { c.poison = 0; c.burn = 0; c.chill = 0; }); break;
+      case "salts": all((c) => { c.poison = 0; c.burn = 0; c.chill = 0; c.shock = 0; }); break;
       case "airHorn": swing("player", 3, M.pending.holderPos || 1); break;
       case "cola": all((c) => { c.cooldown = 0; }); break;
       case "battery":

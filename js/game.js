@@ -27,7 +27,9 @@ function rankHTML(c) {
 }
 function tooltipHTML(c) {
   const live = c.cooldown !== undefined
-    ? `<div class="tip-ab">${c.cooldown > 0 ? `Ability recharging: ${c.cooldown} rall${c.cooldown === 1 ? "y" : "ies"}` : "Ability ready ✨"}${c.winded > 0 ? "<br>💨 Winded: spikes weaker" : ""}</div>` : "";
+    ? `<div class="tip-ab">${c.cooldown > 0 ? `Ability recharging: ${c.cooldown} rall${c.cooldown === 1 ? "y" : "ies"}` : "Ability ready ✨"}${c.winded > 0 ? "<br>💨 Winded: spikes weaker" : ""}` +
+      (c.burn > 0 ? `<br>🔥 Burned (${c.burn}): digs and passes worse` : "") + (c.poison > 0 ? `<br>☠ Poisoned (${c.poison}): digs and passes worse` : "") +
+      (c.chill > 0 ? `<br>❄ Chilled (${c.chill}): spikes 20% weaker` : "") + (c.shock > 0 ? `<br>⚡ Shocked (${c.shock}): blocks worse, ability can't recharge` : "") + `</div>` : "";
   // rank only shows on the team select screen (in a match, creatures carry a cooldown field)
   return `${c.cooldown === undefined ? rankHTML(c) + " " : ""}<b>${c.name}</b> <span class="muted">${c.classes.join(", ")}</span>` +
     STATS.map(([k, , , full]) => `<div>${full}: ${c[k]}</div>`).join("") +
@@ -493,6 +495,7 @@ function beginMatch(cfg) {
   };
   M.player.opp = M.cpu; M.cpu.opp = M.player; // some ultimates hit the other team
   if (M.mode === "rogue") Rogue.applyMods(M); // powerups: skills, training, curses (both teams)
+  [M.player, M.cpu].forEach((T) => Rules.POSITIONS.forEach((p) => { T.at[p]._team = T; })); // a Star knows its team (status powerups)
   setupTeams();
   $("log").innerHTML = "";
   $("builder").classList.add("hidden");
@@ -720,7 +723,7 @@ function updateStatus() {
         "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings", "iceFloe"].includes(c.active.id) && mine);
       const buffFlame = { hornWall: "flame_gold", greatWall: "flame_gold", bubblePass: "flame_tidal", slipstream: "flame_tidal", splashGuard: "flame_tidal",
         highTide: "flame_tidal", coldSnap: "flame_gold", snowdrift: "flame_gold", glacier: "flame_gold", hypnoticWings: "flame_lantern", iceFloe: "flame_gold" }[c.active.id] || "flame_seed"; // (a blue flame only ever means Chilled)
-      const badge = c.burn > 0 ? "flame_fire" : c.poison > 0 ? "flame_toxic" : c.chill > 0 ? "flame_ice" : buffOn ? buffFlame : null;
+      const badge = c.burn > 0 ? "flame_fire" : c.poison > 0 ? "flame_toxic" : c.shock > 0 ? "flame_volt" : c.chill > 0 ? "flame_ice" : buffOn ? buffFlame : null;
       setBadge(el, badge);
       el.classList.toggle("recovering", !!c.recovering);
       el.classList.toggle("fortress", !!T.buffs.fortress && Rules.isFront(p));
@@ -728,6 +731,80 @@ function updateStatus() {
     });
   });
 }
+
+// ---------- Roguelike triggered powerups ("when X happens, do Y") ----------
+// effect: { h: "proc", on: event, v: chance, when: {...}, do: {...}, n: card name }
+// events: spike (your spike reaches a digger), dig (you dug their spike), block, kill (your spike scored), ace,
+//         point (you won a point), inflict (you gave a foe a status), afflicted (one of yours got a status)
+const ST_FX = { burn: ["Burned!", "puff_fire"], poison: ["Poisoned!", "puff_toxic"], chill: ["Chilled!", "puff_ice"], shock: ["Shocked!", "puff_volt"] };
+const neighborsOf = (p) => Rules.POSITIONS.filter((q) => q !== p &&
+  ((Rules.isFront(q) === Rules.isFront(p) && Math.abs(Rules.lane("player", q) - Rules.lane("player", p)) === 1) ||
+   (Rules.isFront(q) !== Rules.isFront(p) && Rules.lane("player", q) === Rules.lane("player", p))));
+function inflictFx(victim, kind, rallies, src, srcC) {
+  if (!victim || !victim._team) return false;
+  const vs = victim._team.side, vp = posOf(victim._team, victim);
+  if (!Rules.afflict(victim, kind, rallies, src, srcC)) return false;
+  const h = headPt(vs, vp);
+  pop(vs, vp, ST_FX[kind][0], "ability");
+  playSprite(ST_FX[kind][1], h.x, h.y + 8);
+  updateStatus();
+  return true;
+}
+function rgProc(side, c, on, foe, ctx = {}) {
+  if (!M || M.mode !== "rogue" || M.ended) return;
+  const T = teamOf(side);
+  const list = [...(T.rg || []), ...((c && c.rg) || [])];
+  for (const e of list) {
+    if (e.h !== "proc" || e.on !== on) continue;
+    if (!Rules.rgMatch(T, c, e.when, { ...ctx, foe, pos: c ? posOf(T, c) : null })) continue;
+    if (Math.random() >= e.v) continue;
+    doProc(side, c, foe, e, ctx);
+  }
+}
+function doProc(side, c, foe, e, ctx) {
+  const d = e.do || {}, T = teamOf(side), F = teamOf(other(side));
+  const cp = c ? posOf(T, c) : 1, fp = foe ? posOf(F, foe) : null;
+  let fired = false;
+  if (d.st) {
+    const target = d.who === "self" ? c : foe;
+    const kind = d.st === "same" ? ctx.kind : d.st === "random" ? Rules.STATUSES[Math.floor(Math.random() * 4)] : d.st; // "same": hand back the status you just got
+    if (target && kind && inflictFx(target, kind, d.n || 2, T, c)) fired = true;
+  }
+  if (d.spread && fp && ctx.kind) { // the status jumps to a Star next to it
+    const next = neighborsOf(fp).map((q) => F.at[q]).filter((x) => !(x[ctx.kind] > 0));
+    if (next.length && inflictFx(next[Math.floor(Math.random() * next.length)], ctx.kind, 2, T, null)) fired = true;
+  }
+  if (d.chain && ctx.kind) { // ...or to any other Star on their team
+    const next = Rules.POSITIONS.map((q) => F.at[q]).filter((x) => x !== foe && !(x[ctx.kind] > 0));
+    if (next.length && inflictFx(next[Math.floor(Math.random() * next.length)], ctx.kind, 2, T, null)) fired = true;
+  }
+  if (d.randomSt && foe) { // a second, different status
+    const opts = Rules.STATUSES.filter((k) => k !== ctx.kind && !(foe[k] > 0));
+    if (opts.length && inflictFx(foe, opts[Math.floor(Math.random() * opts.length)], 2, T, null)) fired = true;
+  }
+  if (d.mom) { swing(side, d.mom, cp || 1); fired = true; }
+  if (d.ult && T.ult) { Rules.chargeUlt(T, d.ult); updateUltHUD(); fired = true; }
+  if (d.cd && c && c.cooldown > 0) { c.cooldown = Math.max(0, c.cooldown - d.cd); fired = true; }
+  if (d.cdTeam) {
+    const waiting = Rules.POSITIONS.map((q) => T.at[q]).filter((x) => x.cooldown > 0);
+    if (waiting.length) { const x = waiting[Math.floor(Math.random() * waiting.length)]; x.cooldown = Math.max(0, x.cooldown - d.cdTeam); fired = true; }
+  }
+  if (d.cdFoe && foe) { foe.cooldown = Math.max(foe.cooldown, 0) + d.cdFoe; fired = true; }
+  if (d.windFoe && foe) { foe.winded = Math.max(foe.winded, d.windFoe); fired = true; }
+  if (d.next) { T.buffs.rgNext = Math.max(T.buffs.rgNext || 0, d.next); fired = true; }
+  if (d.rest && c) { c.winded = 0; fired = true; }
+  if (fired && e.n && cp) pop(side, cp, e.n, "passive");
+  if (fired) { updateStatus(); refreshControls(); }
+}
+// a status landed: let the team that caused it (and the team that got it) react
+Rules.onAfflict = (c, kind, src, srcC, fresh) => {
+  if (!M || M.mode !== "rogue" || !fresh || (M.procDepth || 0) >= 2) return;
+  M.procDepth = (M.procDepth || 0) + 1;
+  try {
+    if (src) rgProc(src.side, srcC, "inflict", c, { kind });
+    if (c._team) rgProc(c._team.side, c, "afflicted", srcC, { kind });
+  } finally { M.procDepth--; }
+};
 
 // tiny looping pixel flames used as status badges
 const badgeEls = new Set();
@@ -1110,7 +1187,7 @@ function abilityFx(side, team, pos) {
       const ls = M.lastSpiker;
       if (ls && ls.side !== side) {
         const sc = teamOf(ls.side).at[ls.pos];
-        if (sc && Rules.afflict(sc, "chill")) pop(ls.side, ls.pos, "Chilled!", "ability");
+        if (sc && Rules.afflict(sc, "chill", 3, teamOf(side))) pop(ls.side, ls.pos, "Chilled!", "ability");
       }
       break;
     }
@@ -1865,6 +1942,7 @@ async function matchLoop(token) {
       });
       const pu = Rules.rgAdd(teamOf(winner), null, "pointUlt");
       if (pu > 0) Rules.chargeUlt(teamOf(winner), pu);
+      rgProc(winner, null, "point", null);
       const sideOut = winner !== M.serving;
       M.serving = winner;
       Rules.endRally(M.player);
@@ -2068,6 +2146,8 @@ async function playRally() {
         }
         log(`${who(side, rc)} couldn't dig it${incoming.kind === "serve" ? ". Ace!" : "."}`);
         if (incoming.kind === "serve") { const au = Rules.rgAdd(O, null, "aceUlt"); if (au > 0) { Rules.chargeUlt(O, au); updateUltHUD(); } }
+        if (incoming.kind === "spike" && incoming.attacker) rgProc(other(side), incoming.attacker, "kill", rc);
+        if (incoming.kind === "serve") rgProc(other(side), O.at[1], "ace", rc);
         await wait(500);
         return {
           winner: other(side),
@@ -2096,8 +2176,9 @@ async function playRally() {
           const [w, k] = r.quality >= 80 ? ["Perfect pass!", "good"] : r.quality >= 55 ? ["Nice dig!", "good"] : r.quality >= 30 ? ["Okay", ""] : ["Rough dig", "bad"];
           pop(side, holder, w, k);
         }
+        if (incoming.kind === "spike") rgProc(side, T.at[holder], "dig", incoming.attacker, { q: r.quality });
         popPassives(side, holder, r.passives);
-        if (["chillyTouch", "frozenWall"].includes(rc.passive.id) && incoming.kind === "spike" && incoming.attacker && Rules.afflict(incoming.attacker, "chill")) {
+        if (["chillyTouch", "frozenWall"].includes(rc.passive.id) && incoming.kind === "spike" && incoming.attacker && Rules.afflict(incoming.attacker, "chill", 3, T, rc)) {
           const ap = posOf(teamOf(incoming.attackerSide), incoming.attacker);
           pop(side, holder, rc.passive.name, "passive");
           pop(incoming.attackerSide, ap, "Chilled!", "ability");
@@ -2117,7 +2198,7 @@ async function playRally() {
           if (incoming.attacker && incoming.attacker.passive.id === "tremor") pop(incoming.attackerSide, posOf(teamOf(incoming.attackerSide), incoming.attacker), "Tremor", "passive");
         }
         if (rc.passive.id === "prickly" && incoming.kind === "spike" && incoming.attacker) {
-          const stuck = Rules.afflict(incoming.attacker, "poison");
+          const stuck = Rules.afflict(incoming.attacker, "poison", 3, T, rc);
           const ap = posOf(teamOf(incoming.attackerSide), incoming.attacker);
           pop(side, holder, "Prickly", "passive");
           pop(incoming.attackerSide, ap, stuck ? "Poisoned!" : "Thick Hide", stuck ? "ability" : "passive");
@@ -2350,7 +2431,8 @@ async function playRally() {
         if (blocker.passive.id === "fortified") swing(other(side), 2, res.blockerPos);
         const bu = Rules.rgAdd(O, blocker, "blockUlt", { pos: res.blockerPos }); // Roguelike
         if (bu > 0) { Rules.chargeUlt(O, bu); updateUltHUD(); }
-        if (res.chillAttacker && Rules.afflict(hc, "chill")) { pop(side, holder, "Chilled!", "ability"); updateStatus(); }
+        rgProc(other(side), blocker, "block", hc);
+        if (res.chillAttacker && Rules.afflict(hc, "chill", 3, O, blocker)) { pop(side, holder, "Chilled!", "ability"); updateStatus(); }
         if (res.chillBlocker && Rules.afflict(blocker, "chill")) { pop(other(side), res.blockerPos, "Chilled!", "ability"); updateStatus(); }
         // the spike smashes into the block...
         if (epic) {
@@ -2379,7 +2461,7 @@ async function playRally() {
       }
       log(`${who(side, hc)} spikes${lvl >= 4 || wasNuke ? " with huge power" : ""}!`);
       const flight = { ms: epic ? 110 : Math.max(220, 400 - lvl * 30), arc: epic ? 0 : 4, power: res.power, lvl, nuke: wasNuke, epic, after: null };
-      flight.after = () => { if (res.chillTarget && Rules.afflict(O.at[action.target], "chill", 2)) { // Roguelike: Cold Front
+      flight.after = () => { if (res.chillTarget && Rules.afflict(O.at[action.target], "chill", 2, T, hc)) { // Roguelike: Cold Front
         const cp = headPt(other(side), action.target);
         pop(other(side), action.target, "Chilled!", "ability"); playSprite("puff_ice", cp.x, cp.y + 8); updateStatus();
       }
@@ -2388,14 +2470,16 @@ async function playRally() {
         const kind = res.burn ? "burn" : "poison";
         const word = res.burn ? "Burned!" : "Poisoned!";
         const vp = headPt(other(side), action.target);
-        if (Rules.afflict(victim, kind, res.burnRallies || 3)) { // this rally + the next two (Searing Spikes: + the next one)
+        if (Rules.afflict(victim, kind, res.burnRallies || 3, T, hc)) { // this rally + the next two (Searing Spikes: + the next one)
           pop(other(side), action.target, word, "ability");
           playSprite(res.burn ? "puff_fire" : "puff_toxic", vp.x, vp.y + 8);
           log(`<span class="abil">${who(other(side), victim)} is ${word}</span>`);
         } else pop(other(side), action.target, "Thick Hide", "passive");
         updateStatus();
-      } };
-      if (res.chillAttacker && Rules.afflict(hc, "chill")) {
+      }
+      rgProc(side, hc, "spike", O.at[action.target]); // Roguelike: Ember Touch and friends
+      };
+      if (res.chillAttacker && Rules.afflict(hc, "chill", 3, O)) {
         const hp = headPt(side, holder);
         pop(side, holder, "Chilled!", "ability");
         playSprite("puff_ice", hp.x, hp.y + 8);
