@@ -764,23 +764,23 @@ function rgProc(side, c, on, foe, ctx = {}) {
 function doProc(side, c, foe, e, ctx) {
   const d = e.do || {}, T = teamOf(side), F = teamOf(other(side));
   const cp = c ? posOf(T, c) : 1, fp = foe ? posOf(F, foe) : null;
-  let fired = false;
+  let fired = false, landed = false; // landed: a status actually stuck (only then the card name pops up)
   if (d.st) {
     const target = d.who === "self" ? c : foe;
     const kind = d.st === "same" ? ctx.kind : d.st === "random" ? Rules.STATUSES[Math.floor(Math.random() * 4)] : d.st; // "same": hand back the status you just got
-    if (target && kind && inflictFx(target, kind, d.n || 2, T, c)) fired = true;
+    if (target && kind && inflictFx(target, kind, d.n || 2, T, c)) fired = landed = true;
   }
   if (d.spread && fp && ctx.kind) { // the status jumps to a Star next to it
     const next = neighborsOf(fp).map((q) => F.at[q]).filter((x) => !(x[ctx.kind] > 0));
-    if (next.length && inflictFx(next[Math.floor(Math.random() * next.length)], ctx.kind, 2, T, null)) fired = true;
+    if (next.length && inflictFx(next[Math.floor(Math.random() * next.length)], ctx.kind, 2, T, null)) fired = landed = true;
   }
   if (d.chain && ctx.kind) { // ...or to any other Star on their team
     const next = Rules.POSITIONS.map((q) => F.at[q]).filter((x) => x !== foe && !(x[ctx.kind] > 0));
-    if (next.length && inflictFx(next[Math.floor(Math.random() * next.length)], ctx.kind, 2, T, null)) fired = true;
+    if (next.length && inflictFx(next[Math.floor(Math.random() * next.length)], ctx.kind, 2, T, null)) fired = landed = true;
   }
   if (d.randomSt && foe) { // a second, different status
     const opts = Rules.STATUSES.filter((k) => k !== ctx.kind && !(foe[k] > 0));
-    if (opts.length && inflictFx(foe, opts[Math.floor(Math.random() * opts.length)], 2, T, null)) fired = true;
+    if (opts.length && inflictFx(foe, opts[Math.floor(Math.random() * opts.length)], 2, T, null)) fired = landed = true;
   }
   if (d.mom) { swing(side, d.mom, cp || 1); fired = true; }
   if (d.ult && T.ult) { Rules.chargeUlt(T, d.ult); updateUltHUD(); fired = true; }
@@ -793,7 +793,7 @@ function doProc(side, c, foe, e, ctx) {
   if (d.windFoe && foe) { foe.winded = Math.max(foe.winded, d.windFoe); fired = true; }
   if (d.next) { T.buffs.rgNext = Math.max(T.buffs.rgNext || 0, d.next); fired = true; }
   if (d.rest && c) { c.winded = 0; fired = true; }
-  if (fired && e.n && cp) pop(side, cp, e.n, "passive");
+  if (landed && e.n && cp) pop(side, cp, e.n, "passive");
   if (fired) { updateStatus(); refreshControls(); }
 }
 // a status landed: let the team that caused it (and the team that got it) react
