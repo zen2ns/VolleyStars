@@ -1455,7 +1455,7 @@ async function quickWindup(side, pos) {
 function groundPt(side, pos) {
   const f = feet(side, pos);
   const toNet = side === "player" ? 1 : -1;
-  return { x: f.x + toNet * 5, y: f.y, gy: f.y }; // the ball lands just in front of the Star who missed it
+  return { x: f.x + toNet * 1, y: f.y, gy: f.y }; // the ball lands at the feet of the Star who missed it
 }
 // The spike's flight, decided once we know whether it gets dug
 async function landSpike(side, pos, fl, missed) {
