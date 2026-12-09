@@ -936,3 +936,23 @@ img.px-ico.huge { height: 4.5rem !important; }
 .logo-pick { padding: 0; border-width: 2px; }
 .logo-pick .logo-card img, .logo-card.big img { width: 48px; height: 48px; }
 .logo-grid { grid-template-columns: repeat(5, auto); justify-content: space-between; }
+/* ---------- statuses on the Stars (tints on .jumper via the SVG filters in index.html; particles in the fx layer) ---------- */
+.crt.st-burn .jumper { filter: url(#st-burn) drop-shadow(0 0 4px #ff6a00); animation: burnGlow 0.5s steps(2) infinite; }
+@keyframes burnGlow { 50% { filter: url(#st-burn) brightness(1.15) drop-shadow(0 0 7px #ff9a2a); } }
+.crt.st-poison .jumper { filter: url(#st-poison) drop-shadow(0 0 4px #7dff3a); }
+.crt.st-chill .jumper { filter: url(#st-chill) drop-shadow(0 0 4px #9ad8ff); }
+.crt.st-chill .bob { animation-duration: 5s !important; } /* frozen stiff: slow idle sway */
+.crt.st-shock .jumper { filter: drop-shadow(0 0 3px #ffe94a); }
+.crt.jolting .jumper { filter: brightness(2) saturate(0.3) drop-shadow(0 0 8px #ffe94a) !important; }
+.crt.jolting .bob { animation: joltShake 0.22s steps(4) !important; }
+@keyframes joltShake { 25% { translate: calc(var(--px, 2px) * -2) 0; } 50% { translate: calc(var(--px, 2px) * 2) calc(var(--px, 2px) * -1); } 75% { translate: calc(var(--px, 2px) * -1) 0; } }
+.sfx { position: absolute; pointer-events: none; z-index: 8; width: calc(var(--px, 2px) * 3); height: calc(var(--px, 2px) * 3); transform: translate(-50%, -50%); }
+.sfx-ember { background: #ffe066; box-shadow: 0 0 calc(var(--px, 2px) * 4) #ff5a00, 0 0 0 calc(var(--px, 2px) * 0.5) #ff7a00; animation: emberUp 0.9s steps(9) forwards; }
+@keyframes emberUp { 50% { background: #ff8a1a; } 100% { opacity: 0; background: #c02a00; transform: translate(calc(-50% + var(--px, 2px) * 3), calc(-50% - var(--px, 2px) * 16)); } }
+.sfx-bubble { width: calc(var(--px, 2px) * 4); height: calc(var(--px, 2px) * 4); background: #3ac02a88; box-shadow: inset 0 0 0 var(--px, 2px) #9aff5a;
+  animation: bubbleUp 1.2s steps(10) forwards; }
+@keyframes bubbleUp { 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, calc(-50% - var(--px, 2px) * 14)) scale(1.3); } }
+.sfx-snow { background: #ffffff; box-shadow: 0 0 calc(var(--px, 2px) * 2) #9ad8ff; animation: snowFall 1.4s steps(12) forwards; }
+@keyframes snowFall { 100% { opacity: 0; transform: translate(calc(-50% - var(--px, 2px) * 4), calc(-50% + var(--px, 2px) * 12)); } }
+.sfx-spark { width: calc(var(--px, 2px) * 2); height: calc(var(--px, 2px) * 8); background: #fff7a0; box-shadow: 0 0 calc(var(--px, 2px) * 2) #ffe94a; animation: sparkOut 0.3s steps(3) forwards; }
+@keyframes sparkOut { 100% { opacity: 0; transform: translate(-50%, -50%) translateY(calc(var(--px, 2px) * -8)); } }

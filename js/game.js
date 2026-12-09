@@ -718,12 +718,17 @@ function updateStatus() {
       el.classList.toggle("roots", c.active.id === "thornWall" && mine);
       el.classList.toggle("stampede", !!T.buffs.stampede);
       el.classList.toggle("poisoned", c.poison > 0);
+      // statuses show on the Star itself: a tint plus their own particles (see statusFxTick)
+      el.classList.toggle("st-burn", c.burn > 0);
+      el.classList.toggle("st-poison", c.poison > 0 && !(c.burn > 0));
+      el.classList.toggle("st-chill", c.chill > 0 && !(c.burn > 0) && !(c.poison > 0));
+      el.classList.toggle("st-shock", c.shock > 0);
       // a little pixel flame over the head shows buffs and poison (green glow only ever means "pass here")
       const buffOn = (["thornWall", "cactusCover", "leapBlock", "hornWall", "greatWall", "bubblePass", "slipstream", "splashGuard",
         "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings", "iceFloe"].includes(c.active.id) && mine);
       const buffFlame = { hornWall: "flame_gold", greatWall: "flame_gold", bubblePass: "flame_tidal", slipstream: "flame_tidal", splashGuard: "flame_tidal",
         highTide: "flame_tidal", coldSnap: "flame_gold", snowdrift: "flame_gold", glacier: "flame_gold", hypnoticWings: "flame_lantern", iceFloe: "flame_gold" }[c.active.id] || "flame_seed"; // (a blue flame only ever means Chilled)
-      const badge = c.burn > 0 ? "flame_fire" : c.poison > 0 ? "flame_toxic" : c.shock > 0 ? "flame_volt" : c.chill > 0 ? "flame_ice" : buffOn ? buffFlame : null;
+      const badge = buffOn ? buffFlame : null; // (statuses have their own effects on the Star now)
       setBadge(el, badge);
       el.classList.toggle("recovering", !!c.recovering);
       el.classList.toggle("fortress", !!T.buffs.fortress && Rules.isFront(p));
@@ -805,6 +810,39 @@ Rules.onAfflict = (c, kind, src, srcC, fresh) => {
     if (c._team) rgProc(c._team.side, c, "afflicted", srcC, { kind });
   } finally { M.procDepth--; }
 };
+
+// ---------- status effects on the Stars: embers, bubbles, frost, jolts ----------
+function statusParticle(side, pos, kind) {
+  const c = teamOf(side).at[pos], h = headH(side, pos);
+  const se = elOf.get(c), home = feet(side, pos);
+  const f = { x: parseFloat(se && se.style.left) || home.x, y: parseFloat(se && se.style.top) || home.y }; // where it's standing now (servers walk back)
+  const w = 7.5 * sizeOf(c) * 0.55;
+  const el = document.createElement("div");
+  el.className = "sfx sfx-" + kind;
+  el.style.left = f.x + (Math.random() - 0.5) * w + "%";
+  el.style.top = f.y - (kind === "snow" ? h * (0.55 + Math.random() * 0.5) : h * (0.1 + Math.random() * 0.75)) + "%";
+  if (kind === "spark") el.style.rotate = Math.round(Math.random() * 8) * 45 + "deg";
+  $("fxLayer").appendChild(el);
+  el.addEventListener("animationend", () => el.remove());
+}
+function statusJolt(side, pos) {
+  const el = elOf.get(teamOf(side).at[pos]);
+  if (!el) return;
+  el.classList.add("jolting");
+  setTimeout(() => el.classList.remove("jolting"), 220);
+  for (let i = 0; i < 3; i++) statusParticle(side, pos, "spark");
+}
+function statusFxTick() {
+  if (!M || M.ended || document.hidden || !$("fxLayer")) return;
+  ["player", "cpu"].forEach((side) => Rules.POSITIONS.forEach((p) => {
+    const c = teamOf(side).at[p];
+    if (c.burn > 0 && Math.random() < 0.7) statusParticle(side, p, "ember");
+    if (c.poison > 0 && Math.random() < 0.45) statusParticle(side, p, "bubble");
+    if (c.chill > 0 && Math.random() < 0.5) statusParticle(side, p, "snow");
+    if (c.shock > 0 && Math.random() < 0.14) statusJolt(side, p);
+  }));
+}
+setInterval(statusFxTick, 160);
 
 // tiny looping pixel flames used as status badges
 const badgeEls = new Set();
