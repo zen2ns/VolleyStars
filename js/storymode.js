@@ -70,7 +70,7 @@ function renderStory() {
     const cap = byId(bt.team[1]) || byId(Object.values(bt.team)[0]);
     const label = bt.coach ? castOf(bt.coach).name : bt.name;
     node.innerHTML = `
-      <div class="stop-disc">${state === "locked" ? ico("lock", "big") : `<img src="${spriteSrc(cap.looks[0])}" alt="">`}${beaten ? '<span class="stop-check">✓</span>' : ""}${bt.champion ? '<span class="stop-crown">${ico("crown")}</span>' : ""}</div>
+      <div class="stop-disc">${state === "locked" ? ico("lock", "big") : `<img src="${spriteSrc(cap.looks[0])}" alt="">`}${beaten ? '<span class="stop-check">✓</span>' : ""}${bt.champion ? `<span class="stop-crown">${ico("crown")}</span>` : ""}</div>
       <div class="stop-label">${state === "locked" ? `Battle ${i + 1}` : escapeHtml(label)}</div>`;
     node.disabled = state === "locked";
     node.addEventListener("click", () => { Sound.play("click"); storyPick = { r: R, b: i }; renderStory(); });
@@ -303,7 +303,7 @@ function showDraft(bt, reg, then) {
     card.className = "draft-card" + (o.wild ? " wild" : "");
     card.style.animationDelay = i * 0.12 + "s";
     card.innerHTML = `
-      ${o.wild ? '<div class="wild-tag">${ico("sparkle")} Wildcard</div>' : ""}
+      ${o.wild ? `<div class="wild-tag">${ico("sparkle")} Wildcard</div>` : ""}
       <img src="${spriteSrc(c.looks[0])}" alt=""${sizeStyle(c)}>
       <div class="dc-name">${rankHTML(c)} ${c.name}</div>
       ${badgesHTML(c)}

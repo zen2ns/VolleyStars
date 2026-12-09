@@ -756,7 +756,7 @@ const Rogue = (() => {
       body.querySelectorAll(".rg-x").forEach((el) => el.addEventListener("click", () => { sp.moving = { p: +el.dataset.p, i: +el.dataset.i }; again(); }));
     } else if (sp.type === "chest") {
       if (!sp.card) {
-        showModal(title, sub, '<div class="rg-sp-big">${ico("gift", "huge")}</div>', [{ label: "Open it!", primary: true, fn: () => {
+        showModal(title, sub, `<div class="rg-sp-big">${ico("gift", "huge")}</div>`, [{ label: "Open it!", primary: true, fn: () => {
           const cursed = Math.random() < 0.25 && ROGUE.curses.some(allowed);
           sp.card = cursed ? rnd(ROGUE.curses.filter(allowed)).id : rollCards(false, 1, ["skill", "training", "item"])[0];
           Sound.play(cursed ? "shank" : "perfect"); again();
