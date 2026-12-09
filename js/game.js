@@ -922,7 +922,9 @@ function playSprite(name, x, y, { scale = fxScale(), frameMs = 70, loop = false,
   el.style.left = x + "%";
   el.style.top = y + "%";
   el.style.marginLeft = -w / 2 + "px";
-  el.style.marginTop = (anchor === "bottom" ? -h : -h / 2) + "px";
+  // anchor: "center", "bottom", or a number: how far down the frame (0..1) the point (x, y) sits
+  const ay = typeof anchor === "number" ? anchor : anchor === "bottom" ? 1 : 0.5;
+  el.style.marginTop = -h * ay + "px";
   el.style.backgroundImage = `url(assets/fx/${name}.png)`;
   el.style.backgroundSize = `${info.frames * w}px ${h}px`;
   $(layer).appendChild(el);
@@ -1294,38 +1296,43 @@ function clearRallyFx() {
 // drawn bigger (chunkier) and with more shake the more power and momentum there is.
 const BOOM_OF = { fire: "fire", flame: "fire", shadow: "shadow", toxic: "toxic", tidal: "tidal", seed: "seed", lantern: "lantern", volt: "volt" };
 const WAVE_COLOR = { fire: "#ff6a00", flame: "#ffb020", shadow: "#b14dff", toxic: "#7dff5a", tidal: "#4fc3ff", seed: "#5fd35f", lantern: "#ff8c1a", spark: "#ffd65c", volt: "#ffd65c" };
-function spikeImpact(pt, power, level, nuke = false) {
+// ground: the spike hit the floor, so the explosion bursts up out of the court at that spot
+function spikeImpact(pt, power, level, nuke = false, ground = false) {
   // Big explosions only for genuinely huge spikes (about one every three rallies)
   const tier = nuke || power >= CONFIG.bigBoomPower ? 3 : power >= CONFIG.boomPower ? 2 : power >= 80 ? 1 : 0;
   Sound.play(nuke ? "nuke" : tier >= 3 ? "bigboom" : tier === 2 ? "boom" : tier === 1 ? "dig" : "spark");
   if (nuke) {
     const S0 = fxScale();
-    playSprite("boom_fire", pt.x, pt.y + 2, { scale: S0 + 3, frameMs: 75 });
-    setTimeout(() => M && playSprite("boom_fire", pt.x - 4, pt.y + 10, { scale: S0 + 1, frameMs: 70 }), 120);
-    setTimeout(() => M && playSprite("boom_fire", pt.x + 4, pt.y + 8, { scale: S0 + 1, frameMs: 70 }), 200);
+    const ny = ground ? pt.gy : pt.y + 2, na = ground ? 0.86 : "center";
+    playSprite("boom_fire", pt.x, ny, { scale: S0 + 3, frameMs: 75, anchor: na });
+    setTimeout(() => M && playSprite("boom_fire", pt.x - 4, ground ? pt.gy : pt.y + 10, { scale: S0 + 1, frameMs: 70, anchor: na }), 120);
+    setTimeout(() => M && playSprite("boom_fire", pt.x + 4, ground ? pt.gy : pt.y + 8, { scale: S0 + 1, frameMs: 70, anchor: na }), 200);
     setTimeout(() => M && flash("#ffffff"), 150);
   }
   const newest = primaryFx();
   const kinds = newest !== "none" ? [newest] : [...M.fx].slice(-1); // only the newest effect explodes
   if (!kinds.length) kinds.push(tier >= 2 ? "flame" : "spark");
-  const x = pt.x, y = pt.y + 8, gy = pt.gy;
+  const x = pt.x, gy = pt.gy, y = ground ? gy : pt.y + 8;
+  // on the floor: line up where each picture actually touches the ground (they're drawn centred in their frames)
+  const FLOOR = { tidal: 0.74, volt: 0.72 };
+  const at = (k) => (ground ? FLOOR[k] || 0.86 : "center");
   const S = fxScale();
   if (tier >= 1) courtShake(["s", "s", "m", "l"][tier]);
   kinds.forEach((k, i) => {
     setTimeout(() => {
       if (!M) return;
       if (k === "spark") {
-        playSprite(tier >= 1 ? "puff_gold" : "sparkle", x, y, { scale: S + (tier >= 1 ? 1 : 0) });
+        playSprite(tier >= 1 ? "puff_gold" : "sparkle", x, y, { scale: S + (tier >= 1 ? 1 : 0), anchor: at(k) });
       } else if (tier === 0) {
-        playSprite("puff_" + BOOM_OF[k], x, y, { scale: S + 1 });
+        playSprite("puff_" + BOOM_OF[k], x, y, { scale: S + 1, anchor: at(BOOM_OF[k]) });
       } else {
         const name = "boom_" + BOOM_OF[k];
-        playSprite(name, x, k === "tidal" ? gy : y, { scale: S + (tier >= 2 ? 1 : 0) + (tier >= 3 ? 1 : 0), anchor: k === "tidal" ? "bottom" : "center", frameMs: 60 });
+        playSprite(name, x, k === "tidal" ? gy : y, { scale: S + (tier >= 2 ? 1 : 0) + (tier >= 3 ? 1 : 0), anchor: ground ? at(BOOM_OF[k]) : k === "tidal" ? 0.74 : "center", frameMs: 60 });
       }
     }, i * 70);
   });
   ripple(x, gy, WAVE_COLOR[kinds[0]], 8 + tier * 6);
-  if (tier >= 2) streaks(x, y, WAVE_COLOR[kinds[0]], 6 + tier * 3, 5 + tier);
+  if (tier >= 2) streaks(x, ground ? gy - 4 : y, WAVE_COLOR[kinds[0]], 6 + tier * 3, 5 + tier);
   if (tier >= 2) flash(WAVE_COLOR[kinds[0]]);
   if (tier >= 3) flash("#ffffff");
 }
@@ -1448,7 +1455,7 @@ async function quickWindup(side, pos) {
 function groundPt(side, pos) {
   const f = feet(side, pos);
   const toNet = side === "player" ? 1 : -1;
-  return { x: f.x + toNet * 2, y: f.y, gy: f.y };
+  return { x: f.x + toNet * 5, y: f.y, gy: f.y }; // the ball lands just in front of the Star who missed it
 }
 // The spike's flight, decided once we know whether it gets dug
 async function landSpike(side, pos, fl, missed) {
@@ -1460,7 +1467,7 @@ async function landSpike(side, pos, fl, missed) {
   }
   await flyBall(dest, missed ? fl.ms * 0.85 : fl.ms, missed ? fl.groundArc || 0 : fl.arc);
   // the explosion goes off on the floor (missed) or at the receiver (dug)
-  spikeImpact(missed ? { x: dest.x, y: dest.y - 8, gy: dest.gy } : dest, fl.power, fl.lvl, fl.nuke);
+  spikeImpact(dest, fl.power, fl.lvl, fl.nuke, missed); // missed: it blows up on the floor where it landed
   if (missed) { playSprite("puff_dust", dest.x, dest.y, { anchor: "bottom" }); courtShake(fl.power >= CONFIG.bounceSpikePower ? "m" : "s"); }
   if (fl.after) fl.after();
   releaseBlock();
