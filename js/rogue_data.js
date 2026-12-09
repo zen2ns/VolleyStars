@@ -46,6 +46,29 @@ const ROGUE = {
   points: { normal: 3, mini: 5, boss: 7 },
   // Star Tokens for each win
   tokens: (wave, kind) => (kind === "boss" ? 100 + wave * 5 : kind === "mini" ? 40 + wave * 3 : 10 + wave * 2),
+  // Coins: run money for special stages (start with some, earn more every win)
+  startCoins: 30,
+  coins: (wave, kind) => (kind === "boss" ? 100 + wave * 3 : kind === "mini" ? 50 + wave * 2 : 20 + wave),
+  cardPrice: { D: 30, C: 50, B: 80, A: 130, S: 220 },
+  rankUpPrice: { C: 60, B: 100, A: 160, S: 260 },   // Training Hall: the price of the rank it rises TO
+  rankUpStats: { C: 7, B: 6, A: 10, S: 14 },        // ...and how much every stat goes up
+  starPrice: { D: 40, C: 70, B: 110, A: 170, S: 280 }, // Scout Camp
+  shopReroll: 15, springPrice: 250,
+};
+
+// Special stages: two per region (one somewhere in stages 1-4, one in 6-9), picked at random
+ROGUE.specials = {
+  shop:     { name: "Traveling Shop",  icon: "🛒", text: "Spend Coins on powerup cards." },
+  training: { name: "Training Hall",   icon: "🏋", text: "Pay Coins to raise a Star's rank by one (up to S): every stat goes up." },
+  forge:    { name: "The Forge",       icon: "🔨", text: "Pay Coins to upgrade a skill to its next rank." },
+  refresh:  { name: "Refresh Station", icon: "🚿", text: "Remove any skills you don't want, for free (frees up slots)." },
+  purifier: { name: "Purifier",        icon: "✨", text: "Wash the drawback off one Curse: keep the good part." },
+  gamble:   { name: "Gambling Den",    icon: "🎲", text: "Trade a Star for a completely random one. It gets random skills of the same ranks as the ones you lose." },
+  chaos:    { name: "Chaos Shrine",    icon: "🌀", text: "Reroll every Skill and Training card your team has into random ones of the same rank." },
+  dojo:     { name: "Skill Dojo",      icon: "🥋", text: "Move skills from one Star to another, for free." },
+  chest:    { name: "Treasure Chest",  icon: "🎁", text: "A free random card... but there's a 25% chance it's a Curse." },
+  scout:    { name: "Scout Camp",      icon: "🔭", text: "Buy one of three Stars a rank above your team, trading one of yours." },
+  spring:   { name: "Healing Spring",  icon: "⛲", text: "Pay a lot of Coins for +1 life." },
 };
 
 // ---------------- regions ----------------
@@ -276,14 +299,14 @@ ROGUE.stackable = ["pepTalk", "beachParty", "campfire", "deepRoots", "rockBand",
 
 const rgC = (rank, id, name, text, fx, extra = {}) => ({ kind: "curse", rank, id, name, text, fx, ...extra });
 ROGUE.curses = [
-  rgC("D", "heavyShoes", "Heavy Shoes", "Blocks 15% more often · but serves are 10% harder for you to receive.", [{ h: "block", v: 0.15 }, { h: "receive", v: -0.1, when: { kind: ["serve"] } }]),
-  rgC("C", "glassCannon", "Glass Cannon", "Spikes 15% harder · but you dig 10% worse.", [{ h: "spike", v: 0.15 }, { h: "receive", v: -0.1, when: { kind: ["spike"] } }]),
-  rgC("C", "riskyServes", "Risky Serves", "Hard serves 30% stronger · but they go out 50% more.", [{ h: "serve", v: 0.3, when: { type: "hard" } }, { h: "serveOut", v: 0.5 }]),
-  rgC("B", "noBrakes", "No Brakes", "Momentum powers spikes 50% more · but spikes go out 40% more.", [{ h: "combo", v: 0.5 }, { h: "spikeOut", v: 0.4 }]),
-  rgC("B", "shakyHands", "Shortcut", "Your ultimate needs 35% less charge · but sets are 6 worse.", [{ h: "ultMax", v: -0.35 }, { h: "set", v: -6 }]),
-  rgC("B", "allOffense", "All Offense", "Spikes 20% harder · but you block 40% less.", [{ h: "spike", v: 0.2 }, { h: "block", v: -0.4 }]),
-  rgC("A", "burnout", "Burnout", "Abilities recharge 2 rallies faster · but spikers stay winded 1 rally longer.", [{ h: "cooldown", v: -2 }, { h: "wind", v: 1 }]),
-  rgC("A", "hotPotato", "Hot Potato", "Spikes 25% harder · but passes are 8 worse.", [{ h: "spike", v: 0.25 }, { h: "bump", v: -8 }]),
+  rgC("D", "heavyShoes", "Heavy Shoes", "Blocks 15% more often · but serves are 10% harder for you to receive.", [{ h: "block", v: 0.15 }, { h: "receive", v: -0.1, when: { kind: ["serve"] }, bad: true }]),
+  rgC("C", "glassCannon", "Glass Cannon", "Spikes 15% harder · but you dig 10% worse.", [{ h: "spike", v: 0.15 }, { h: "receive", v: -0.1, when: { kind: ["spike"] }, bad: true }]),
+  rgC("C", "riskyServes", "Risky Serves", "Hard serves 30% stronger · but they go out 50% more.", [{ h: "serve", v: 0.3, when: { type: "hard" } }, { h: "serveOut", v: 0.5, bad: true }]),
+  rgC("B", "noBrakes", "No Brakes", "Momentum powers spikes 50% more · but spikes go out 40% more.", [{ h: "combo", v: 0.5 }, { h: "spikeOut", v: 0.4, bad: true }]),
+  rgC("B", "shakyHands", "Shortcut", "Your ultimate needs 35% less charge · but sets are 6 worse.", [{ h: "ultMax", v: -0.35 }, { h: "set", v: -6, bad: true }]),
+  rgC("B", "allOffense", "All Offense", "Spikes 20% harder · but you block 40% less.", [{ h: "spike", v: 0.2 }, { h: "block", v: -0.4, bad: true }]),
+  rgC("A", "burnout", "Burnout", "Abilities recharge 2 rallies faster · but spikers stay winded 1 rally longer.", [{ h: "cooldown", v: -2 }, { h: "wind", v: 1, bad: true }]),
+  rgC("A", "hotPotato", "Hot Potato", "Spikes 25% harder · but passes are 8 worse.", [{ h: "spike", v: 0.25 }, { h: "bump", v: -8, bad: true }]),
   rgC("S", "vexDeal", "Deal with Vex", "Everyone gets +18% to every stat · but you lose a life right now.", [{ h: "statAll", v: 0.18 }], { costLife: true }),
 ];
 

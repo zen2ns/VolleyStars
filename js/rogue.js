@@ -12,6 +12,7 @@ const Rogue = (() => {
   let sel = null; // position picked on the run screen (click two Stars to swap them)
   try { run = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { run = null; }
   if (run && run.v !== 1) run = null;
+  if (run && !run.specialAt) { run.specialAt = []; run.coins = ROGUE.startCoins; run.purified = []; } // runs from before special stages: they start next region
   const save = () => { try { if (run) localStorage.setItem(KEY, JSON.stringify(run)); else localStorage.removeItem(KEY); } catch (e) {} };
   const best = () => { try { return JSON.parse(localStorage.getItem(BEST) || "{}"); } catch (e) { return {}; } };
   const setBest = (b) => { try { localStorage.setItem(BEST, JSON.stringify(b)); } catch (e) {} };
@@ -25,7 +26,15 @@ const Rogue = (() => {
   };
   const RO = ROGUE.rankOrder;
   const rankIdx = (r) => RO.indexOf(r);
-  const kindOf = (wave) => { const b = ((wave - 1) % 10) + 1; return b === 10 ? "boss" : b === 5 ? "mini" : "normal"; };
+  // what a stage is: boss (10), mini (5), special (two per region, run.specialAt), or a normal fight
+  const kindOf = (wave) => {
+    const b = ((wave - 1) % 10) + 1;
+    if (b === 10) return "boss";
+    if (b === 5) return "mini";
+    return run && run.specialAt && run.specialAt.includes(b) ? "special" : "normal";
+  };
+  // pick this region's two special-stage slots: one in stages 1-4, one in 6-9 (never the very first battle of a run)
+  const rollSpecialSlots = (first) => [first ? 2 + Math.floor(Math.random() * 3) : 1 + Math.floor(Math.random() * 4), 6 + Math.floor(Math.random() * 4)];
   const stageOf = (wave) => ((wave - 1) % 10) + 1;
 
   // ---------------- building teams ----------------
@@ -112,7 +121,9 @@ const Rogue = (() => {
   const liteMatch = (c, w) => !w || ((!w.tag || (c.tags || []).some((g) => w.tag.includes(g))) && (!w.cls || c.classes.includes(w.cls)));
   function applyLoadout(team, lo) {
     if (!lo) return;
-    const tcards = (lo.team || []).map(rogueCard).filter(Boolean);
+    const pure = lo.purified || [];
+    const tcards = (lo.team || []).map(rogueCard).filter(Boolean)
+      .map((k) => (pure.includes(k.id) ? { ...k, fx: k.fx.filter((e) => !e.bad) } : k)); // Purifier: drawback washed off
     const stars = Rules.POSITIONS.map((p) => team.at[p]);
     const elems = (c) => (c.tags || []).filter((g) => ROGUE_ELEMENTS.includes(g));
     const elemCount = {};
@@ -156,7 +167,7 @@ const Rogue = (() => {
   const playerLoadout = () => {
     const skills = {};
     Rules.POSITIONS.forEach((p) => { skills[p] = [...run.team[p].skills]; });
-    return { team: [...run.training, ...run.curses], skills };
+    return { team: [...run.training, ...run.curses], skills, purified: run.purified || [] };
   };
 
   // ---------------- starting a match ----------------
@@ -164,9 +175,10 @@ const Rogue = (() => {
     const o = run.opp, reg = rogueRegion(run.region);
     const at = {}, cpuAt = {};
     Rules.POSITIONS.forEach((p) => {
-      const base = byId(run.team[p].id);
+      const base = byId(run.team[p].id), m = run.team[p];
       at[p] = Rules.makeInstance(base, 0);
       at[p].img = skinImg(base);
+      if (m.boost) { ["str", "ctrl", "def", "per"].forEach((k) => { at[p][k] += m.boost; }); at[p].rank = m.rank; } // Training Hall
       cpuAt[p] = Rules.makeInstance(byId(o.team[p]), o.looks[p] || 0);
     });
     if (o.coach && ROGUE.bossLines[o.coach]) {
@@ -202,10 +214,12 @@ const Rogue = (() => {
     const earned = ROGUE.tokens(run.wave, kind);
     Story.addTokens(earned);
     run.tokens += earned;
+    const coins = ROGUE.coins(run.wave, kind);
+    run.coins = (run.coins || 0) + coins;
     run.wins++;
     const bonusRerolls = kind === "boss" ? 3 : kind === "mini" ? 1 : 0; // beating bosses refills your rerolls a bit
     run.rerolls += bonusRerolls;
-    run.notice = `Beat ${run.opp.name}! +${earned} Star Tokens${bonusRerolls ? ` and +${bonusRerolls} reroll${bonusRerolls > 1 ? "s" : ""}` : ""}.`;
+    run.notice = `Beat ${run.opp.name}! +${coins} Coins, +${earned} Star Tokens${bonusRerolls ? ` and +${bonusRerolls} reroll${bonusRerolls > 1 ? "s" : ""}` : ""}.`;
     recordBest();
     // recruit offers: 3 of the Stars you just beat (or, with a Golden Ticket, 3 A/S Stars)
     let offers;
@@ -244,8 +258,15 @@ const Rogue = (() => {
   }
   function nextWave() {
     run.wave++;
-    run.phase = "map";
-    run.opp = genOpponent();
+    if (kindOf(run.wave) === "special") {
+      run.phase = "special";
+      run.special = genSpecial();
+      run.opp = null;
+    } else {
+      run.phase = "map";
+      run.special = null;
+      run.opp = genOpponent();
+    }
     save(); render();
   }
 
@@ -276,12 +297,12 @@ const Rogue = (() => {
     RO.forEach((r, i) => { out[r] = base[r] * f ** i; });
     return out;
   }
-  function rollCards(boosted) {
+  function rollCards(boosted, n = 3, kinds = null) {
     const out = [];
     const listOf = { skill: ROGUE.skills, training: ROGUE.training, curse: ROGUE.curses, item: ROGUE.items };
     let guard = 0;
-    while (out.length < 3 && guard++ < 300) {
-      const type = weighted(Object.keys(ROGUE.typeWeights), (k) => ROGUE.typeWeights[k]);
+    while (out.length < n && guard++ < 300) {
+      const type = weighted(kinds || Object.keys(ROGUE.typeWeights), (k) => ROGUE.typeWeights[k]);
       const w = rankWeightsNow(boosted);
       let r = rankIdx(weighted(RO, (k) => w[k]));
       let pick = null;
@@ -293,7 +314,7 @@ const Rogue = (() => {
     }
     return out;
   }
-  function takeCard(id, pos) {
+  function takeCard(id, pos, after = advance) {
     const p = rogueCard(id);
     if (p.kind === "skill") run.team[pos].skills.push(id);
     if (p.kind === "training") { run.training.push(id); if (p.ult) run.ult = p.ult; }
@@ -306,7 +327,7 @@ const Rogue = (() => {
     }
     Sound.play(rankIdx(p.rank) >= 3 ? "ult" : "ability");
     toast(`${p.name} (${p.rank})${p.kind === "skill" ? ` → ${byId(run.team[pos].id).name}` : ""}`);
-    advance();
+    after();
   }
 
   // ---------------- drawing ----------------
@@ -323,8 +344,8 @@ const Rogue = (() => {
   }
   const chip = (id) => { const p = rogueCard(id); return p ? `<span class="rg-chip r-${p.rank}" style="--rk:${RANKS[p.rank].color}" title="${escapeHtml(p.name + " (" + p.rank + "): " + p.text)}">${escapeHtml(p.name)}</span>` : ""; };
   // look: the other team's own colour variant (index into c.looks). Your Stars (and recruits) wear your Locker Room skins.
-  function starCard(id, skills, cls = "", pos = null, look = null) {
-    const c = byId(id);
+  function starCard(id, skills, cls = "", pos = null, look = null, rank = null) {
+    const c = rank ? { ...byId(id), rank } : byId(id); // rank: raised at the Training Hall
     const img = look == null ? skinImg(c) : c.looks[look] || c.looks[0];
     return `<div class="rg-star ${cls}" ${pos != null ? `data-pos="${pos}"` : ""}>
       <img src="${spriteSrc(img)}" alt=""${sizeStyle(c)}>
@@ -333,14 +354,24 @@ const Rogue = (() => {
       ${skills ? `<div class="rgs-skills">${skills.map(chip).join("")}${"<span class=\"rg-chip empty\">+</span>".repeat(Math.max(0, ROGUE.maxSkills - skills.length))}</div>` : ""}
     </div>`;
   }
+  // one of your Stars (with its skills and any Training Hall rank)
+  // a Star of yours as it will play: Training Hall rank and stats included (for tooltips)
+  const memberView = (pos) => {
+    const m = run.team[pos], c = byId(m.id);
+    if (!m.boost) return c;
+    const v = { ...c, rank: m.rank };
+    ["str", "ctrl", "def", "per"].forEach((k) => { v[k] = c[k] + m.boost; });
+    return v;
+  };
+  const memberCard = (pos, cls = "") => { const m = run.team[pos]; return starCard(m.id, m.skills, cls, pos, null, m.rank || null); };
   function hearts() {
     return `<span class="rg-hearts">${"♥".repeat(Math.max(0, run.lives))}<i>${"♥".repeat(Math.max(0, ROGUE.lives - run.lives))}</i></span>`;
   }
   function stagePips() {
     const s = stageOf(run.wave);
     return `<div class="rg-pips">${Array.from({ length: 10 }, (_, i) => {
-      const k = i + 1, cls = k === 10 ? "boss" : k === 5 ? "mini" : "";
-      return `<span class="pip ${cls} ${k < s ? "done" : k === s ? "now" : ""}">${k === 10 ? "👑" : k === 5 ? "★" : ""}</span>`;
+      const k = i + 1, sp = (run.specialAt || []).includes(k), cls = k === 10 ? "boss" : k === 5 ? "mini" : sp ? "special" : "";
+      return `<span class="pip ${cls} ${k < s ? "done" : k === s ? "now" : ""}">${k === 10 ? "👑" : k === 5 ? "★" : sp ? "✦" : ""}</span>`;
     }).join("")}</div>`;
   }
 
@@ -353,6 +384,7 @@ const Rogue = (() => {
     if (run.phase === "recruit") showRecruit();
     else if (run.phase === "cards") showCards();
     else if (run.phase === "region") showRegions();
+    else if (run.phase === "special") showSpecial();
   }
 
   function renderHub() {
@@ -363,7 +395,8 @@ const Rogue = (() => {
         <li>Start with <b>six random D-rank Stars</b>: 2 Spikers, 2 Setters, 2 Receivers.</li>
         <li>Games are <b>first to 3</b>. Battle 5 of each region is a <b>Mini-Boss</b> (first to 5) and battle 10 a <b>Boss</b> (first to 7). Always win by 2.</li>
         <li>After every win, <b>recruit</b> one of the Stars you beat by trading one of yours, then pick <b>1 of 3 powerup cards</b>: Skills, Training, Items and Curses, ranked D to S. You start with <b>5 rerolls</b>, and get +1 for beating a Mini-Boss and +3 for a Boss.</li>
-        <li>Beat a region's Boss to travel to a new one. Every win pays <b>Star Tokens</b>. You have <b>3 lives</b>.</li>
+        <li>Two stages in every region are <b>special stages</b> instead of fights: a Shop, a Training Hall, a Gambling Den and more. Wins pay <b>Coins</b> to spend there.</li>
+        <li>Beat a region's Boss to travel to a new one. Every win also pays <b>Star Tokens</b>. You have <b>3 lives</b>.</li>
       </ul>
       <p class="rg-best">${b.wave ? `Best run: <b>battle ${b.wave}</b>${b.region ? ` (${escapeHtml(b.region)})` : ""}` : "No runs yet. Good luck!"}</p>
       <button id="rgNew" class="btn primary big-btn">Start a new run</button>
@@ -377,6 +410,7 @@ const Rogue = (() => {
     run = {
       v: 1, wave: 1, region: reg.id, from: null, team: starters(), training: [], curses: [], bag: [],
       ult: null, lives: ROGUE.lives, rerolls: ROGUE.rerolls, tokens: 0, wins: 0, phase: "map", offers: null, started: Date.now(),
+      coins: ROGUE.startCoins, purified: [], specialAt: rollSpecialSlots(true),
     };
     run.opp = genOpponent();
     run.notice = `Your run begins in ${reg.name}! Click two of your Stars to swap their spots.`;
@@ -393,26 +427,27 @@ const Rogue = (() => {
       <h2>Run over</h2>
       <p>Your run ended at <b>battle ${run.wave}</b> in <b>${escapeHtml(reg.name)}</b> after ${run.wins} win${run.wins === 1 ? "" : "s"}.</p>
       <p><span class="token-icon">★</span> ${run.tokens} Star Tokens earned this run.</p>
-      <div class="rm-stars">${Rules.POSITIONS.map((p) => starCard(run.team[p].id, run.team[p].skills)).join("")}</div>
+      <div class="rm-stars">${Rules.POSITIONS.map((p) => memberCard(p)).join("")}</div>
       <button id="rgDone" class="btn primary big-btn">Back</button>
     </div>`;
     $("rgDone").addEventListener("click", () => { Sound.play("click"); run = null; save(); render(); });
   }
 
   function renderRun() {
-    const reg = rogueRegion(run.region), o = run.opp, kind = o.kind;
+    const reg = rogueRegion(run.region), o = run.opp, kind = o ? o.kind : "special";
     const bgUrl = `assets/backgrounds/${reg.bg}.png`;
     const grid = (team, cls, order, skills) => `<div class="rg-grid ${cls}">${order.map((p) => skills
-      ? starCard(team[p].id, team[p].skills, "slot" + (sel === p ? " sel" : ""), p)
+      ? memberCard(p, "slot" + (sel === p ? " sel" : ""))
       : starCard(team[p], null, "slot opp", null, o.looks[p] || 0)).join("")}</div>`;
     const ultName = run.ult ? Rules.ultInfo(run.ult).name : "None yet";
     const kindLabel = kind === "boss" ? `<span class="rg-boss">👑 BOSS</span>` : kind === "mini" ? `<span class="rg-mini">★ MINI-BOSS</span>` : "";
-    const lo = o.loadout, cpuCount = lo.team.length + Object.values(lo.skills).reduce((a, s) => a + s.length, 0);
+    const lo = o ? o.loadout : null, cpuCount = o ? lo.team.length + Object.values(lo.skills).reduce((a, s) => a + s.length, 0) : 0;
+    const sp = run.special && ROGUE.specials[run.special.type];
     $b().innerHTML = `
       <div class="rg-banner" style="--rc:${reg.color};background-image:linear-gradient(90deg,#000c,#0006 60%,#0000),url(${bgUrl})">
-        <div><div class="rg-region">${escapeHtml(reg.name)}</div><div class="rg-wave">Battle ${run.wave} · stage ${stageOf(run.wave)} of 10</div></div>
+        <div><div class="rg-region">${escapeHtml(reg.name)}</div><div class="rg-wave">${kind === "special" ? "Special stage" : `Battle ${run.wave}`} · stage ${stageOf(run.wave)} of 10</div></div>
         ${stagePips()}
-        <div class="rg-stats">${hearts()}<span title="Rerolls left">🎲 ${run.rerolls}</span><span title="Star Tokens earned this run">★ ${run.tokens}</span></div>
+        <div class="rg-stats">${hearts()}<span title="Coins (spend them at special stages)">🪙 ${run.coins || 0}</span><span title="Rerolls left">🎲 ${run.rerolls}</span><span title="Star Tokens earned this run">★ ${run.tokens}</span></div>
       </div>
       ${run.notice ? `<p class="rg-notice">${escapeHtml(run.notice)}</p>` : ""}
       <div class="rg-main">
@@ -424,11 +459,18 @@ const Rogue = (() => {
           <div class="rg-loadout">
             <div><b>Ultimate:</b> ${escapeHtml(ultName)}</div>
             <div><b>Training:</b> ${run.training.length ? run.training.map(chip).join("") : '<span class="muted">none</span>'}</div>
-            ${run.curses.length ? `<div><b>Curses:</b> ${run.curses.map(chip).join("")}</div>` : ""}
+            ${run.curses.length ? `<div><b>Curses:</b> ${run.curses.map((id) => chip(id) + ((run.purified || []).includes(id) ? "<span class=\"small\" title=\"Purified: no drawback\">✨</span>" : "")).join("")}</div>` : ""}
             <div><b>Bag (${run.bag.length}/${ROGUE.bagSize}):</b> ${run.bag.length ? run.bag.map(chip).join("") : '<span class="muted">empty</span>'}</div>
           </div>
         </div>
-        <div class="panel rg-opp">
+        ${!o ? `<div class="panel rg-opp rg-special-panel">
+          <h2>✦ Special stage</h2>
+          <div class="rg-sp-big">${sp ? sp.icon : "✦"}</div>
+          <h2>${sp ? escapeHtml(sp.name) : ""}</h2>
+          <p>${sp ? escapeHtml(sp.text) : ""}</p>
+          <button id="rgEnter" class="btn primary big-btn">Enter</button>
+          <button id="rgAbandon" class="btn secondary small-btn">Abandon run</button>
+        </div>` : `<div class="panel rg-opp">
           <h2>${kindLabel} ${escapeHtml(o.name)}</h2>
           <div class="rg-opp-head">${logoCard(o.logo, o.color, "small")}
             <div class="small">${o.coach ? `Coach <b>${escapeHtml(castOf(o.coach).name)}</b><br>` : ""}First to <b>${o.points}</b>, win by 2 · ${courtThumb(o.court)} ${escapeHtml(courtById(o.court).name)}<br>
@@ -438,11 +480,11 @@ const Rogue = (() => {
           ${cpuCount ? `<details class="rg-cpu-pu"><summary class="small">Their powerups</summary><div>${lo.team.map(chip).join("")}${Rules.POSITIONS.filter((p) => lo.skills[p].length).map((p) => `<div class="small">${escapeHtml(byId(o.team[p]).name)}: ${lo.skills[p].map(chip).join("")}</div>`).join("")}</div></details>` : ""}
           <button id="rgFight" class="btn primary big-btn">${kind === "boss" ? "Face the Boss!" : kind === "mini" ? "Face the Mini-Boss!" : "Fight!"}</button>
           <button id="rgAbandon" class="btn secondary small-btn">Abandon run</button>
-        </div>
+        </div>`}
       </div>`;
     $b().querySelectorAll(".rg-grid.mine .rg-star").forEach((el) => {
       const p = +el.dataset.pos;
-      attachTooltip(el, () => byId(run.team[p].id));
+      attachTooltip(el, () => memberView(p));
       el.addEventListener("click", () => {
         if (sel == null) { sel = p; Sound.play("click"); }
         else if (sel === p) sel = null;
@@ -451,11 +493,12 @@ const Rogue = (() => {
         renderRun();
       });
     });
+    if (!o) $("rgEnter").addEventListener("click", () => { Sound.play("click"); showSpecial(); });
     $b().querySelectorAll(".rg-grid.theirs .rg-star").forEach((el, i) => {
       const p = [2, 1, 3, 6, 4, 5][i];
       attachTooltip(el, () => byId(o.team[p]));
     });
-    $("rgFight").addEventListener("click", () => { Sound.play("click"); run.notice = ""; save(); fight(); });
+    if (o) $("rgFight").addEventListener("click", () => { Sound.play("click"); run.notice = ""; save(); fight(); });
     $("rgAbandon").addEventListener("click", () => {
       if (!confirm("Abandon this run? It ends right now.")) return;
       recordBest(); run.phase = "over"; save(); render();
@@ -491,19 +534,20 @@ const Rogue = (() => {
       el.addEventListener("click", () => { Sound.play("click"); chooseSwap(id); });
     });
   }
-  function chooseSwap(newId) {
+  function chooseSwap(newId, after = null) {
     const nc = byId(newId);
     showModal(`Who makes room for ${nc.name}?`, "The Star you trade away leaves with its skills. The new Star takes its spot.",
-      `<div class="rm-stars">${Rules.POSITIONS.map((p) => starCard(run.team[p].id, run.team[p].skills, "", p)).join("")}</div>`,
+      `<div class="rm-stars">${Rules.POSITIONS.map((p) => memberCard(p)).join("")}</div>`,
       [{ label: "◂ Back", fn: () => render() }]);
     $("rmBody").querySelectorAll(".rg-star").forEach((el) => {
       const p = +el.dataset.pos;
-      attachTooltip(el, () => byId(run.team[p].id));
+      attachTooltip(el, () => memberView(p));
       el.addEventListener("click", () => {
         const old = byId(run.team[p].id).name;
         run.team[p] = { id: newId, skills: [] };
         Sound.play("ability");
         toast(`${nc.name} joined! ${old} left the team.`);
+        if (after) { after(); return; }
         run.phase = "cards"; run.offers = rollCards(run.boosted); save(); render();
       });
     });
@@ -528,16 +572,16 @@ const Rogue = (() => {
       });
     });
   }
-  function chooseStar(id) {
+  function chooseStar(id, after = advance) {
     const p = rogueCard(id);
     showModal(`Give ${p.name} to…`, `${escapeHtml(p.text)} Each Star holds up to ${ROGUE.maxSkills} skills.`,
-      `<div class="rm-stars">${Rules.POSITIONS.map((pos) => starCard(run.team[pos].id, run.team[pos].skills, canTake(pos, p) ? "" : "off", pos)).join("")}</div>`,
+      `<div class="rm-stars">${Rules.POSITIONS.map((pos) => memberCard(pos, canTake(pos, p) ? "" : "off")).join("")}</div>`,
       [{ label: "◂ Back", fn: () => render() }]);
     $("rmBody").querySelectorAll(".rg-star").forEach((el) => {
       const pos = +el.dataset.pos;
-      attachTooltip(el, () => byId(run.team[pos].id));
+      attachTooltip(el, () => memberView(pos));
       if (el.classList.contains("off")) return;
-      el.addEventListener("click", () => takeCard(id, pos));
+      el.addEventListener("click", () => takeCard(id, pos, after));
     });
   }
 
@@ -551,10 +595,207 @@ const Rogue = (() => {
         Sound.play("ult");
         run.from = run.region;
         run.region = el.dataset.id;
+        run.specialAt = rollSpecialSlots(false);
         run.notice = `Welcome to ${rogueRegion(run.region).name}!`;
         nextWave();
       });
     });
+  }
+
+
+  // ---------------- special stages ----------------
+  const POS = Rules.POSITIONS;
+  const rankOfM = (p) => run.team[p].rank || byId(run.team[p].id).rank;
+  const nextRank = (r) => RO[Math.min(4, rankIdx(r) + 1)];
+  const hasSkills = () => POS.some((p) => run.team[p].skills.length);
+  // skills that have a higher rank in their family (Power Arm D -> C...)
+  function upgradeOf(id) {
+    const k = rogueCard(id);
+    if (!k || !k.family) return null;
+    return ROGUE.skills.filter((x) => x.family === k.family && rankIdx(x.rank) > rankIdx(k.rank)).sort((a, b) => rankIdx(a.rank) - rankIdx(b.rank))[0] || null;
+  }
+  const upgradeable = () => POS.flatMap((p) => run.team[p].skills.map((id, i) => ({ p, i, id, up: upgradeOf(id) }))).filter((x) => x.up);
+  const dirtyCurses = () => run.curses.filter((id) => !(run.purified || []).includes(id) && rogueCard(id).fx.some((e) => e.bad));
+  const SPECIAL_OK = {
+    shop: () => true,
+    training: () => POS.some((p) => rankOfM(p) !== "S"),
+    forge: () => upgradeable().length > 0,
+    refresh: hasSkills,
+    purifier: () => dirtyCurses().length > 0,
+    gamble: () => true,
+    chaos: () => hasSkills() || run.training.some((id) => !rogueCard(id).ult),
+    dojo: () => hasSkills() && POS.some((p) => run.team[p].skills.length < ROGUE.maxSkills),
+    chest: () => true,
+    scout: () => true,
+    spring: () => run.lives < ROGUE.maxLives,
+  };
+  function genSpecial(force = null) {
+    const types = Object.keys(ROGUE.specials).filter((t) => SPECIAL_OK[t]() && t !== run.lastSpecial);
+    const type = force || rnd(types.length ? types : ["shop"]);
+    run.lastSpecial = type;
+    const sp = { type };
+    if (type === "shop") { sp.offers = rollCards(false, 4); sp.sold = []; }
+    if (type === "scout") {
+      const avg = Math.round(POS.reduce((a, p) => a + rankIdx(rankOfM(p)), 0) / 6);
+      const want = RO[Math.min(4, avg + 1)], mine = POS.map((p) => run.team[p].id);
+      let pool = CREATURES.filter((c) => c.rank === want && !mine.includes(c.id)).map((c) => c.id);
+      if (pool.length < 3) pool = CREATURES.filter((c) => Math.abs(rankIdx(c.rank) - rankIdx(want)) <= 1 && !mine.includes(c.id)).map((c) => c.id);
+      sp.offers = []; while (sp.offers.length < 3 && pool.length) sp.offers.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    }
+    return sp;
+  }
+  function leaveSpecial() { run.special = null; run.notice = ""; nextWave(); }
+  function pay(n) {
+    if ((run.coins || 0) < n) { toast(`Not enough Coins (you have ${run.coins || 0}).`); Sound.play("shank"); return false; }
+    run.coins -= n;
+    return true;
+  }
+  const coinTag = (n) => `<span class="rg-price${(run.coins || 0) < n ? " poor" : ""}">🪙 ${n}</span>`;
+  const leaveBtn = { label: "Leave ▸", primary: true, fn: leaveSpecial };
+  // a random skill of this rank that this Star can hold (not one it has)
+  function randomSkill(rank, id, have) {
+    const c = byId(id);
+    const ok = ROGUE.skills.filter((k) => k.rank === rank && !(k.needNot && c.classes.includes(k.needNot)) && !have.includes(k.id) && !have.some((h) => rogueCard(h).family && rogueCard(h).family === k.family));
+    return ok.length ? rnd(ok).id : null;
+  }
+
+  function showSpecial() {
+    const sp = run.special;
+    if (!sp) return;
+    const info = ROGUE.specials[sp.type];
+    const title = `${info.icon} ${info.name}`;
+    const sub = `${escapeHtml(info.text)} · You have <b>🪙 ${run.coins || 0}</b> Coins.`;
+    const body = $("rmBody");
+    const starsOf = (cls = () => "") => `<div class="rm-stars">${POS.map((p) => memberCard(p, cls(p))).join("")}</div>`;
+    const wire = (fn) => body.querySelectorAll(".rg-star").forEach((el) => {
+      const p = +el.dataset.pos;
+      attachTooltip(el, () => memberView(p));
+      if (!el.classList.contains("off")) el.addEventListener("click", () => fn(p));
+    });
+    const again = () => { save(); render(); };
+
+    if (sp.type === "shop") {
+      showModal(title, sub, `<div class="rm-cards shop">${sp.offers.map((id, i) => `<div class="rg-shop-item">${cardHTML(id, sp.sold.includes(i) ? "off sold" : "")}${sp.sold.includes(i) ? '<span class="rg-price">Sold</span>' : coinTag(ROGUE.cardPrice[rogueCard(id).rank])}</div>`).join("")}</div>`,
+        [{ label: `🔄 New stock (🪙 ${ROGUE.shopReroll})`, fn: () => { if (pay(ROGUE.shopReroll)) { sp.offers = rollCards(false, 4); sp.sold = []; again(); } } }, leaveBtn]);
+      body.querySelectorAll(".rg-card").forEach((el, i) => {
+        if (sp.sold.includes(i)) return;
+        const id = sp.offers[i], k = rogueCard(id), price = ROGUE.cardPrice[k.rank];
+        el.addEventListener("click", () => {
+          if ((run.coins || 0) < price) { pay(price); return; }
+          if (k.kind === "item" && !k.instant && run.bag.length >= ROGUE.bagSize) { toast("Your bag is full."); return; }
+          const done = () => { run.coins -= price; sp.sold.push(i); again(); };
+          if (k.kind === "skill") chooseStar(id, done); else takeCard(id, null, done);
+        });
+      });
+    } else if (sp.type === "training") {
+      showModal(title, sub + " Pick a Star to train.", `<div class="rm-stars">${POS.map((p) => {
+        const r = rankOfM(p), to = nextRank(r);
+        return `<div class="rg-shop-item">${memberCard(p, r === "S" ? "off" : "")}${r === "S" ? '<span class="muted small">Max rank</span>'
+          : `<span class="small">${r} → ${to} (+${ROGUE.rankUpStats[to]} stats) ${coinTag(ROGUE.rankUpPrice[to])}</span>`}</div>`;
+      }).join("")}</div>`, [leaveBtn]);
+      wire((p) => {
+        const m = run.team[p], to = nextRank(rankOfM(p));
+        if (!pay(ROGUE.rankUpPrice[to])) return;
+        m.rank = to; m.boost = (m.boost || 0) + ROGUE.rankUpStats[to];
+        Sound.play("ult"); toast(`${byId(m.id).name} trained up to rank ${to}! (+${ROGUE.rankUpStats[to]} to every stat)`);
+        again();
+      });
+    } else if (sp.type === "forge") {
+      const ups = upgradeable();
+      showModal(title, sub, ups.length ? `<div class="rg-list">${ups.map((u, i) => `<button class="rg-row" data-i="${i}">${chip(u.id)} → ${chip(u.up.id)} <span class="muted small">on ${escapeHtml(byId(run.team[u.p].id).name)}</span> ${coinTag(ROGUE.cardPrice[u.up.rank])}</button>`).join("")}</div>`
+        : '<p class="muted">Nothing left to upgrade.</p>', [leaveBtn]);
+      body.querySelectorAll(".rg-row").forEach((el) => el.addEventListener("click", () => {
+        const u = ups[+el.dataset.i];
+        if (!pay(ROGUE.cardPrice[u.up.rank])) return;
+        run.team[u.p].skills[u.i] = u.up.id;
+        Sound.play("ult"); toast(`Upgraded to ${u.up.name} (${u.up.rank})!`);
+        again();
+      }));
+    } else if (sp.type === "refresh") {
+      showModal(title, sub + " Click a skill to remove it.", `<div class="rg-list">${POS.filter((p) => run.team[p].skills.length).map((p) => `<div class="rg-row static"><b>${escapeHtml(byId(run.team[p].id).name)}:</b> ${run.team[p].skills.map((id, i) => `<button class="rg-x" data-p="${p}" data-i="${i}">${chip(id)} ✕</button>`).join("")}</div>`).join("") || '<p class="muted">No skills left.</p>'}</div>`, [leaveBtn]);
+      body.querySelectorAll(".rg-x").forEach((el) => el.addEventListener("click", () => {
+        const m = run.team[+el.dataset.p], id = m.skills.splice(+el.dataset.i, 1)[0];
+        Sound.play("swing"); toast(`Removed ${rogueCard(id).name}.`); again();
+      }));
+    } else if (sp.type === "purifier") {
+      const list = dirtyCurses();
+      showModal(title, sub, sp.used ? '<p>The water has gone still. One curse per visit.</p>' : `<div class="rg-list">${list.map((id) => `<button class="rg-row" data-id="${id}">${chip(id)} <span class="small">${escapeHtml(rogueCard(id).text)}</span></button>`).join("")}</div>`, [leaveBtn]);
+      body.querySelectorAll(".rg-row").forEach((el) => el.addEventListener("click", () => {
+        run.purified = [...(run.purified || []), el.dataset.id]; sp.used = true;
+        Sound.play("ult"); toast(`${rogueCard(el.dataset.id).name} purified: no more drawback!`); again();
+      }));
+    } else if (sp.type === "gamble") {
+      if (sp.result) {
+        showModal(title, "The dice have spoken!", `<div class="rm-stars offers">${memberCard(sp.result.pos)}</div><p>${escapeHtml(sp.result.text)}</p>`, [leaveBtn]);
+        return;
+      }
+      showModal(title, sub + " Pick a Star to gamble away. Free, once per visit.", starsOf(), [leaveBtn]);
+      wire((p) => {
+        const old = run.team[p], oldName = byId(old.id).name;
+        const pool = CREATURES.filter((c) => c.id !== old.id);
+        const nu = rnd(pool), skills = [];
+        old.skills.forEach((id) => { const k = randomSkill(rogueCard(id).rank, nu.id, skills); if (k) skills.push(k); });
+        run.team[p] = { id: nu.id, skills };
+        sp.result = { pos: p, text: `${oldName} was traded for ${nu.name} (rank ${nu.rank})${skills.length ? ` with ${skills.length} random skill${skills.length > 1 ? "s" : ""}` : ""}!` };
+        Sound.play(rankIdx(nu.rank) >= 3 ? "ult" : "ability"); again();
+      });
+    } else if (sp.type === "chaos") {
+      if (sp.used) { showModal(title, "The shrine falls silent.", '<p>Your whole team has been rerolled. Good luck!</p>', [leaveBtn]); return; }
+      showModal(title, sub, `<p>Every Skill on every Star, and every Training card (except Playbooks), becomes a random card of the same rank. Curses and items stay.</p>`,
+        [{ label: "🌀 Reroll everything", fn: () => {
+          POS.forEach((p) => { const m = run.team[p], out = []; m.skills.forEach((id) => { const k = randomSkill(rogueCard(id).rank, m.id, out); out.push(k || id); }); m.skills = out; });
+          run.training = run.training.map((id) => {
+            const k = rogueCard(id);
+            if (k.ult) return id;
+            const opts = ROGUE.training.filter((t) => t.rank === k.rank && !t.ult && t.id !== id);
+            return opts.length ? rnd(opts).id : id;
+          });
+          sp.used = true; Sound.play("ult"); again();
+        } }, leaveBtn]);
+    } else if (sp.type === "dojo") {
+      if (sp.moving) {
+        const m = run.team[sp.moving.p], id = m.skills[sp.moving.i], k = rogueCard(id);
+        showModal(title, `Move ${escapeHtml(k.name)} to which Star?`, starsOf((p) => (p !== sp.moving.p && canTake(p, k) ? "" : "off")),
+          [{ label: "◂ Back", fn: () => { sp.moving = null; again(); } }]);
+        wire((p) => { m.skills.splice(sp.moving.i, 1); run.team[p].skills.push(id); sp.moving = null; Sound.play("ability"); toast(`${k.name} moved to ${byId(run.team[p].id).name}.`); again(); });
+        return;
+      }
+      showModal(title, sub + " Click a skill to move it.", `<div class="rg-list">${POS.filter((p) => run.team[p].skills.length).map((p) => `<div class="rg-row static"><b>${escapeHtml(byId(run.team[p].id).name)}:</b> ${run.team[p].skills.map((id, i) => `<button class="rg-x" data-p="${p}" data-i="${i}">${chip(id)} ➜</button>`).join("")}</div>`).join("")}</div>`, [leaveBtn]);
+      body.querySelectorAll(".rg-x").forEach((el) => el.addEventListener("click", () => { sp.moving = { p: +el.dataset.p, i: +el.dataset.i }; again(); }));
+    } else if (sp.type === "chest") {
+      if (!sp.card) {
+        showModal(title, sub, '<div class="rg-sp-big">🎁</div>', [{ label: "Open it!", primary: true, fn: () => {
+          const cursed = Math.random() < 0.25 && ROGUE.curses.some(allowed);
+          sp.card = cursed ? rnd(ROGUE.curses.filter(allowed)).id : rollCards(false, 1, ["skill", "training", "item"])[0];
+          Sound.play(cursed ? "shank" : "perfect"); again();
+        } }, leaveBtn]);
+        return;
+      }
+      const k = rogueCard(sp.card), cursed = k.kind === "curse";
+      if (sp.taken) { showModal(title, "The chest is empty.", cardHTML(sp.card, "off"), [leaveBtn]); return; }
+      const take = () => { const done = () => { sp.taken = true; again(); }; if (k.kind === "skill") chooseStar(sp.card, done); else takeCard(sp.card, null, done); };
+      showModal(title, cursed ? "Oh no, it's cursed! It sticks to your team." : "Look what was inside!", `<div class="rm-cards one">${cardHTML(sp.card)}</div>`,
+        cursed ? [{ label: "Take it (you have to)", primary: true, fn: take }]
+          : [{ label: "Take it", primary: true, fn: () => { if (k.kind === "item" && !k.instant && run.bag.length >= ROGUE.bagSize) { toast("Your bag is full."); return; } take(); } }, { label: "Leave it", fn: leaveSpecial }]);
+    } else if (sp.type === "scout") {
+      showModal(title, sub + " Pick a Star to buy; you'll trade one of yours for it.", `<div class="rm-stars offers">${sp.offers.map((id) => `<div class="rg-shop-item">${starCard(id, null, (sp.bought ? "off" : "") + " offer")}${coinTag(ROGUE.starPrice[byId(id).rank])}</div>`).join("")}</div>`, [leaveBtn]);
+      body.querySelectorAll(".rg-star").forEach((el, i) => {
+        const id = sp.offers[i];
+        attachTooltip(el, () => byId(id));
+        if (sp.bought) return;
+        el.addEventListener("click", () => {
+          const price = ROGUE.starPrice[byId(id).rank];
+          if ((run.coins || 0) < price) { pay(price); return; }
+          chooseSwap(id, () => { run.coins -= price; sp.bought = true; again(); });
+        });
+      });
+    } else if (sp.type === "spring") {
+      showModal(title, sub, `<div class="rg-sp-big">⛲</div><p>Lives: ${hearts()}</p>`, [
+        { label: `Drink (🪙 ${ROGUE.springPrice} for +1 life)`, disabled: sp.used || run.lives >= ROGUE.maxLives, fn: () => {
+          if (!pay(ROGUE.springPrice)) return;
+          run.lives = Math.min(ROGUE.maxLives, run.lives + 1); sp.used = true; Sound.play("ult"); toast("+1 life!"); again();
+        } }, leaveBtn]);
+    }
   }
 
   // ---------------- the item bag (in a match) ----------------
@@ -619,7 +860,7 @@ const Rogue = (() => {
     matchEnd,
     run: () => run,
     // for testing
-    _gen: { genOpponent, cpuLoadout, rollCards, starters },
+    _gen: { genOpponent, cpuLoadout, rollCards, starters, genSpecial },
     _set: (r) => { run = r; },
   };
 })();
