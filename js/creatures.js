@@ -248,7 +248,7 @@ const CREATURES = [
   },
   {
     id: "jackonda", name: "Jackonda", looks: ["assets/creatures/jackonda.png"], size: 1.45, menuSize: 1.15, holdAt: 0.42, // a giant snake hauling big pumpkins; ball rests on his coils
-    recolors: [{ id: "moonlit", name: "Moonlit", img: "assets/creatures/recolors/jackonda_moonlit.png" }, { id: "poison", name: "Poison Patch", img: "assets/creatures/recolors/jackonda_poison.png" }, { id: "harvest", name: "Harvest Gold", img: "assets/creatures/recolors/jackonda_harvest.png" }], faces: "right",
+    recolors: [{ id: "moonlit", name: "Moonlit Ghost", img: "assets/creatures/recolors/jackonda_moonlit.png" }, { id: "poison", name: "Poison Patch", img: "assets/creatures/recolors/jackonda_poison.png" }, { id: "harvest", name: "Lantern Festival", img: "assets/creatures/recolors/jackonda_harvest.png" }], faces: "right",
     classes: ["setter"],
     rank: "A",
     tags: ["spooky", "plant", "snake"],

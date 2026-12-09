@@ -184,6 +184,7 @@ PARTS = {
         "head":    [(5, 33, 1), (7, 47, 1), (8, 55, 1)],
         "body":    [(13, 83, 2), (5, 111, 0), (37, 155, 36), (66, 189, 65)],
         "pumpkin": [(151, 45, 13), (191, 54, 12), (184, 77, 44), (255, 112, 67)],
+        "eyes":    [(255, 255, 255)],
     },
     "papillon": {
         "frame": [(44, 44, 44), (66, 66, 66)],
@@ -434,9 +435,18 @@ SKINS = {
         "snow": ("Snow Giraffe", dict(body=H("#c8d0dc", "#e4eaf2", "#f4f8fc", "#ffffff"), spots=H("#5a6a88", "#7a8aaa"), tube=H("#d06000", "#ff8a10"))),
     },
     "jackonda": {
-        "moonlit": ("Moonlit", dict(head=H("#04061a", "#080c2a", "#0c1238"), body=H("#0c1640", "#16245e", "#2a3e8a", "#4a62b4"), pumpkin=H("#3e4c70", "#5a6a90", "#7a8aae", "#aebcdc"))),
-        "poison": ("Poison Patch", dict(head=H("#060408", "#0c0a10", "#141018"), body=H("#1a5a00", "#2a8a00", "#50c010", "#90f040"), pumpkin=H("#2a0a40", "#3a0e58", "#5a1a80", "#8a34b8"))),
-        "harvest": ("Harvest Gold", dict(head=H("#1e0408", "#2e060c", "#3a0810"), body=H("#4a0a10", "#6a1018", "#901a24", "#b8303a"), pumpkin=H("#8a5a00", "#a87400", "#c89418", "#f4c430"))),
+        # night-sky serpent: indigo at the head, fading to starlight down the tail; ghostly pale pumpkins with cyan eyes
+        "moonlit": ("Moonlit Ghost", dict(head=H("#05041a", "#0a0a30", "#121444"),
+                                          body={"along": H("#140e48", "#26247e", "#3c4ec0", "#7ea8ff", "#d4e6ff")},
+                                          pumpkin={"fade": H("#ffffff", "#d8e6ff", "#8aa4ec", "#4a5cae")}, eyes=H("#5ff4ff"))),
+        # toxic green coils going acid-bright toward the tail; violet pumpkins with lime eyes
+        "poison": ("Poison Patch", dict(head=H("#0a0410", "#140a1e", "#1e0e2c"),
+                                        body={"along": H("#04180a", "#0e5a08", "#4cb400", "#a4f020", "#e4ff7a")},
+                                        pumpkin={"fade": H("#e890ff", "#b04ae8", "#7a1cb8", "#480a78")}, eyes=H("#c4ff2a"))),
+        # paper-lantern festival: ember-red coils glowing gold toward the tail; pumpkins lit from inside with fire eyes
+        "harvest": ("Lantern Festival", dict(head=H("#1a0204", "#2a0408", "#3a060c"),
+                                             body={"along": H("#3a0208", "#7a0c10", "#c02a10", "#f07a18", "#ffc040")},
+                                             pumpkin={"fade": H("#fff8c8", "#ffe060", "#ffb020", "#f07a00")}, eyes=H("#ff2a00"))),
     },
     "papillon": {
         "morpho": ("Blue Morpho", dict(frame=H("#0a0c14", "#161a28"), body=H("#1e2640", "#2e3a5e"), wing=H("#0a5ad8", "#20a8ff"))),
@@ -490,6 +500,7 @@ def build(star, sid, pal):
     pts = [(x, y) for y in range(im.height) for x in range(im.width) if px[x, y][3]]
     cx = sum(p[0] for p in pts) / len(pts); cy = sum(p[1] for p in pts) / len(pts)
     top = min(p[1] for p in pts); bot = max(p[1] for p in pts)
+    left = min(p[0] for p in pts); right = max(p[0] for p in pts)
     far = {}
     for x, y in pts:
         hit = lookup.get(px[x, y][:3])
@@ -501,7 +512,9 @@ def build(star, sid, pal):
             if not hit: continue
             part, t = hit
             p = pal[part]
-            if isinstance(p, dict) and "fade" in p:   # colour fades from the top of the Star to the bottom
+            if isinstance(p, dict) and "along" in p:   # colour runs along the Star from left to right (a snake's length)
+                c = ramp(p["along"], 0.8 * (x - left) / max(1, right - left) + 0.2 * t)
+            elif isinstance(p, dict) and "fade" in p:   # colour fades from the top of the Star to the bottom
                 c = ramp(p["fade"], 0.8 * (y - top) / max(1, bot - top) + 0.2 * t)
             elif isinstance(p, dict) and "tips" in p:   # colour runs from the body out to the tips
                 d = math.hypot(x - cx, y - cy) / far[part]
