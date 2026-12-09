@@ -54,7 +54,7 @@ const Rogue = (() => {
   }
 
   // how strong the other team's Stars are: a target rank (0 = D ... 4 = S) that climbs every battle
-  const rankTarget = (wave, kind) => Math.min(4.4, 0.05 + (wave - 1) * 0.085 + (kind === "boss" ? 0.7 : kind === "mini" ? 0.35 : 0));
+  const rankTarget = (wave, kind) => Math.min(4.4, 0.05 + (wave - 1) * 0.072 + (kind === "boss" ? 0.55 : kind === "mini" ? 0.3 : 0));
   function pickStar(cls, t, reg, taken) {
     const pool = CREATURES.filter((c) => c.classes.includes(cls) && !taken.includes(c.id));
     return weighted(pool, (c) => Math.exp(-((rankIdx(c.rank) - t) ** 2) / 0.6) * ((c.tags || []).some((g) => reg.tags.includes(g)) ? 3.5 : 1) + 0.0005).id;
