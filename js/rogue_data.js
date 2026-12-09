@@ -52,6 +52,7 @@ const ROGUE = {
   cardPrice: { D: 30, C: 50, B: 80, A: 130, S: 220 },
   rankUpPrice: { C: 60, B: 100, A: 160, S: 260 },   // Training Hall: the price of the rank it rises TO
   rankUpStats: { C: 7, B: 6, A: 10, S: 14 },        // ...and how much every stat goes up
+  starPrice: { D: 40, C: 70, B: 110, A: 170, S: 280 }, // Scout Camp
   shopReroll: 15, springPrice: 250,
 };
 
@@ -66,6 +67,7 @@ ROGUE.specials = {
   chaos:    { name: "Chaos Shrine",    icon: "chaos", text: "Reroll every Skill and Training card your team has into random ones of the same rank." },
   dojo:     { name: "Skill Dojo",      icon: "gi", text: "Move skills from one Star to another, for free." },
   chest:    { name: "Treasure Chest",  icon: "gift", text: "A free random card... but there's a 25% chance it's a Curse." },
+  scout:    { name: "Scout Camp",      icon: "telescope", text: "Buy one of three Stars a rank above your team, trading one of yours." },
   spring:   { name: "Healing Spring",  icon: "fountain", text: "Pay a lot of Coins for +1 life." },
 };
 
