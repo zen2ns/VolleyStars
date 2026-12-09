@@ -2104,6 +2104,47 @@ function showAim(mode) {
   } else zoneEl.style.display = "none";
   $("aimRing").classList.add("hidden");
   $("aimRead").classList.add("hidden");
+  if (mode.kind !== "lean") oppAuras(mode);
+}
+// Red auras on every Star you could aim at, like before: brighter = a better spot to hit
+// (judged from where they normally stand: their shift is hidden)
+function oppAuras(mode) {
+  const p = M.pending;
+  if (!p) return;
+  const T = M.player, O = M.cpu, holder = p.serve ? 1 : p.holderPos;
+  const special = M.armed && SPIKE_ABILITIES.includes(M.armed.id) ? M.armed.id : null;
+  const kind = mode.kind === "spike" ? "spike" : mode.kind;
+  // Each Star glows by how likely it is to botch a ball hit near it (like before: the weak diggers light up).
+  // Blockers glow blue instead: they're up at the net, not digging.
+  const blk = mode.kind === "spike" || mode.kind === "tip" ? Rules.blockersOf(O) : [];
+  const dk = mode.kind === "spike" ? "spike" : mode.kind === "tip" ? "tip" : "serve";
+  const power = dk === "tip" ? 22 : dk === "serve" ? Rules.servePowerEstimate(T, p.serveType) : Rules.spikeBasePower(T, holder, p.quality, levelFor("player"), special);
+  Rules.POSITIONS.forEach((q) => {
+    if (blk.includes(q)) return;
+    if ((mode.kind === "tip" && !Rules.isFront(q)) || (mode.kind === "hard" && Rules.isFront(q))) return; // can't put it there
+    const c = O.at[q], r = Rules.receiveSkill(O, q, dk === "tip" ? "free" : dk);
+    const f = (dk === "spike" ? Rules.GEO.spikeDig : 1) * 0.9; // a ball a step away from them
+    const mean = CONFIG.receiveBase + (dk === "spike" ? CONFIG.spikeDigBonus : 0) + r.skill * f - power;
+    const miss = Rules.clamp((CONFIG.errorBelow - mean + r.spread) / (2 * r.spread), 0, 1);
+    const el = elOf.get(c);
+    el.classList.add("pick-opp");
+    el.style.setProperty("--k", Rules.clamp(0.1 + miss * 2.2, 0, 1).toFixed(2));
+  });
+  // the hover circle's heat is measured against the best spot on their court
+  M.auraBest = Math.max(0.03, ...AI.gridPts("cpu", mode.kind === "spike" ? "spike" : mode.kind).map((pt) => spotValue(mode, pt)));
+}
+// how good a spot is to hit (rough chance the point is won there, minus the risk of going out)
+function spotValue(mode, pt) {
+  const p = M.pending, T = M.player, O = M.cpu, holder = p.serve ? 1 : p.holderPos;
+  if (mode.kind === "spike" || mode.kind === "tip") {
+    const special = M.armed && SPIKE_ABILITIES.includes(M.armed.id) ? M.armed.id : null;
+    const e = AI.evalAim(T, holder, p.quality, O, pt, mode.kind, levelFor("player"), special);
+    return Math.max(0, e.kill - e.out * 0.4);
+  }
+  const r = Rules.aimRadius(T, 1, 70, "ok", mode.kind);
+  const power = Rules.servePowerEstimate(T, p.serveType);
+  const pts = AI.ringPts(pt, r);
+  return Math.max(0, pts.reduce((a, q) => a + (mode.kind === "float" || Rules.landsIn("cpu", q) ? Rules.geoMissChance(O, Rules.clampIn("cpu", q), "serve", power, 1, { home: true }) : -0.4), 0) / pts.length);
 }
 function clearOppGlow() {
   if (!M) return;
@@ -2140,44 +2181,27 @@ function aimPreview(pt) {
   const special = M.armed && SPIKE_ABILITIES.includes(M.armed.id) ? M.armed.id : null;
   let heat = 0;
   clearBlockers();
-  clearOppGlow();
-  const dkind = mode.kind === "tip" ? "tip" : mode.kind === "spike" ? "spike" : "serve";
-  if (mode.kind === "spike" || mode.kind === "tip") {
-    const e = AI.evalAim(T, holder, p.quality, O, pt, mode.kind, levelFor("player"), special);
-    heat = Rules.clamp(e.kill * 1.9 - e.out * 0.8 - e.block * 0.5, 0, 1);
-    if (mode.kind === "spike") {
-      const g = Rules.geoSpike("player", holder, "cpu", pt);
-      Rules.blockChances(T, holder, O, g.cross, Rules.spikeBasePower(T, holder, p.quality, levelFor("player"), special), g).forEach((b) => {
-        if (b.chance < 0.04) return;
-        const el = elOf.get(O.at[b.pos]);
-        el.classList.add("blocker-warn");
-        el.style.setProperty("--b", Math.min(1, b.chance * 2).toFixed(2));
-      });
-    }
-  } else {
-    const pts = AI.ringPts(pt, r);
-    const power = Rules.servePowerEstimate(T, p.serveType);
-    heat = Rules.clamp(pts.reduce((a, q) => a + (Rules.landsIn("cpu", q) || mode.kind === "float" ? Rules.geoMissChance(O, Rules.clampIn("cpu", q), "serve", power, 1, { home: true }) : -1), 0) / pts.length * 2.6, 0, 1);
-  }
-  const who = Rules.diggers(O, pt, dkind, { exclude: Rules.blockersOf(O), home: true })[0];
-  if (who) {
-    const power = dkind === "tip" ? 22 : dkind === "serve" ? Rules.servePowerEstimate(T, p.serveType) : Rules.spikeBasePower(T, holder, p.quality, levelFor("player"), special);
-    const miss = Rules.geoMissChance(O, pt, dkind, power, 1, { exclude: Rules.blockersOf(O), home: true });
-    const el = elOf.get(O.at[who.pos]);
-    el.classList.add("pick-opp");
-    el.style.setProperty("--k", Rules.clamp(0.15 + miss * 2, 0, 1).toFixed(2));
+  heat = Rules.clamp(spotValue(mode, pt) / (M.auraBest || 0.05), 0, 1);
+  if (mode.kind === "spike") {
+    const g = Rules.geoSpike("player", holder, "cpu", pt);
+    Rules.blockChances(T, holder, O, g.cross, Rules.spikeBasePower(T, holder, p.quality, levelFor("player"), special), g).forEach((b) => {
+      if (b.chance < 0.04) return;
+      const el = elOf.get(O.at[b.pos]);
+      el.classList.add("blocker-warn");
+      el.style.setProperty("--b", Math.min(1, b.chance * 2).toFixed(2));
+    });
   }
   // pale -> hot red (tips: pale -> bright green, serves: pale -> gold, hot spots still go red)
   const hue = mode.kind === "tip" ? [140, 255, 120] : [255, 40, 40];
   const pale = [255, 255, 255];
-  const mix = pale.map((v, i) => Math.round(v + (hue[i] - v) * Math.min(1, heat * 1.4)));
-  ring.style.setProperty("--rc", `rgb(${mix.join(",")})`);
-  ring.style.setProperty("--rf", `rgba(${hue.join(",")},${(0.06 + heat * 0.38).toFixed(2)})`);
+  const mix = pale.map((v, i) => Math.round(v + (hue[i] - v) * heat));
+  ring.style.setProperty("--rc", `rgb(${mix.join(",")})`); // heat: 1 = as good as the best Star to aim at
+  ring.style.setProperty("--rf", `rgba(${hue.join(",")},${(0.05 + heat * heat * 0.4).toFixed(2)})`);
   read.classList.add("hidden");
   return pt;
 }
 $("aimLayer").addEventListener("pointermove", (e) => { if (M && M.aimMode) aimPreview(courtPt(e)); });
-$("aimLayer").addEventListener("pointerleave", () => { $("aimRing").classList.add("hidden"); $("aimRead").classList.add("hidden"); clearBlockers(); if (M && M.aimMode && M.aimMode.kind !== "lean") clearOppGlow(); });
+$("aimLayer").addEventListener("pointerleave", () => { $("aimRing").classList.add("hidden"); $("aimRead").classList.add("hidden"); clearBlockers(); });
 $("aimLayer").addEventListener("pointerdown", (e) => {
   const p = M && M.pending, mode = M && M.aimMode;
   if (!p || !mode) return;
