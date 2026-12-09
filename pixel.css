@@ -134,9 +134,26 @@ img, .pix { image-rendering: pixelated; }
 .serve-btn.float:hover, .serve-btn.hard:hover { border-image-source: url(assets/ui/menu_hover.png); box-shadow: none; }
 .timing { border-image-source: url(assets/ui/panel.png); border-width: 9px; padding: 2px 8px 6px; }
 .timing-label { font-size: 20px; }
-.timing-track { height: 24px; box-shadow: inset 0 0 0 3px #05070c; }
-.timing-perfect { box-shadow: none; }
-.timing-marker { width: 6px; box-shadow: 3px 0 0 #000, -3px 0 0 #000; }
+/* the timing bar: a framed, bevelled pixel track with tick marks, shaded zones and a needle */
+.timing { padding-bottom: 12px; }
+.timing-track { height: 26px; margin: 8px 6px 2px; overflow: visible;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), #ffffff10 calc(10% - 2px) 10%),
+    linear-gradient(#26304a 0 3px, #111829 3px calc(100% - 4px), #080b14 calc(100% - 4px));
+  box-shadow: 0 0 0 3px #05070c, 0 0 0 5px #3a4560, 0 0 0 8px #05070c; }
+.timing-good { background: linear-gradient(#b4ffd2 0 3px, #45c97f 3px calc(100% - 5px), #23935a calc(100% - 5px));
+  box-shadow: inset 3px 0 0 #05070c66, inset -3px 0 0 #05070c66; }
+.timing-perfect { overflow: hidden;
+  background: linear-gradient(#fffbd2 0 3px, #ffd23a 3px calc(100% - 5px), #cf8f12 calc(100% - 5px));
+  box-shadow: inset 3px 0 0 #05070c, inset -3px 0 0 #05070c, 0 0 14px #ffd23a99; }
+.timing-perfect::after { content: ""; position: absolute; top: 3px; bottom: 5px; width: 4px; left: -6px;
+  background: #ffffffcc; animation: perfShine 1.2s steps(12) infinite; }
+@keyframes perfShine { to { left: 110%; } }
+.timing-marker { width: 4px; margin-left: -2px; top: -6px; bottom: -6px; background: #fff; border-radius: 0;
+  box-shadow: 0 0 0 2px #05070c, 0 0 10px #ffffffaa; }
+.timing-marker::before, .timing-marker::after { content: ""; position: absolute; left: -4px; width: 12px; height: 4px; background: #fff; box-shadow: 0 0 0 2px #05070c; }
+.timing-marker::before { top: -4px; }
+.timing-marker::after { bottom: -4px; }
 
 /* floating text: pixel font at whole-pixel sizes with a hard 2px outline */
 .pop { font-size: 20px; text-shadow: 2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000, 2px 2px 0 #000, 4px 4px 0 #0008; }
