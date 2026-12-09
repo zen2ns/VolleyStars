@@ -917,15 +917,87 @@ function statusParticle(side, pos, kind) {
   const se = elOf.get(c), home = feet(side, pos);
   const f = { x: parseFloat(se && se.style.left) || home.x, y: parseFloat(se && se.style.top) || home.y }; // where it's standing now (servers walk back)
   const w = 7.5 * sizeOf(c) * 0.55;
-  const el = document.createElement("div");
-  el.className = "sfx sfx-" + kind;
-  el.style.left = f.x + (Math.random() - 0.5) * w + "%";
-  el.style.top = f.y - (kind === "snow" || kind === "spiral" ? h * (0.55 + Math.random() * 0.5) : h * (0.1 + Math.random() * 0.75)) + "%";
-  if (kind === "spiral") el.style.setProperty("--dx", ((Math.random() - 0.5) * 16).toFixed(1));
-  if (kind === "spark") el.style.rotate = Math.round(Math.random() * 8) * 45 + "deg";
-  $("fxLayer").appendChild(el);
-  el.addEventListener("animationend", () => el.remove());
+  const x = f.x + (Math.random() - 0.5) * w;
+  const y = f.y - (kind === "snow" || kind === "spiral" ? h * (0.55 + Math.random() * 0.5) : h * (0.1 + Math.random() * 0.75));
+  StFx.add(x, y, kind);
 }
+// All status particles are drawn on one canvas in one loop: far cheaper than a new DOM element per ember.
+const StFx = (() => {
+  const K = {
+    ember: { life: 900, steps: 9, w: 3, h: 3, col: "#ffe066", edge: "#ff6a00", vx: 3, vy: -16 },
+    bubble: { life: 1200, steps: 10, w: 4, h: 4, col: "rgba(58,192,42,0.55)", edge: "#9aff5a", vx: 0, vy: -14, grow: 0.3, hold: 0.8 },
+    snow: { life: 1400, steps: 12, w: 3, h: 3, col: "#ffffff", edge: "#9ad8ff", vx: -4, vy: 12 },
+    spark: { life: 300, steps: 3, w: 2, h: 8, col: "#fff7a0", edge: "#ffd000", vx: 0, vy: -8 },
+    spiral: { life: 1200, steps: 10, w: 9, h: 9, vx: 0, vy: -14, fadeIn: 0.15, hold: 0.7 },
+  };
+  const img = new Image(); img.src = "assets/fx/buff_spiral.png";
+  let cv = null, ctx = null, parts = [], running = false, last = 0, W = 0, H = 0, dpr = 1;
+  function ensure() {
+    const court = $("court");
+    if (!cv || !cv.isConnected) {
+      cv = document.createElement("canvas"); cv.id = "stfxCanvas"; cv.className = "stfx-canvas";
+      const fx = $("fxLayer"); fx.parentNode.insertBefore(cv, fx.nextSibling);
+      ctx = cv.getContext("2d");
+    }
+    const C = courtPx();
+    dpr = window.devicePixelRatio || 1;
+    if (C.w !== W || C.h !== H || cv.width !== Math.round(C.w * dpr)) {
+      W = C.w; H = C.h; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cv.style.width = W + "px"; cv.style.height = H + "px";
+    }
+  }
+  function add(x, y, kind) {
+    if (!K[kind]) return;
+    ensure();
+    const rot = kind === "spark" ? Math.round(Math.random() * 3) : 0; // 0 | 1 / 2 / 3 → upright, diagonal, flat, diagonal
+    parts.push({ x, y, k: kind, t: 0, rot, dx: kind === "spiral" ? (Math.random() - 0.5) * 16 : 0 });
+    if (!running) { running = true; last = 0; requestAnimationFrame(frame); }
+  }
+  function frame(now) {
+    const dt = last ? Math.min(now - last, 100) : 16; last = now;
+    if (!M || !cv || !cv.isConnected) { parts = []; running = false; if (ctx) ctx.clearRect(0, 0, cv.width, cv.height); return; }
+    ensure();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.imageSmoothingEnabled = false;
+    const px = fxScale();
+    parts = parts.filter((p) => (p.t += dt) < K[p.k].life);
+    for (const p of parts) {
+      const k = K[p.k], q = Math.floor((p.t / k.life) * k.steps) / k.steps; // stepped, like the old pixel animations
+      const a = k.fadeIn && q < k.fadeIn ? q / k.fadeIn : k.hold ? (q < k.hold ? 1 : 1 - (q - k.hold) / (1 - k.hold)) : 1 - q;
+      const cx = (p.x * W) / 100 + (k.vx + p.dx) * px * q, cy = (p.y * H) / 100 + k.vy * px * q;
+      const sc = 1 + (k.grow || 0) * q;
+      ctx.globalAlpha = Math.max(0, Math.min(1, a));
+      if (p.k === "spiral") {
+        if (img.complete) { const f = Math.floor(p.t / 90) % 4, s = 9 * px; ctx.drawImage(img, f * 9, 0, 9, 9, Math.round(cx - s / 2), Math.round(cy - s / 2), s, s); }
+        continue;
+      }
+      let w = k.w * px * sc, h = k.h * px * sc;
+      if (p.rot === 2) [w, h] = [h, w];
+      const e = Math.max(1, px * 0.5);
+      if (p.rot === 1 || p.rot === 3) { // diagonal spark: a short staircase of squares
+        const s = k.w * px, n = 4, dir = p.rot === 1 ? 1 : -1;
+        for (let i = 0; i < n; i++) {
+          const sx = Math.round(cx + (i - n / 2) * s * dir), sy = Math.round(cy + (i - n / 2) * s);
+          ctx.fillStyle = k.edge; ctx.fillRect(sx - e, sy - e, s + 2 * e, s + 2 * e);
+          ctx.fillStyle = k.col; ctx.fillRect(sx, sy, s, s);
+        }
+        continue;
+      }
+      const x0 = Math.round(cx - w / 2), y0 = Math.round(cy - h / 2);
+      ctx.fillStyle = k.edge;
+      if (p.k === "bubble") { // hollow ring: four edges, see-through middle
+        ctx.fillRect(x0 - e, y0 - e, w + 2 * e, e); ctx.fillRect(x0 - e, y0 + h, w + 2 * e, e);
+        ctx.fillRect(x0 - e, y0, e, h); ctx.fillRect(x0 + w, y0, e, h);
+      } else ctx.fillRect(x0 - e, y0 - e, w + 2 * e, h + 2 * e);
+      ctx.fillStyle = k.col; ctx.fillRect(x0, y0, w, h);
+    }
+    ctx.globalAlpha = 1;
+    if (parts.length) requestAnimationFrame(frame);
+    else running = false;
+  }
+  return { add };
+})();
 function statusJolt(side, pos) {
   const el = elOf.get(teamOf(side).at[pos]);
   if (!el) return;
@@ -937,15 +1009,15 @@ function statusFxTick() {
   if (!M || M.ended || document.hidden || !$("fxLayer")) return;
   ["player", "cpu"].forEach((side) => Rules.POSITIONS.forEach((p) => {
     const c = teamOf(side).at[p];
-    if (c.burn > 0 && Math.random() < 0.7) statusParticle(side, p, "ember");
-    if (c.poison > 0 && Math.random() < 0.45) statusParticle(side, p, "bubble");
-    if (c.chill > 0 && Math.random() < 0.5) statusParticle(side, p, "snow");
+    if (c.burn > 0 && Math.random() < 0.45) statusParticle(side, p, "ember");
+    if (c.poison > 0 && Math.random() < 0.3) statusParticle(side, p, "bubble");
+    if (c.chill > 0 && Math.random() < 0.32) statusParticle(side, p, "snow");
     if (c.shock > 0 && Math.random() < 0.14) statusJolt(side, p);
     // Hypnotic Wings: little spirals drift off the other team's dazzled blockers
     if (teamOf(other(side)).buffs.hypnoticWings && Rules.isFront(p) && Math.random() < 0.3) statusParticle(side, p, "spiral");
   }));
 }
-setInterval(statusFxTick, 160);
+setInterval(statusFxTick, 200);
 
 // tiny looping pixel flames used as status badges
 const badgeEls = new Set();
@@ -1010,9 +1082,15 @@ const FX_NAMES = [
 ];
 FX_NAMES.forEach((n) => { const i = new Image(); i.src = `assets/fx/${n}.png`; }); // preload
 
+// pixel scale for effects; cached (reading the court's size every call forced a layout on each effect)
+let fxScaleCache = 0, fxScaleRO = null;
 function fxScale() {
-  const w = $("court").getBoundingClientRect().width || 1000;
-  return Math.max(1, Math.round(w / 650));
+  if (!fxScaleRO && window.ResizeObserver) { fxScaleRO = new ResizeObserver(() => { fxScaleCache = 0; }); fxScaleRO.observe($("court")); }
+  if (fxScaleCache) return fxScaleCache;
+  const w = $("court").getBoundingClientRect().width;
+  const v = Math.max(1, Math.round((w || 1000) / 650));
+  if (w) fxScaleCache = v;
+  return v;
 }
 // Play a sprite sheet at (x%, y%) of the court. anchor "center" or "bottom" (bottom sits on the point).
 function playSprite(name, x, y, { scale = fxScale(), frameMs = 70, loop = false, anchor = "center", layer = "fxLayer" } = {}) {
@@ -1030,21 +1108,13 @@ function playSprite(name, x, y, { scale = fxScale(), frameMs = 70, loop = false,
   el.style.marginTop = -h * ay + "px";
   el.style.backgroundImage = `url(assets/fx/${name}.png)`;
   el.style.backgroundSize = `${info.frames * w}px ${h}px`;
+  // frames step by a CSS animation (no timer + style change per frame)
+  el.style.setProperty("--endx", -info.frames * w + "px");
+  el.style.setProperty("--n", info.frames);
+  el.style.animationDuration = info.frames * frameMs + "ms";
+  el.style.animationIterationCount = loop ? "infinite" : "1";
   $(layer).appendChild(el);
-  let f = 0;
-  const token = M ? matchToken : -1;
-  const tick = () => {
-    if (!el.isConnected) return;
-    if (M && token !== matchToken) { el.remove(); return; }
-    el.style.backgroundPosition = `${-f * w}px 0`;
-    f++;
-    if (f >= info.frames) {
-      if (!loop) { setTimeout(() => el.remove(), frameMs); return; }
-      f = 0;
-    }
-    el._timer = setTimeout(tick, frameMs);
-  };
-  tick();
+  if (!loop) el.addEventListener("animationend", (e) => { if (e.target === el) el.remove(); });
   return el;
 }
 
@@ -1120,12 +1190,26 @@ function anim(c, name) {
   j.classList.add(name);
 }
 
+// The ball moves with transforms (no layout, no repaint of the court) instead of left/top.
+// Positions are still given in % of the court, converted with the court's cached pixel size.
+const courtSize = { w: 0, h: 0, ro: null };
+function courtPx() {
+  if (!courtSize.ro) {
+    const host = $("ball").parentElement;
+    const read = () => { courtSize.w = host.clientWidth; courtSize.h = host.clientHeight; if (M && M.ball) setBall(M.ball); };
+    courtSize.ro = new ResizeObserver(read);
+    courtSize.ro.observe(host);
+    courtSize.w = host.clientWidth; courtSize.h = host.clientHeight;
+    ["ball", "ballShadow", "ballFlames", "ballFx"].forEach((id) => { const e = $(id); e.style.left = "0"; e.style.top = "0"; });
+  }
+  return courtSize;
+}
 function setBall(p) {
   M.ball = { ...p };
-  const b = $("ball"), s = $("ballShadow"), a = $("ballFlames"), r = $("ballFx");
-  b.style.left = a.style.left = r.style.left = p.x + "%";
-  b.style.top = a.style.top = r.style.top = p.y + "%";
-  s.style.left = p.x + "%"; s.style.top = p.gy + "%";
+  const C = courtPx(), x = (p.x * C.w) / 100, y = (p.y * C.h) / 100, gy = (p.gy * C.h) / 100;
+  $("ball").style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+  $("ballFlames").style.transform = $("ballFx").style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  $("ballShadow").style.transform = `translate3d(${x}px, ${gy}px, 0) translate(-50%, -50%)`;
 }
 
 function setBallFx(list) {

@@ -240,19 +240,21 @@ select { background: var(--panel-2); color: var(--text); border: 1px solid #ffff
 .abil-btn.right-side { transform: translate(0, -50%); animation: none; }
 
 /* ---------- ball, pixel flame ring, particles ---------- */
-.ball { position: absolute; width: 4%; transform: translate(-50%, -50%); z-index: 9; pointer-events: none; }
+.ball { position: absolute; width: 4%; transform: translate(-50%, -50%); z-index: 9; pointer-events: none; will-change: transform; }
 .ball img { width: 100%; display: block; animation: spin 2.6s linear infinite; animation-play-state: paused; }
 .ball[data-flying] img { animation-play-state: running; } /* spins only in the air */
 .ball-fx { display: none; }
 .ball-flames {
   position: absolute; z-index: 8; pointer-events: none; opacity: 0; transition: opacity 0.2s;
-  background-repeat: no-repeat; image-rendering: pixelated;
+  background-repeat: no-repeat; image-rendering: pixelated; will-change: transform;
 }
 .ball-flames.on { opacity: 1; }
-.fx-sprite { position: absolute; background-repeat: no-repeat; image-rendering: pixelated; pointer-events: none; z-index: 7; }
+.fx-sprite { position: absolute; background-repeat: no-repeat; image-rendering: pixelated; pointer-events: none; z-index: 7; will-change: transform;
+  animation-name: fxFrames; animation-timing-function: steps(var(--n, 1)); animation-fill-mode: forwards; }
+@keyframes fxFrames { from { background-position-x: 0; } to { background-position-x: var(--endx); } }
 .ball-shadow {
   position: absolute; width: 3.6%; height: 2.2%; background: radial-gradient(closest-side, #0008, #0000); /* a soft oval (pixel style squares off rounded corners) */
-  transform: translate(-50%, -50%); z-index: 3; pointer-events: none;
+  transform: translate(-50%, -50%); z-index: 3; pointer-events: none; will-change: transform;
   opacity: 0; transition: opacity 0.12s;
 }
 .ball-shadow.fly { opacity: 1; } /* only while the ball is in the air */
@@ -937,67 +939,75 @@ img.px-ico.huge { height: 4.5rem !important; }
 .logo-pick .logo-card img, .logo-card.big img { width: 48px; height: 48px; }
 .logo-grid { grid-template-columns: repeat(5, auto); justify-content: space-between; }
 /* ---------- statuses on the Stars (tints on .jumper via the SVG filters in index.html; particles in the fx layer) ---------- */
-.crt.st-burn .jumper { filter: url(#st-burn) drop-shadow(0 0 4px #ff6a00); animation: burnGlow 0.5s steps(2) infinite; }
-@keyframes burnGlow { 50% { filter: url(#st-burn) brightness(1.15) drop-shadow(0 0 7px #ff9a2a); } }
-.crt.st-poison .jumper { filter: url(#st-poison) drop-shadow(0 0 4px #7dff3a); }
-.crt.st-chill .jumper { filter: url(#st-chill) drop-shadow(0 0 4px #9ad8ff); }
+/* plain colour-matrix tints only: blurred glows / animated filters on a moving sprite were very slow to draw */
+.crt.st-burn .jumper { filter: url(#st-burn); }
+.crt.st-poison .jumper { filter: url(#st-poison); }
+.crt.st-chill .jumper { filter: url(#st-chill); }
 .crt.st-chill .bob { animation-duration: 5s !important; } /* frozen stiff: slow idle sway */
-.crt.st-shock .jumper { filter: drop-shadow(0 0 3px #ffe94a); }
 .crt.jolting .jumper { filter: brightness(2) saturate(0.3) drop-shadow(0 0 8px #ffe94a) !important; }
 .crt.jolting .bob { animation: joltShake 0.22s steps(4) !important; }
 @keyframes joltShake { 25% { translate: calc(var(--px, 2px) * -2) 0; } 50% { translate: calc(var(--px, 2px) * 2) calc(var(--px, 2px) * -1); } 75% { translate: calc(var(--px, 2px) * -1) 0; } }
-.sfx { position: absolute; pointer-events: none; z-index: 8; width: calc(var(--px, 2px) * 3); height: calc(var(--px, 2px) * 3); transform: translate(-50%, -50%); }
-.sfx-ember { background: #ffe066; box-shadow: 0 0 calc(var(--px, 2px) * 4) #ff5a00, 0 0 0 calc(var(--px, 2px) * 0.5) #ff7a00; animation: emberUp 0.9s steps(9) forwards; }
-@keyframes emberUp { 50% { background: #ff8a1a; } 100% { opacity: 0; background: #c02a00; transform: translate(calc(-50% + var(--px, 2px) * 3), calc(-50% - var(--px, 2px) * 16)); } }
+.sfx { position: absolute; pointer-events: none; z-index: 8; will-change: transform, opacity; width: calc(var(--px, 2px) * 3); height: calc(var(--px, 2px) * 3); transform: translate(-50%, -50%); }
+.sfx-ember { background: #ffe066; box-shadow: 0 0 0 var(--px, 2px) #ff6a00; animation: emberUp 0.9s steps(9) forwards; }
+@keyframes emberUp { 100% { opacity: 0; transform: translate(calc(-50% + var(--px, 2px) * 3), calc(-50% - var(--px, 2px) * 16)); } }
 .sfx-bubble { width: calc(var(--px, 2px) * 4); height: calc(var(--px, 2px) * 4); background: #3ac02a88; box-shadow: inset 0 0 0 var(--px, 2px) #9aff5a;
   animation: bubbleUp 1.2s steps(10) forwards; }
 @keyframes bubbleUp { 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, calc(-50% - var(--px, 2px) * 14)) scale(1.3); } }
-.sfx-snow { background: #ffffff; box-shadow: 0 0 calc(var(--px, 2px) * 2) #9ad8ff; animation: snowFall 1.4s steps(12) forwards; }
+.sfx-snow { background: #ffffff; box-shadow: 0 0 0 calc(var(--px, 2px) * 0.5) #9ad8ff; animation: snowFall 1.4s steps(12) forwards; }
 @keyframes snowFall { 100% { opacity: 0; transform: translate(calc(-50% - var(--px, 2px) * 4), calc(-50% + var(--px, 2px) * 12)); } }
-.sfx-spark { width: calc(var(--px, 2px) * 2); height: calc(var(--px, 2px) * 8); background: #fff7a0; box-shadow: 0 0 calc(var(--px, 2px) * 2) #ffe94a; animation: sparkOut 0.3s steps(3) forwards; }
+.sfx-spark { width: calc(var(--px, 2px) * 2); height: calc(var(--px, 2px) * 8); background: #fff7a0; box-shadow: 0 0 0 calc(var(--px, 2px) * 0.5) #ffd000; animation: sparkOut 0.3s steps(3) forwards; }
 @keyframes sparkOut { 100% { opacity: 0; transform: translate(-50%, -50%) translateY(calc(var(--px, 2px) * -8)); } }
+/* canvas that draws every status particle (StFx) */
+.stfx-canvas { position: absolute; left: 0; top: 0; z-index: 7; pointer-events: none; image-rendering: pixelated; }
 /* little spirals drifting off Stars dazzled by Hypnotic Wings */
 .sfx-spiral { width: calc(var(--px, 2px) * 9); height: calc(var(--px, 2px) * 9); border-radius: 0; box-shadow: none;
-  background: url(assets/fx/buff_spiral.png) 0 0 / calc(var(--px, 2px) * 36) 100%; image-rendering: pixelated; filter: drop-shadow(0 0 var(--px, 2px) #5a1a9a) drop-shadow(0 0 calc(var(--px, 2px) * 0.5) #2a0a4a);
+  background: url(assets/fx/buff_spiral.png) 0 0 / calc(var(--px, 2px) * 36) 100%; image-rendering: pixelated;
   animation: spiralSpin 0.36s steps(4) infinite, spiralFloat 1.2s steps(10) forwards; }
 @keyframes spiralSpin { to { background-position-x: calc(var(--px, 2px) * -36); } }
 @keyframes spiralFloat { 0% { opacity: 0; } 15%, 70% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--px, 2px) * var(--dx, 0)), calc(-50% - var(--px, 2px) * 14)); } }
 /* ---------- ability buffs drawn on the court (updateBuffFx) ---------- */
 .buff-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
-.bf { position: absolute; pointer-events: none; image-rendering: pixelated; }
+.bf { position: absolute; pointer-events: none; image-rendering: pixelated; will-change: transform; }
 .bf-in { animation: bfIn 0.35s steps(4) both; }
 @keyframes bfIn { from { opacity: 0; } }
 .bf-sprite { animation: bfFrames var(--dur, 600ms) steps(var(--n, 4)) infinite; }
 .bf-sprite.bf-in { animation: bfIn 0.35s steps(4) both, bfFrames var(--dur, 600ms) steps(var(--n, 4)) infinite; }
 @keyframes bfFrames { to { background-position-x: var(--endx); } }
 .bf-center { transform: translate(-50%, -50%); }
-/* water across a row (Splash Guard) and over your whole half (High Tide) */
-.bf-water, .bf-tide {
+/* water across a row (Splash Guard) and over your whole half (High Tide).
+   Only a small composited ::before layer moves (transform), so the court underneath never has to repaint. */
+.bf-water, .bf-tide, .bf-current { overflow: hidden; }
+.bf-water {
   background:
-    repeating-linear-gradient(90deg, #bfeaff66 0 calc(var(--px, 2px) * 3), transparent calc(var(--px, 2px) * 3) calc(var(--px, 2px) * 14)),
     repeating-linear-gradient(0deg, transparent 0 calc(var(--px, 2px) * 5), #ffffff2a calc(var(--px, 2px) * 5) calc(var(--px, 2px) * 6)),
     linear-gradient(#3fa8ff55, #1a6aff66);
   box-shadow: inset 0 calc(var(--px, 2px) * 2) 0 #e8f8ffaa, inset 0 calc(var(--px, 2px) * -2) 0 #0a3a8a66;
-  animation: waterMove 1.6s steps(8) infinite;
 }
-.bf-tide { background: repeating-linear-gradient(90deg, #d8f4ff55 0 calc(var(--px, 2px) * 3), transparent calc(var(--px, 2px) * 3) calc(var(--px, 2px) * 18)),
-  repeating-linear-gradient(0deg, transparent 0 calc(var(--px, 2px) * 7), #ffffff30 calc(var(--px, 2px) * 7) calc(var(--px, 2px) * 8)),
+.bf-tide { background: repeating-linear-gradient(0deg, transparent 0 calc(var(--px, 2px) * 7), #ffffff30 calc(var(--px, 2px) * 7) calc(var(--px, 2px) * 8)),
   linear-gradient(#2f9cff40, #1a5cff55);
   box-shadow: inset 0 calc(var(--px, 2px) * 3) 0 #e8f8ff88; }
-@keyframes waterMove { to { background-position: calc(var(--px, 2px) * 14) calc(var(--px, 2px) * 6), 0 0, 0 0; } }
+.bf-water::before, .bf-tide::before, .bf-current::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--px, 2px) * -34); right: calc(var(--px, 2px) * -34);
+  will-change: transform; }
+.bf-water::before { background: repeating-linear-gradient(90deg, #bfeaff66 0 calc(var(--px, 2px) * 3), transparent calc(var(--px, 2px) * 3) calc(var(--px, 2px) * 14));
+  left: calc(var(--px, 2px) * -14); animation: waterMove 1.6s steps(7) infinite; }
+.bf-tide::before { background: repeating-linear-gradient(90deg, #d8f4ff55 0 calc(var(--px, 2px) * 3), transparent calc(var(--px, 2px) * 3) calc(var(--px, 2px) * 18));
+  left: calc(var(--px, 2px) * -18); animation: tideMove 2.4s steps(9) infinite; }
+@keyframes waterMove { to { transform: translateX(calc(var(--px, 2px) * 14)); } }
+@keyframes tideMove { to { transform: translateX(calc(var(--px, 2px) * 18)); } }
 /* currents flowing toward the net (Slipstream) */
-.bf-current { background: repeating-linear-gradient(90deg, transparent 0 calc(var(--px, 2px) * 12), #d8f6ffcc calc(var(--px, 2px) * 12) calc(var(--px, 2px) * 20), transparent calc(var(--px, 2px) * 20) calc(var(--px, 2px) * 34));
+.bf-current::before { background: repeating-linear-gradient(90deg, transparent 0 calc(var(--px, 2px) * 12), #d8f6ffcc calc(var(--px, 2px) * 12) calc(var(--px, 2px) * 20), transparent calc(var(--px, 2px) * 20) calc(var(--px, 2px) * 34));
   -webkit-mask-image: repeating-linear-gradient(0deg, transparent 0 calc(var(--px, 2px) * 14), #000 calc(var(--px, 2px) * 14) calc(var(--px, 2px) * 16));
   mask-image: repeating-linear-gradient(0deg, transparent 0 calc(var(--px, 2px) * 14), #000 calc(var(--px, 2px) * 14) calc(var(--px, 2px) * 16));
   animation: currentFlow 0.8s steps(6) infinite; }
-.bf-current.cpu { animation-direction: reverse; }
-@keyframes currentFlow { to { background-position: calc(var(--px, 2px) * 34) 0; } }
+.bf-current.cpu::before { animation-direction: reverse; }
+@keyframes currentFlow { from { transform: translateX(calc(var(--px, 2px) * -34)); } to { transform: translateX(0); } }
 /* a snowdrift along a row (Snowdrift) */
 .bf-snow { background-image: url(assets/fx/buff_snow_tile.png); background-repeat: repeat-x; }
 /* spiny cactus outline around the tiles Desacti guards (Cactus Cover) */
 .bf-cactus { border: calc(var(--px, 2px) * 2) dashed #5fd35f; background: #2e9e3a22;
   box-shadow: 0 0 0 var(--px, 2px) #1f5a1f, inset 0 0 0 var(--px, 2px) #1f5a1f; animation: cactusPulse 1s steps(2) infinite; }
-@keyframes cactusPulse { 50% { border-color: #b6ff9c; } }
+@keyframes cactusPulse { 50% { opacity: 0.6; } }
 /* jump path up and down the front row (Leaping Block) */
 .bf-leap { border-left: calc(var(--px, 2px) * 2) dotted #ffd65c; border-right: calc(var(--px, 2px) * 2) dotted #ffd65c88; animation: leapPulse 0.7s steps(2) infinite; }
 .bf-leap::before, .bf-leap::after { content: ""; position: absolute; left: 50%; width: calc(var(--px, 2px) * 6); height: calc(var(--px, 2px) * 6);

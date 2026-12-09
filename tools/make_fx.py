@@ -625,6 +625,10 @@ def spiral(frames=4):
     for y, row in enumerate(A):
         for x, ch in enumerate(row):
             if ch == "#": px[x, y] = rgb("#c46aff" if (x + y) % 3 else "#f4dcff")
+    for y in range(n):  # baked dark outline (cheaper than a CSS drop-shadow on every spiral)
+        for x in range(n):
+            if px[x, y][3] == 0 and any(0 <= x + dx < n and 0 <= y + dy < n and A[y + dy][x + dx] == "#" for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                px[x, y] = rgb("#3a0a6a")
     for f in range(frames):
         im = base.rotate(-90 * f)
         sh.paste(im, (f * n, 0))

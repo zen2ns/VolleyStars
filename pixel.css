@@ -82,7 +82,7 @@ img, .pix { image-rendering: pixelated; }
   -webkit-mask: repeating-linear-gradient(90deg, #000 0 9px, transparent 9px 12px); mask: repeating-linear-gradient(90deg, #000 0 9px, transparent 9px 12px); }
 
 /* ---------- court ---------- */
-.court { border-image-source: url(assets/ui/court.png); border-width: 12px; box-shadow: none; filter: drop-shadow(6px 6px 0 #0007); }
+.court { border-image-source: url(assets/ui/court.png); border-width: 12px; box-shadow: 6px 6px 0 #0007; filter: none; } /* box-shadow: a filter on the whole court re-drew it every frame */
 /* name tags + ability buttons: compact 3x5 capitals in thin 2x frames */
 .crt .tag, .abil-btn {
   font-family: "VolleyPixSmall", monospace !important; font-size: 20px; line-height: 1; text-transform: uppercase; letter-spacing: 0;
