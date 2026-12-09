@@ -2379,7 +2379,7 @@ async function playRally() {
       if (T.buffs.highTide && p.quality >= 75) swing(side, 1, holder, "High Tide");
       if (!asSet && T.buffs.slipstream) { // Aquivern's Slipstream: every pass this rally rides the current
         pop(side, holder, "Slipstream!", "ability");
-        if (!M.fx.includes("tidal")) setBallFx([...M.fx, "tidal"]);
+        if (![...M.fx].includes("tidal")) setBallFx([...M.fx, "tidal"]);
       }
       log(`${who(side, hc)} ${asSet ? "sets" : "bumps"} to ${mate.name}.`);
       if (asSet && Rules.has(hc, "setter")) {
