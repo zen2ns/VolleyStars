@@ -174,7 +174,7 @@ const CREATURES = [
     classes: ["receiver"],
     str: 69, ctrl: 83, def: 89, per: 83,
     passive: { id: "tailwind", name: "Tailwind", text: "Every pass it makes swings momentum +1." },
-    active: { id: "slipstream", name: "Slipstream", text: "For this rally, when Aquivern passes, the ball rides a current: your team's next spike gets +25% power." },
+    active: { id: "slipstream", name: "Slipstream", text: "Use any time on your turn: for this rally your whole team rides the current. Every pass your team makes is much cleaner, and your team's next spike gets +25% power." },
   },
   {
     id: "bramblet", name: "Bramblet", looks: ["assets/creatures/bramblet.png"],

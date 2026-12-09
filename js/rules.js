@@ -302,7 +302,7 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "leapBlock":    return Rules.isFront(pos) && !c.buffOn;
     case "greatWall":    return Rules.isFront(pos) && !c.buffOn;
     case "bubblePass":   return !c.buffOn;
-    case "slipstream":   return !c.buffOn;
+    case "slipstream":   return !team.buffs.slipstream; // a team buff now: any time on your turn
     case "splashGuard":  return !c.buffOn;
     case "highTide":     return !team.buffs.highTide;
     case "coldSnap":     return !team.buffs.coldSnap;
@@ -318,7 +318,7 @@ Rules.BUFF_ABILITIES = ["hornWall", "thornWall", "stampede", "cactusCover", "lea
   "highTide", "coldSnap", "snowdrift", "glacier", "hypnoticWings", "iceFloe"];
 // Abilities that belong to the Star that used them (its own block, row or pass): every copy on a team
 // can use its own in the same rally. All other buff abilities help the whole team and work once per rally.
-Rules.PERSONAL_BUFFS = ["hornWall", "leapBlock", "greatWall", "cactusCover", "bubblePass", "slipstream", "splashGuard", "snowdrift"];
+Rules.PERSONAL_BUFFS = ["hornWall", "leapBlock", "greatWall", "cactusCover", "bubblePass", "splashGuard", "snowdrift"];
 const STEADY = ["steadyHooves", "frillyFins"];
 
 // Splash Guard: the next spike into Frillet's row loses 25% power (returns the new power)
@@ -362,7 +362,6 @@ Rules.autoCover = (team, pos, kind) => {
 // personal: only the Star holding the ball can do it; team-wide ones work from anyone.
 Rules.DIG_BOOST = {
   bubblePass: { personal: true, q: (q) => Math.max(85, q + 25) },
-  slipstream: { personal: true, q: (q) => q + 15 },
   highTide: { personal: false, q: (q) => q + 12 },
   stampede: { personal: false, q: (q) => q + 12 },
   jumpstart: { personal: true, q: (q) => q + 10 },   // Zaplet
@@ -390,6 +389,7 @@ Rules.useAbility = (team, pos) => {
   c.cooldown = Rules.cooldownFor(team, c);
   if (Rules.PERSONAL_BUFFS.includes(c.active.id)) c.buffOn = true;
   else if (Rules.BUFF_ABILITIES.includes(c.active.id)) { team.buffs[c.active.id] = true; (team.buffBy = team.buffBy || {})[c.active.id] = pos; }
+  if (c.active.id === "slipstream") team.buffs.slipBoost = true; // Aquivern: the next spike rides the current too
 };
 
 // ---------- serves ----------
@@ -532,7 +532,7 @@ Rules.bump = (team, from, to, inQ) => {
   }
   const spread = STEADY.includes(c.passive.id) ? 5 : 10;
   const poisoned = Rules.isAfflicted(c) ? 12 : 0;
-  const q = inQ * 0.55 + Rules.eff(team, c, "ctrl") * 0.45 - poisoned - farPenalty(team, c, from, to) + Rules.rgAdd(team, c, "bump", { pos: from }) + Rules.rand(-spread, spread);
+  const q = inQ * 0.55 + Rules.eff(team, c, "ctrl") * 0.45 - poisoned - farPenalty(team, c, from, to) + Rules.rgAdd(team, c, "bump", { pos: from }) + (team.buffs.slipstream ? 12 : 0) + Rules.rand(-spread, spread);
   return { quality: Rules.clamp(q, 0, 100), error: q < CONFIG.errorBelow, passives: spread === 5 ? [c.passive.name] : [] };
 };
 
