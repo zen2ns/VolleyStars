@@ -319,10 +319,12 @@ const Rogue = (() => {
       <span class="rgc-text">${escapeHtml(p.text)}</span></div>`;
   }
   const chip = (id) => { const p = rogueCard(id); return p ? `<span class="rg-chip r-${p.rank}" style="--rk:${RANKS[p.rank].color}" title="${escapeHtml(p.name + " (" + p.rank + "): " + p.text)}">${escapeHtml(p.name)}</span>` : ""; };
-  function starCard(id, skills, cls = "", pos = null) {
+  // look: the other team's own colour variant (index into c.looks). Your Stars (and recruits) wear your Locker Room skins.
+  function starCard(id, skills, cls = "", pos = null, look = null) {
     const c = byId(id);
+    const img = look == null ? skinImg(c) : c.looks[look] || c.looks[0];
     return `<div class="rg-star ${cls}" ${pos != null ? `data-pos="${pos}"` : ""}>
-      <img src="${spriteSrc(skinImg(c))}" alt=""${sizeStyle(c)}>
+      <img src="${spriteSrc(img)}" alt=""${sizeStyle(c)}>
       <div class="rgs-name">${rankHTML(c)} ${escapeHtml(c.name)}</div>
       ${badgesHTML(c)}
       ${skills ? `<div class="rgs-skills">${skills.map(chip).join("")}${"<span class=\"rg-chip empty\">+</span>".repeat(Math.max(0, ROGUE.maxSkills - skills.length))}</div>` : ""}
@@ -399,7 +401,7 @@ const Rogue = (() => {
     const bgUrl = `assets/backgrounds/${reg.bg}.png`;
     const grid = (team, cls, order, skills) => `<div class="rg-grid ${cls}">${order.map((p) => skills
       ? starCard(team[p].id, team[p].skills, "slot" + (sel === p ? " sel" : ""), p)
-      : starCard(team[p], null, "slot opp")).join("")}</div>`;
+      : starCard(team[p], null, "slot opp", null, o.looks[p] || 0)).join("")}</div>`;
     const ultName = run.ult ? Rules.ultInfo(run.ult).name : "None yet";
     const kindLabel = kind === "boss" ? `<span class="rg-boss">👑 BOSS</span>` : kind === "mini" ? `<span class="rg-mini">★ MINI-BOSS</span>` : "";
     const lo = o.loadout, cpuCount = lo.team.length + Object.values(lo.skills).reduce((a, s) => a + s.length, 0);
