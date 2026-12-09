@@ -574,7 +574,7 @@ const Rogue = (() => {
       case "battery":
         if (!P.ult) { toast("You don't have an ultimate yet."); return; }
         Rules.chargeUlt(P, Math.ceil(Rules.ultMax(P) / 2)); updateUltHUD(); break;
-      case "safetyPad": P.buffs.safetyNet = P.buffs.safetyNet || "once"; break;
+      case "safetyPad": P.buffs.safetyNet = (P.buffs.safetyNet || 0) + 1; break;
       case "stickyTape": Rules.POSITIONS.forEach((p) => { M.cpu.at[p].cooldown = Math.max(M.cpu.at[p].cooldown, 3); }); break;
       case "whistle":
         if (M.score.player + 1 >= M.pointsToWin && M.score.player + 1 - M.score.cpu >= M.winBy) { toast("The Golden Whistle can't win the match for you!"); return; }

@@ -202,7 +202,7 @@ ROGUE.training = [
   rgT("B", "ultBlizzard", "Playbook: Blizzard", "Your team's ultimate becomes Blizzard: Chill their whole team.", [], { ult: "blizzard" }),
   rgT("B", "ultToxic", "Playbook: Toxic Cloud", "Your team's ultimate becomes Toxic Cloud: Poison their whole team.", [], { ult: "toxicCloud" }),
   rgT("B", "ultWind", "Playbook: Second Wind", "Your team's ultimate becomes Second Wind: everyone rested and abilities ready.", [], { ult: "secondWind" }),
-  rgT("B", "ultNet", "Playbook: Safety Net", "Your team's ultimate becomes Safety Net: no dropped balls for a rally.", [], { ult: "safetyNet" }),
+  rgT("B", "ultNet", "Playbook: Safety Net", "Your team's ultimate becomes Safety Net: saves the next ball you'd drop.", [], { ult: "safetyNet" }),
   rgT("B", "ultThrottle", "Playbook: Full Throttle", "Your team's ultimate becomes Full Throttle: max momentum instantly.", [], { ult: "fullThrottle" }),
   // A
   rgT("A", "momentumMasters", "Momentum Masters", "Momentum powers your spikes 60% more.", [{ h: "combo", v: 0.6 }]),

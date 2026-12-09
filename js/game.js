@@ -1394,7 +1394,7 @@ function updateUltHUD() {
     const T = teamOf(side);
     $("ultFill" + k).parentElement.parentElement.style.visibility = T.ult ? "visible" : "hidden";
     if (!T.ult) return;
-    $("ultName" + k).textContent = Rules.ultInfo(T.ult).name.toUpperCase() + (T.buffs.comboStar && T.ult === "comboStar" || T.buffs.fortress && T.ult === "fortress" || T.buffs.safetyNet === true && T.ult === "safetyNet" ? " · ACTIVE" : "");
+    $("ultName" + k).textContent = Rules.ultInfo(T.ult).name.toUpperCase() + (T.buffs.comboStar && T.ult === "comboStar" || T.buffs.fortress && T.ult === "fortress" || T.buffs.safetyNet > 0 && T.ult === "safetyNet" ? " · ACTIVE" : "");
     $("ultFill" + k).style.width = (T.ultCharge / Rules.ultMax(T)) * 100 + "%";
     $("ultFill" + k).parentElement.parentElement.classList.toggle("full", Rules.ultReady(T));
   });
@@ -1407,7 +1407,7 @@ function ultUsable() {
   if (u === "nuclear") return !!(p.canSpike && !M.freeOn && !p.serve && !p.blockChoice);
   if (u === "comboStar") return !M.player.buffs.comboStar;
   if (u === "fortress") return !M.player.buffs.fortress;
-  if (u === "safetyNet") return M.player.buffs.safetyNet !== true;
+  if (u === "safetyNet") return !(M.player.buffs.safetyNet > 0);
   return Rules.ANYTIME_ULTS.includes(u); // Roguelike ultimates: any time it's your turn
 }
 function renderUltButton() {

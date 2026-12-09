@@ -72,7 +72,7 @@ const CONFIG = {
     blizzard:    { name: "Blizzard",     text: "Chills the whole other team for 3 rallies: their spikes are 20% weaker." },
     toxicCloud:  { name: "Toxic Cloud",  text: "Poisons the whole other team for 3 rallies: they pass and dig worse." },
     secondWind:  { name: "Second Wind",  text: "Your whole team catches its breath: no more winded, every ability ready, statuses cured." },
-    safetyNet:   { name: "Safety Net",   text: "For the rest of the rally, any ball your team would drop gets popped up instead." },
+    safetyNet:   { name: "Safety Net",   text: "This rally, the next ball your team would drop gets popped up instead (a weak, scrappy pass)." },
     fullThrottle:{ name: "Full Throttle",text: "Momentum swings all the way to your side, right now." },
   },
 
@@ -469,9 +469,9 @@ function receiveBall(team, pos, power, kind, aimMult) {
   if (quality < CONFIG.errorBelow && team.buffs.iceFloe) { // saves the first shank this rally, then melts
     quality = CONFIG.errorBelow + 5; team.buffs.iceFloe = false; passives.push("Ice Floe!");
   }
-  if (quality < CONFIG.errorBelow && team.buffs.safetyNet) { // Safety Net (ultimate) / Safety Pad (item)
-    quality = CONFIG.errorBelow + 8; passives.push("Safety Net!");
-    if (team.buffs.safetyNet === "once") team.buffs.safetyNet = false;
+  if (quality < CONFIG.errorBelow && team.buffs.safetyNet > 0) { // Safety Net (ultimate) / Safety Pad (item): one save each
+    quality = CONFIG.errorBelow + 2; passives.push("Safety Net!"); // barely kept alive
+    team.buffs.safetyNet--;
   }
   if (quality < CONFIG.errorBelow) {
     const save = Rules.rgAdd(team, c, "save", { pos, kind }); // Roguelike: Lucky Socks and friends
@@ -852,7 +852,7 @@ Rules.useUlt = (team) => {
   if (team.ult === "blizzard" && opp) Rules.POSITIONS.forEach((p) => Rules.afflict(opp.at[p], "chill", 3));
   if (team.ult === "toxicCloud" && opp) Rules.POSITIONS.forEach((p) => Rules.afflict(opp.at[p], "poison", 3));
   if (team.ult === "secondWind") Rules.POSITIONS.forEach((p) => { const c = team.at[p]; c.winded = 0; c.cooldown = 0; c.poison = 0; c.burn = 0; c.chill = 0; });
-  if (team.ult === "safetyNet") team.buffs.safetyNet = true;
+  if (team.ult === "safetyNet") team.buffs.safetyNet = (team.buffs.safetyNet || 0) + 1;
 };
 // Ultimates you fire whenever it's your turn (everything except Nuclear Spike, which goes with a spike)
 Rules.ANYTIME_ULTS = ["comboStar", "fortress", "blizzard", "toxicCloud", "secondWind", "safetyNet", "fullThrottle"];
