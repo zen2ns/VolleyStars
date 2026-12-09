@@ -267,17 +267,18 @@ def water_ring(size, length, frames=8, rb=11.5, seed=1):
             for x in range(size):
                 dx, dy = x - c, y - c
                 r = math.hypot(dx, dy)
-                if r < rb - 1: continue
+                if r < rb - 3: continue                                     # tucks just under the ball's edge: no gap
                 th = math.atan2(dy, dx)
                 rout = rb + T * (0.78 + 0.16 * math.sin(4 * th - ph) + 0.08 * math.sin(7 * th + 2 * ph))
                 if r > rout: continue
-                depth = (r - (rb - 1)) / max(1, rout - (rb - 1))          # 0 inner .. 1 outer edge
+                depth = (r - (rb - 3)) / max(1, rout - (rb - 3))          # 0 inner .. 1 outer edge
                 flow = math.sin(3 * th - 2 * ph + depth * 3.2)            # spiralling currents
                 lit = -(dx + dy) / (r + 0.01) * 0.5                        # light from the top-left
                 v = 0.45 + 0.25 * flow + 0.25 * lit - 0.2 * depth
                 idx = 0 if v < 0.2 else 1 if v < 0.45 else 2 if v < 0.7 else 3
                 if depth > 0.82: idx = max(idx, 3) if flow > 0.3 else 1   # bright crest on the swell, darker trough
                 if flow > 0.86 and depth > 0.35: idx = 4                  # foam streaks
+                if r < rb + 0.6: idx = max(idx, 2)                         # bright water right against the ball
                 px[x, y] = rgb(WATER[idx])
         # droplets flung off the spin
         for i, (a, off) in enumerate(drops):
@@ -328,7 +329,7 @@ def volt_ring(size, length, frames=8, rb=11.5, seed=1):
         for y in range(size):
             for x in range(size):
                 r = math.hypot(x - c, y - c)
-                if rb - 0.5 <= r <= rb + 1.6:
+                if rb - 1.2 <= r <= rb + 1.6:
                     th = math.atan2(y - c, x - c)
                     w = math.sin(9 * th + f * 2.1) + math.sin(13 * th - f * 1.3)
                     if w > -0.6: px[x, y] = rgb(VOLT[2] if w > 0.8 else VOLT[1])
