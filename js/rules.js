@@ -827,7 +827,9 @@ const GEO = {
   r0: 13, rmax: 34,          // anyone: no penalty inside r0, can dive out to rmax (units)
   rcvR0: 19, rcvRmax: 46,    // Receivers cover a lot more ground
   minF: 0.6, rcvMinF: 0.72,  // dig skill left at the very edge of the range
-  leanCap: 20, leanPull: 0.55, // shifting your court toward a spot
+  leanShift: 16, leanSlide: 0.35, // shifting your court: the whole formation slides up to this far...
+  leanIn: 7, leanPull: 0.18,      // ...and the Stars nearest the spot lean in a little more
+  sep: 24,                         // Stars never stand closer than this to each other
   blockFull: 11, blockFade: 18, stackBonus: 0.1,
   netGap: 1.2,               // a ball landing this close to the net hits the tape
   tipZone: 15,               // tips land within this far of the net (x %)
@@ -937,17 +939,60 @@ Rules.geoMissChance = (team, land, kind, power, aimMult, opts) => {
   const mean = CONFIG.receiveBase + extraDig(kind) + aceRelief(team, kind) + r.skill * aimMult * b.f - power;
   return Rules.clamp((CONFIG.errorBelow - mean + r.spread) / (2 * r.spread), 0, 1);
 };
-// Shift every non-blocker toward a spot (offsets saved on each Star as _off)
+// Shift your court toward a spot. The whole formation slides that way together (so it keeps its
+// shape), the Stars nearest the spot lean in a little more, and nobody ends up on top of anyone.
+const offFrom = (team, p, pt) => { const h = Rules.homeFeet(team.side, p); return { x: pt.x - h.x, y: pt.y - h.y }; };
+// push apart any two Stars standing closer than GEO.sep (fixed ones don't move)
+Rules.separate = (side, pts, fixed = []) => {
+  const all = [...pts.map((q) => ({ q, move: true })), ...fixed.map((q) => ({ q, move: false }))];
+  for (let it = 0; it < 8; it++) {
+    let moved = false;
+    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+      const A = all[i], B = all[j];
+      if (!A.move && !B.move) continue;
+      const vx = (B.q.x - A.q.x) * 2, vy = B.q.y - A.q.y, d = Math.hypot(vx, vy) || 0.01;
+      if (d >= GEO.sep) continue;
+      const push = GEO.sep - d, ux = vx / d, uy = vy / d;
+      const ka = A.move ? (B.move ? 0.5 : 1) : 0, kb = B.move ? (A.move ? 0.5 : 1) : 0;
+      A.q.x -= (ux * push * ka) / 2; A.q.y -= uy * push * ka;
+      B.q.x += (ux * push * kb) / 2; B.q.y += uy * push * kb;
+      moved = true;
+    }
+    all.forEach((o) => { if (o.move) Object.assign(o.q, Rules.clampIn(side, o.q, 3)); });
+    if (!moved) break;
+  }
+};
 Rules.applyLean = (team, lean, exclude = []) => {
-  Rules.POSITIONS.forEach((p) => {
-    const c = team.at[p];
-    if (!lean || exclude.includes(p)) { if (!exclude.includes(p)) c._off = null; return; }
+  const ps = Rules.POSITIONS.filter((p) => !exclude.includes(p));
+  if (!lean || !ps.length) { ps.forEach((p) => { team.at[p]._off = null; }); return; }
+  const homes = ps.map((p) => Rules.homeFeet(team.side, p));
+  const cx = homes.reduce((a, h) => a + h.x, 0) / homes.length, cy = homes.reduce((a, h) => a + h.y, 0) / homes.length;
+  const vx = (lean.x - cx) * 2, vy = lean.y - cy, d = Math.hypot(vx, vy) || 0.01;
+  const m = Math.min(GEO.leanShift, d * GEO.leanSlide);
+  const pts = homes.map((h) => {
+    const t = { x: h.x + (vx / d) * m / 2, y: h.y + (vy / d) * m };
+    const wx = (lean.x - t.x) * 2, wy = lean.y - t.y, dw = Math.hypot(wx, wy) || 0.01;
+    const k = Math.min(GEO.leanIn, dw * GEO.leanPull);
+    return Rules.clampIn(team.side, { x: t.x + (wx / dw) * k / 2, y: t.y + (wy / dw) * k }, 3);
+  });
+  Rules.separate(team.side, pts, exclude.map((p) => Rules.standAt(team, p)));
+  ps.forEach((p, i) => { team.at[p]._off = offFrom(team, p, pts[i]); });
+};
+// After a dig: everyone heads back to their spot, but makes room around the Star holding the ball
+// (and drifts toward the gap it left behind)
+Rules.settle = (team, keepPos) => {
+  const keep = Rules.standAt(team, keepPos), gap = Rules.homeFeet(team.side, keepPos);
+  const ps = Rules.POSITIONS.filter((p) => p !== keepPos);
+  const pts = ps.map((p) => {
     const h = Rules.homeFeet(team.side, p);
-    const vx = (lean.x - h.x) * 2, vy = lean.y - h.y, d = Math.hypot(vx, vy);
-    if (d < 0.5) { c._off = null; return; }
-    const m = Math.min(GEO.leanCap, d * GEO.leanPull);
-    const to = Rules.clampIn(team.side, { x: h.x + (vx / d) * m / 2, y: h.y + (vy / d) * m }, 3);
-    c._off = { x: to.x - h.x, y: to.y - h.y };
+    const close = Rules.gdist(h, keep) < GEO.sep;
+    // a teammate whose spot the digger is standing on slides toward the digger's empty spot
+    return close ? { x: h.x + (gap.x - h.x) * 0.35, y: h.y + (gap.y - h.y) * 0.35 } : { ...h };
+  });
+  Rules.separate(team.side, pts, [keep]);
+  ps.forEach((p, i) => {
+    const o = offFrom(team, p, pts[i]);
+    team.at[p]._off = Math.abs(o.x) < 0.05 && Math.abs(o.y) < 0.05 ? null : o;
   });
 };
 // A soft tip over the block: no power, can't be blocked

@@ -2209,7 +2209,8 @@ function toggleBlocker(pos) {
 }
 function resetShifts(side, ms = 700, keep = null) {
   const T = teamOf(side);
-  Rules.POSITIONS.forEach((p) => { if (p === keep) return; T.at[p]._off = null; placeStar(side, p, ms); });
+  if (keep != null) Rules.settle(T, keep); // make room around whoever has the ball
+  Rules.POSITIONS.forEach((p) => { if (p === keep) return; if (keep == null) T.at[p]._off = null; placeStar(side, p, ms); });
 }
 // the ball hits the floor / a hand here: flash the real circle and the spot
 function showLanding(aim, r, land) {
