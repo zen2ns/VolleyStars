@@ -2239,7 +2239,12 @@ function setLean(pt) {
 function placeShifts(side, ms) {
   const T = teamOf(side);
   const blk = side === "player" && M.read ? [...M.read.blockers] : Rules.blockersOf(T);
-  blk.forEach((bp) => { const h = homeFeet(side, bp); T.at[bp]._off = { x: (side === "player" ? 46 : 54) - h.x, y: 0 }; });
+  // blockers step up toward the net, but stop so the drawing only just reaches it (big Stars stay further back)
+  blk.forEach((bp) => {
+    const h = homeFeet(side, bp), half = (7.5 * sizeOf(T.at[bp])) / 2;
+    const x = side === "player" ? Math.max(h.x, 50 - 0.6 - half * 0.85) : Math.min(h.x, 50 + 0.6 + half * 0.85);
+    T.at[bp]._off = { x: x - h.x, y: 0 };
+  });
   Rules.POSITIONS.forEach((p) => placeStar(side, p, ms));
 }
 function toggleBlocker(pos) {
