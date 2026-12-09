@@ -1404,8 +1404,7 @@ function spikeImpact(pt, power, level, nuke = false, ground = false) {
   // Big explosions only for genuinely huge spikes (about one every three rallies)
   const tier = nuke || power >= CONFIG.bigBoomPower ? 3 : power >= CONFIG.boomPower ? 2 : power >= 80 ? 1 : 0;
   Sound.play(nuke ? "nuke" : tier >= 3 ? "bigboom" : tier === 2 ? "boom" : tier === 1 ? "dig" : "spark");
-  // on the floor the blast is drawn behind the Stars, so the receiver stays in front of it instead of being buried
-  const lay = ground ? "floorFx" : "fxLayer";
+  const lay = "fxLayer"; // explosions draw in front of the Stars
   if (nuke) {
     const S0 = fxScale();
     const ny = ground ? pt.gy : pt.y + 2, na = ground ? 0.62 : "center";
