@@ -263,6 +263,7 @@ Rules.endRally = (team) => {
   team.buffBy = {};
   team.lastSet = null;
   team.blockerPos = null;
+  team.blockers = [];
   Rules.clearRecovering(team);
 };
 
@@ -395,7 +396,7 @@ Rules.useAbility = (team, pos) => {
 // ---------- serves ----------
 // type "float": always goes in, but is easy to receive.
 // type "hard": timing bar; strong, but can go out.
-Rules.serve = (team, type, timing = "ok") => {
+Rules.serve = (team, type, timing = "ok", geo = false) => {
   const s = team.at[1];
   const boost = Rules.rgMul(team, s, "serve", { pos: 1, type });
   if (type === "float") {
@@ -403,7 +404,7 @@ Rules.serve = (team, type, timing = "ok") => {
   }
   const t = CONFIG.timing[timing];
   const outChance = timing === "perfect" ? 0 : (t.serveOut + (100 - Rules.eff(team, s, "ctrl")) * 0.001) * Rules.rgMul(team, s, "serveOut", { pos: 1, type }); // perfect never goes out
-  if (Rules.random() < outChance) return { fault: true };
+  if (!geo && Rules.random() < outChance) return { fault: true }; // aimed play: where it lands decides
   return { power: (Rules.eff(team, s, "str") * 0.85 + Rules.rand(0, 15)) * t.power * boost };
 };
 // Hard serves can only be aimed at the back row; floats can go anywhere
@@ -447,9 +448,9 @@ Rules.shakeLevel = (power, attacker) => {
   return lvl;
 };
 let rcvFoe = null; // who hit the ball being received (Roguelike powerups look at their statuses)
-Rules.receive = (team, pos, power, kind, aimMult = 1, attacker = null) => {
+Rules.receive = (team, pos, power, kind, aimMult = 1, attacker = null, miss = false) => {
   rcvFoe = attacker;
-  const r = receiveBall(team, pos, power, kind, aimMult);
+  const r = receiveBall(team, pos, power, kind, aimMult, miss);
   rcvFoe = null;
   // digging a spike (without an ability doing it perfectly) leaves the team shaken this possession
   team.buffs.shaken = kind === "spike" && !r.error && !r.ability ? Rules.shakeLevel(power, attacker) : 0;
@@ -457,11 +458,11 @@ Rules.receive = (team, pos, power, kind, aimMult = 1, attacker = null) => {
   if (kind === "serve") team.aceStreak = r.error ? (team.aceStreak || 0) + 1 : 0;
   return r;
 };
-function receiveBall(team, pos, power, kind, aimMult) {
+function receiveBall(team, pos, power, kind, aimMult, miss = false) {
   team.lastSet = null; // a new possession
   const c = team.at[pos];
   const passives = [];
-  if (c.active.id === "bubblePass" && c.buffOn) {
+  if (!miss && c.active.id === "bubblePass" && c.buffOn) {
     c.buffOn = false;
     return { quality: 92, ability: "Bubble Pass!", passives };
   }
@@ -477,6 +478,7 @@ function receiveBall(team, pos, power, kind, aimMult) {
   const relief = aceRelief(team, kind);
   if (relief) passives.push("Reading the serve!");
   let quality = CONFIG.receiveBase + extraDig(kind) + relief + (r.skill * aimMult - power) + Rules.rand(-r.spread, r.spread);
+  if (miss) quality = 0; // aimed play: nobody got there in time (saves below can still rescue it)
   if (c.passive.id === "hardHead" && kind !== "spike" && quality < 25) { quality = 25; passives.push("Hard Head"); }
   if (c.passive.id === "blubberBounce" && kind === "spike" && power > CONFIG.blubberBounce.from) { // Blubrus
     quality += (power - CONFIG.blubberBounce.from) * CONFIG.blubberBounce.per; passives.push("Blubber Bounce");
@@ -639,20 +641,31 @@ Rules.spikeBasePower = (atk, fromPos, inQ, combo, special) => {
 // Block chance for each blocking creature. A blocker guards its whole ROW (lane):
 // spiking straight into that row (at the blocker or the receiver behind it) is very
 // likely to get blocked; the next row over has a small chance; the far row none.
-Rules.blockChances = (atk, fromPos, def, targetPos, power) => {
+Rules.blockersOf = (def) => (def.buffs.fortress ? Rules.FRONT : def.blockers && def.blockers.length ? def.blockers : def.blockerPos ? [def.blockerPos] : []);
+// geo (aimed play): { crossY: where the ball crosses the net, front: lands in the front zone }
+Rules.blockChances = (atk, fromPos, def, targetPos, power, geo = null) => {
   if (atk.buffs.spooked) return []; // Jack-o'-Lantern: unblockable
   const fortress = !!def.buffs.fortress;
-  if (!fortress && !def.blockerPos) return []; // "No block"
+  const list = Rules.blockersOf(def);
+  if (!list.length) return []; // "No block"
   const spiker = atk.at[fromPos];
   const tLane = Rules.lane(def.side, targetPos);
   const out = [];
   Rules.FRONT.forEach((bp) => {
-    if (!fortress && bp !== def.blockerPos) return; // only the chosen blocker jumps
+    if (!list.includes(bp)) return; // only the chosen blockers jump
     const b = def.at[bp];
     const gap = Math.abs(Rules.lane(def.side, bp) - tLane);
     const leap = gap > 0 && b.active.id === "leapBlock" && !!b.buffOn;
     const wall = b.active.id === "greatWall" && !!b.buffOn; // guards every row head-on
-    const weight = gap === 0 || wall ? 1 : leap ? CONFIG.leapRow : gap === 1 ? Math.min(0.8, CONFIG.blockNeighborRow + Rules.rgAdd(def, b, "neighborBlock", { pos: bp })) : 0;
+    const rgN = gap === 1 ? Rules.rgAdd(def, b, "neighborBlock", { pos: bp }) : 0;
+    let weight;
+    if (geo) {
+      // how close the ball passes to this blocker's hands: full inside its row, fading across the line into the next
+      const dy = Math.abs(geo.crossY - (24 + 28 * Rules.lane(def.side, bp)));
+      weight = dy <= GEO.blockFull ? 1 : Math.max(0, 1 - (dy - GEO.blockFull) / GEO.blockFade);
+      if (wall) weight = 1; else if (leap) weight = Math.max(weight, CONFIG.leapRow); else if (rgN) weight = Math.max(weight, Math.min(0.8, rgN));
+      weight *= GEO.blockMult;
+    } else weight = gap === 0 || wall ? 1 : leap ? CONFIG.leapRow : gap === 1 ? Math.min(0.8, CONFIG.blockNeighborRow + rgN) : 0;
     if (!weight) return;
     // blocking: Defense matters most, then Perception (reading the hitter), a little Strength
     const blockSkill = Rules.eff(def, b, "def") * 0.5 + Rules.eff(def, b, "per") * 0.35 + Rules.eff(def, b, "str") * 0.15;
@@ -668,7 +681,8 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power) => {
     if (!Rules.isFront(fromPos)) chance *= 0.8;
     chance *= Rules.rgMul(def, b, "block", { pos: bp, foe: spiker }) * Rules.rgMul(atk, spiker, "blockVs", { pos: fromPos });
     if (b.shock > 0) chance *= 0.5; // Shocked: can't get the hands up in time
-    chance *= Rules.isFront(targetPos) ? 1.1 : 0.9;
+    chance *= (geo ? geo.front : Rules.isFront(targetPos)) ? 1.1 : 0.9;
+    if (geo && !fortress && list.length > 1) chance *= 1 + GEO.stackBonus * (list.length - 1); // a double / triple block closes the gaps
     if (fortress) chance = Math.max(chance * 1.25, 0.55);
     if (atk.nuke) chance *= 0.5;
     if (atk.buffs.undertow) chance *= 0.5; // Lochlo's Undertow Set
@@ -697,21 +711,23 @@ Rules.windFrom = (c, power, combo = 0, nuke = false) => {
 
 // Spike! timing = "perfect" | "good" | "ok" | "poor" | "miss"
 // special = "fireball" | "shadowStrike" | null
-Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0) => {
+// geo (aimed play): { land: tile nearest the landing spot, out: it landed out, crossY, front }
+Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0, geo = null) => {
+  const foePos = geo ? geo.land : targetPos;
   const c = atk.at[fromPos];
   const passives = [];
   if (c.passive.id === "heatingUp" && c.spikes > 0) passives.push("Heating Up");
   let power = Rules.spikeBasePower(atk, fromPos, inQ, combo, special) + Rules.rand(0, 12);
   power *= CONFIG.timing[timing].power;
   // Roguelike: spikes aimed at a Star with a status (Predator, Shatter...), and Counterpunch-style "next spike" boosts
-  power *= Rules.rgMul(atk, c, "spikeVs", { pos: fromPos, foe: def.at[targetPos] });
+  power *= Rules.rgMul(atk, c, "spikeVs", { pos: fromPos, foe: def.at[foePos] });
   if (atk.buffs.rgNext) { power *= 1 + atk.buffs.rgNext; atk.buffs.rgNext = 0; passives.push("Counterpunch!"); }
   // the defending team's ice
   let chillAttacker = false;
   if (def.buffs.coldSnap) { power *= 0.8; def.buffs.coldSnap = false; passives.push("Cold Snap!"); }
   if (def.buffs.glacier) { power *= 0.8; chillAttacker = true; passives.push("Glacier!"); }
   // Snowdrift: each Frostone covers its own row
-  if (Rules.POSITIONS.some((p) => def.at[p].active.id === "snowdrift" && def.at[p].buffOn && Rules.lane(def.side, p) === Rules.lane(def.side, targetPos))) {
+  if (Rules.POSITIONS.some((p) => def.at[p].active.id === "snowdrift" && def.at[p].buffOn && Rules.lane(def.side, p) === Rules.lane(def.side, foePos))) {
     power *= 0.75; passives.push("Snowdrift!");
   }
   atk.buffs.jolt = false; atk.buffs.conductor = false; atk.buffs.overcharge = false; atk.buffs.updraft = false;
@@ -724,7 +740,7 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0) =>
   c.winded = Math.max(0, Rules.windFrom(c, power, combo, atk.nuke) + Rules.rgAdd(atk, c, "wind", { pos: fromPos })); // only big swings tire a spiker out
   atk.buffs.chem = 0;
 
-  const a = Rules.aim(atk.side, fromPos, def.side, targetPos);
+  const a = geo ? { aimMult: 1, risk: 0 } : Rules.aim(atk.side, fromPos, def.side, targetPos); // aimed play: distance to the digger decides instead
   a.aimMult *= Rules.rgMul(atk, c, "pierce", { pos: fromPos }); // Roguelike: harder to dig
   const chillCh = Rules.rgAdd(atk, c, "chillHit", { pos: fromPos });
   const chillTarget = chillCh > 0 && Rules.random() < chillCh;
@@ -733,12 +749,12 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0) =>
   if (special === "shardStorm") passives.push("Shard Storm!");
   if (special === "tubeBounce") { a.aimMult *= CONFIG.tubeBounce.dig; passives.push("Tube Bounce!"); }
   // a PERFECT on the timing bar never goes out
-  if (timing !== "perfect" && Rules.random() < Rules.spikeOutChance(atk, fromPos, inQ, a.risk, timing) * (atk.nuke ? 0.5 : 1)) {
+  if (geo ? geo.out : timing !== "perfect" && Rules.random() < Rules.spikeOutChance(atk, fromPos, inQ, a.risk, timing) * (atk.nuke ? 0.5 : 1)) {
     return { out: true, power, aimMult: a.aimMult, passives };
   }
   const spooked = !!atk.buffs.spooked;
   if (special !== "shadowStrike" && special !== "shardStorm") { // these can't be blocked
-    const blocks = Rules.blockChances(atk, fromPos, def, targetPos, power);
+    const blocks = Rules.blockChances(atk, fromPos, def, targetPos, power, geo);
     if (special === "haymaker") blocks.forEach((b) => { b.chance = Math.min(0.95, b.chance * CONFIG.haymaker.block); });
     if (special === "crystalLash") { blocks.forEach((b) => { b.chance *= CONFIG.crystalLash.block; }); passives.push("Crystal Lash!"); }
     atk.buffs.spooked = false;
@@ -795,6 +811,144 @@ Rules.freeBall = (team, pos) => {
   const c = team.at[pos];
   if (Rules.random() < 0.02 + (100 - Rules.eff(team, c, "ctrl")) * 0.0005) return { out: true };
   return { power: 25 + Rules.eff(team, c, "str") * 0.2 + Rules.rand(0, 10) };
+};
+
+// ---------- aimed play (offline): spikes, tips and serves aim at a SPOT and land somewhere in a circle ----------
+// Court coordinates are % of the court (x across, y down); the court is twice as wide as it is tall,
+// so distances use "units" where 1% of x counts double. A tile is about 43 x 28 units.
+const GEO = {
+  XS: { player: { back: 17.75, front: 39.25 }, cpu: { front: 60.75, back: 82.25 } },
+  LANE_Y: [31, 59, 87],
+  r0: 13, rmax: 34,          // anyone: no penalty inside r0, can dive out to rmax (units)
+  rcvR0: 19, rcvRmax: 46,    // Receivers cover a lot more ground
+  minF: 0.6, rcvMinF: 0.72,  // dig skill left at the very edge of the range
+  leanCap: 20, leanPull: 0.55, // shifting your court toward a spot
+  blockFull: 11, blockFade: 18, stackBonus: 0.1,
+  netGap: 1.2,               // a ball landing this close to the net hits the tape
+  tipZone: 15,               // tips land within this far of the net (x %)
+  tipReach: 12,              // a tip floats: everyone gets this much more range for it
+  spikeDig: 0.84,            // spikes are hard to dig wherever they land
+  blockMult: 0.75,           // aimed play: blocks a bit less sure (you can aim around them)
+};
+Rules.GEO = GEO;
+Rules.homeFeet = (side, pos) => ({ x: GEO.XS[side][Rules.isFront(pos) ? "front" : "back"], y: GEO.LANE_Y[Rules.lane(side, pos)] });
+Rules.standAt = (team, pos, home = false) => {
+  const h = Rules.homeFeet(team.side, pos), o = !home && team.at[pos]._off;
+  return o ? { x: h.x + o.x, y: h.y + o.y } : h;
+};
+Rules.half = (side) => (side === "player" ? { x0: 7, x1: 50, y0: 10, y1: 94 } : { x0: 50, x1: 93, y0: 10, y1: 94 });
+Rules.gdist = (a, b) => Math.hypot((a.x - b.x) * 2, a.y - b.y);
+// in = lands on that half (not past the lines, not into the net)
+Rules.landsIn = (side, p) => {
+  const h = Rules.half(side);
+  const x0 = side === "player" ? h.x0 : h.x0 + GEO.netGap, x1 = side === "player" ? h.x1 - GEO.netGap : h.x1;
+  return p.x >= x0 && p.x <= x1 && p.y >= h.y0 && p.y <= h.y1;
+};
+Rules.clampIn = (side, p, m = 1.5) => {
+  const h = Rules.half(side);
+  return { x: Rules.clamp(p.x, h.x0 + m + (side === "cpu" ? GEO.netGap : 0), h.x1 - m - (side === "player" ? GEO.netGap : 0)), y: Rules.clamp(p.y, h.y0 + m, h.y1 - m) };
+};
+// tips land just behind the block; hard serves aim deep
+Rules.aimZone = (side, kind) => {
+  const h = Rules.half(side);
+  if (kind === "tip") return side === "cpu" ? { ...h, x1: 50 + GEO.tipZone } : { ...h, x0: 50 - GEO.tipZone };
+  if (kind === "hard") return side === "cpu" ? { ...h, x0: 71.5 } : { ...h, x1: 28.5 };
+  return h;
+};
+Rules.clampZone = (side, kind, p) => {
+  const z = Rules.aimZone(side, kind), m = 1.5;
+  const net = (side === "cpu" ? z.x0 : z.x1) === 50;
+  return { x: Rules.clamp(p.x, z.x0 + m + (side === "cpu" && net ? GEO.netGap : 0), z.x1 - m - (side === "player" && net ? GEO.netGap : 0)), y: Rules.clamp(p.y, z.y0 + m, z.y1 - m) };
+};
+// Accuracy circle radius (units). kind: "spike" | "tip" | "float" | "hard"
+Rules.aimRadius = (team, pos, inQ, timing, kind) => {
+  const c = team.at[pos];
+  const ctrl = Rules.eff(team, c, "ctrl");
+  const tf = { perfect: 0.45, good: 0.72, ok: 1, poor: 1.35, miss: 1.8 }[timing] || 1;
+  let r;
+  if (kind === "tip") r = 7.5 - ctrl * 0.035;
+  else if (kind === "float") r = 21 - ctrl * 0.09;
+  else if (kind === "hard") r = (23 - ctrl * 0.1) * tf;
+  else r = (24 - ctrl * 0.12 + (70 - (inQ ?? 70)) * 0.08) * tf;
+  r += [0, 2, 3, 5][team.buffs.shaken || 0];
+  if (c.chill > 0) r *= 1.1;
+  if (kind === "spike" || kind === "tip") r *= Rules.rgMul(team, c, "spikeOut", { pos }); // powerups that cut mistakes tighten the circle
+  else r *= Rules.rgMul(team, c, "serveOut", { pos, type: kind === "float" ? "float" : "hard" });
+  return Rules.clamp(r, 3, 34);
+};
+// a random spot in the circle (rnd: Rules.random for the real thing)
+Rules.landPoint = (aim, r, rnd = Rules.random) => {
+  const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * r;
+  return { x: aim.x + (Math.cos(a) * d) / 2, y: aim.y + Math.sin(a) * d };
+};
+// where a spike from the spiker to the landing spot crosses the net
+Rules.crossY = (from, land) => {
+  const t = Rules.clamp((50 - from.x) / ((land.x - from.x) || 0.001), 0, 1);
+  return from.y + (land.y - from.y) * t;
+};
+Rules.laneOfY = (y) => Rules.clamp(Math.floor((y - 10) / 28), 0, 2);
+Rules.posAt = (side, lane, front) => Rules.POSITIONS.find((p) => Rules.lane(side, p) === lane && Rules.isFront(p) === front);
+Rules.nearestPos = (side, pt) => Rules.POSITIONS.reduce((b, p) => (Rules.gdist(Rules.homeFeet(side, p), pt) < Rules.gdist(Rules.homeFeet(side, b), pt) ? p : b), 1);
+// everything a spike needs to know about a landing spot
+Rules.geoSpike = (atkSide, fromPos, defSide, land) => {
+  const cy = Rules.crossY(Rules.homeFeet(atkSide, fromPos), land);
+  const front = Math.abs(land.x - 50) < 21.5;
+  return { land: Rules.nearestPos(defSide, land), out: !Rules.landsIn(defSide, land), crossY: cy, front, cross: Rules.posAt(defSide, Rules.laneOfY(cy), true) };
+};
+// how far a Star can get to a ball
+Rules.reachOf = (team, c, kind = "spike") => {
+  const rcv = Rules.has(c, "receiver");
+  const per = Rules.eff(team, c, "per");
+  const slow = kind === "tip" ? GEO.tipReach : kind === "free" ? GEO.tipReach : 0; // soft balls hang in the air
+  return {
+    r0: (rcv ? GEO.rcvR0 : GEO.r0) + (per - 60) * 0.05 + slow * 0.5,
+    rmax: (rcv ? GEO.rcvRmax : GEO.rmax) + (per - 60) * 0.12 + (c.passive.id === "lightningReflexes" ? 6 : 0) - (Rules.isAfflicted(c) ? 4 : 0) + slow,
+    minF: rcv ? GEO.rcvMinF : GEO.minF,
+  };
+};
+// Who can get to a ball landing at `land`, and how well? opts: { exclude: [pos], home: ignore their shift, noCover }
+Rules.diggers = (team, land, kind, opts = {}) => {
+  const out = [];
+  Rules.POSITIONS.forEach((p) => {
+    if ((opts.exclude || []).includes(p)) return;
+    const c = team.at[p];
+    const d = Rules.gdist(Rules.standAt(team, p, opts.home), land);
+    const R = Rules.reachOf(team, c, kind);
+    const rmax = opts.noCover ? R.r0 + 3 : R.rmax;
+    if (d > rmax) return;
+    let f = d <= R.r0 ? 1 : 1 - (1 - R.minF) * (d - R.r0) / Math.max(1, rmax - R.r0);
+    if (kind === "spike") f *= GEO.spikeDig;
+    // whoever gets there first plays it: closest for their range (so wide-ranging Receivers take more balls)
+    out.push({ pos: p, d, f, far: d > R.r0, score: -d / rmax });
+  });
+  return out.sort((a, b) => b.score - a.score);
+};
+// chance the defense fails to keep this ball up (for the CPU's aim and the aim readout)
+Rules.geoMissChance = (team, land, kind, power, aimMult, opts) => {
+  const ds = Rules.diggers(team, land, kind, opts);
+  if (!ds.length) return 1;
+  const b = ds[0];
+  const r = receiveSkill(team, b.pos, kind === "tip" ? "free" : kind);
+  const mean = CONFIG.receiveBase + extraDig(kind) + aceRelief(team, kind) + r.skill * aimMult * b.f - power;
+  return Rules.clamp((CONFIG.errorBelow - mean + r.spread) / (2 * r.spread), 0, 1);
+};
+// Shift every non-blocker toward a spot (offsets saved on each Star as _off)
+Rules.applyLean = (team, lean, exclude = []) => {
+  Rules.POSITIONS.forEach((p) => {
+    const c = team.at[p];
+    if (!lean || exclude.includes(p)) { if (!exclude.includes(p)) c._off = null; return; }
+    const h = Rules.homeFeet(team.side, p);
+    const vx = (lean.x - h.x) * 2, vy = lean.y - h.y, d = Math.hypot(vx, vy);
+    if (d < 0.5) { c._off = null; return; }
+    const m = Math.min(GEO.leanCap, d * GEO.leanPull);
+    const to = Rules.clampIn(team.side, { x: h.x + (vx / d) * m / 2, y: h.y + (vy / d) * m }, 3);
+    c._off = { x: to.x - h.x, y: to.y - h.y };
+  });
+};
+// A soft tip over the block: no power, can't be blocked
+Rules.tip = (atk, fromPos) => {
+  const c = atk.at[fromPos];
+  return { power: 16 + Rules.eff(atk, c, "str") * 0.1 + Rules.rand(0, 6) };
 };
 
 // ---------- CPU brain ----------
@@ -975,6 +1129,112 @@ AI.decide = (team, opp, holder, touch, inIsSet, inQ, combo, smart) => {
   return { type: "set", target: best, special: setAbility ? c.active.id : null };
 };
 
+// ----- aimed play brain -----
+// A fixed spread of sample spots inside a circle, for estimates (no dice)
+const RING = [[0, 0], [0.55, 0], [-0.55, 0], [0, 0.55], [0, -0.55], [0.9, 0.35], [-0.9, -0.35], [0.35, -0.9], [-0.35, 0.9], [0.65, -0.65], [-0.65, 0.65]];
+AI.ringPts = (aim, r) => RING.map(([a, b]) => ({ x: aim.x + (a * r) / 2, y: aim.y + b * r }));
+// Expected result of aiming at `aim` (from the attacker's view: it sees the blockers, not the shift)
+AI.evalAim = (atk, fromPos, inQ, def, aim, kind, combo, special) => {
+  const r = Rules.aimRadius(atk, fromPos, inQ, "ok", kind);
+  const pts = AI.ringPts(aim, r);
+  const exclude = Rules.blockersOf(def);
+  const power = kind === "tip" ? 22 : Rules.spikeBasePower(atk, fromPos, inQ, combo, special) * 1.05;
+  let out = 0, blk = 0, win = 0;
+  pts.forEach((pt) => {
+    if (!Rules.landsIn(def.side, pt)) { out++; return; }
+    let pb = 0;
+    if (kind !== "tip" && special !== "shadowStrike" && special !== "shardStorm") {
+      const g = Rules.geoSpike(atk.side, fromPos, def.side, pt);
+      pb = 1 - Rules.blockChances(atk, fromPos, def, g.cross, power, g).reduce((m, b) => m * (1 - b.chance), 1);
+    }
+    blk += pb;
+    win += (1 - pb) * Rules.geoMissChance(def, pt, kind === "tip" ? "tip" : "spike", power, 1, { exclude, home: true });
+  });
+  const n = pts.length;
+  return { out: out / n, block: blk / n, kill: win / n, score: (win - out - blk * 0.9) / n };
+};
+AI.gridPts = (side, kind) => {
+  const z = Rules.aimZone(side, kind), pts = [];
+  const nx = kind === "tip" ? 3 : 6, ny = 5;
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+    pts.push(Rules.clampZone(side, kind, { x: z.x0 + ((i + 0.5) * (z.x1 - z.x0)) / nx, y: z.y0 + ((j + 0.5) * (z.y1 - z.y0)) / ny }));
+  }
+  return pts;
+};
+// Where to spike (or tip). Returns { aim, tip }
+AI.aimAttack = (atk, fromPos, inQ, def, smart, combo, special) => {
+  const best = (kind) => {
+    let b = null;
+    AI.gridPts(def.side, kind).forEach((pt) => {
+      const e = AI.evalAim(atk, fromPos, inQ, def, pt, kind, combo, special);
+      const sc = e.score + AI.rand(0, 0.06);
+      if (!b || sc > b.sc) b = { aim: pt, sc };
+    });
+    return b;
+  };
+  if (Math.random() > smart) { // a sloppier CPU just picks somewhere
+    const z = Rules.aimZone(def.side, "spike");
+    return { aim: Rules.clampZone(def.side, "spike", { x: AI.rand(z.x0 + 6, z.x1 - 6), y: AI.rand(z.y0 + 12, z.y1 - 12) }), tip: false }; // somewhere safe-ish
+  }
+  const s = best("spike");
+  const canTip = !special; // abilities are spikes
+  const t = canTip && Rules.blockersOf(def).length >= 1 ? best("tip") : null;
+  // tips are a surprise: worth it against a big block, rarely otherwise
+  const nb = Rules.blockersOf(def).length;
+  if (t && t.sc > s.sc + (nb >= 2 ? 0 : 0.12) + AI.rand(-0.04, 0.12) && Math.random() < (nb >= 2 ? 0.8 : 0.45)) return { aim: t.aim, tip: true };
+  return { aim: s.aim, tip: false };
+};
+// Where to serve
+AI.aimServe = (atk, def, type, smart) => {
+  const kind = type === "hard" ? "hard" : "float";
+  if (Math.random() > smart) {
+    const z = Rules.aimZone(def.side, kind);
+    return Rules.clampZone(def.side, kind, { x: AI.rand(z.x0, z.x1), y: AI.rand(z.y0, z.y1) });
+  }
+  const power = Rules.servePowerEstimate(atk, type);
+  const r = Rules.aimRadius(atk, 1, 70, "ok", kind);
+  let b = null;
+  AI.gridPts(def.side, kind).forEach((pt) => {
+    const pts = AI.ringPts(pt, r);
+    let sc = 0;
+    pts.forEach((q) => {
+      if (kind === "hard" && !Rules.landsIn(def.side, q)) sc -= 1;
+      else sc += Rules.geoMissChance(def, kind === "hard" ? q : Rules.clampIn(def.side, q), "serve", power, 1, { home: true });
+    });
+    sc = sc / pts.length + AI.rand(0, 0.05);
+    if (!b || sc > b.sc) b = { aim: pt, sc };
+  });
+  return b.aim;
+};
+// Blockers (any of the front three). Tips punish big blocks, so a CPU that's been tipped blocks less.
+AI.blockersGeo = (def, atk, spikerPos, smart, tipRate = 0) => {
+  if (def.buffs.fortress) return [...Rules.FRONT];
+  const lane = Rules.lane(atk.side, spikerPos); // rows line up across the net
+  const front = Rules.FRONT.slice().sort((a, b) => Math.abs(Rules.lane(def.side, a) - lane) - Math.abs(Rules.lane(def.side, b) - lane));
+  if (Math.random() > smart) return front.slice(0, Math.floor(Math.random() * 3));
+  const s = atk.at[spikerPos];
+  const power = Rules.eff(atk, s, "str") * (Rules.isFront(spikerPos) ? 1 : CONFIG.backRowSpikeMult);
+  let n = power >= 62 ? 1 : Math.random() < 0.5 ? 1 : 0;
+  if (power >= 78 && Math.random() < 0.55) n = 2;
+  if (power >= 95 && Math.random() < 0.3) n = 3;
+  if (tipRate > 0.25 && n > 1 && Math.random() < smart) n--; // it's been tipped on: keep someone home
+  const pick = front.slice(0, n);
+  // a Star with a blocking ability always wants in
+  Rules.FRONT.forEach((bp) => { const b = def.at[bp]; if (!pick.includes(bp) && ((b.active.id === "greatWall" && b.buffOn) || (b.active.id === "leapBlock" && b.buffOn)) && pick.length < 3) pick.push(bp); });
+  return pick;
+};
+// Guess where the attack is going: smarter CPUs read your habits
+AI.leanGuess = (def, hist, smart) => {
+  const h = Rules.half(def.side);
+  if (hist && hist.length && Math.random() < smart * 0.75) {
+    const last = hist.slice(-3);
+    const avg = { x: last.reduce((a, p) => a + p.x, 0) / last.length, y: last.reduce((a, p) => a + p.y, 0) / last.length };
+    return Rules.clampIn(def.side, { x: avg.x + AI.rand(-4, 4), y: avg.y + AI.rand(-10, 10) });
+  }
+  if (Math.random() < 0.35) return null; // stay home
+  return { x: AI.rand(h.x0 + 6, h.x1 - 6), y: AI.rand(h.y0 + 10, h.y1 - 10) };
+};
+
 // Build a CPU team of 6: spikers up front, passers in back
 AI.buildTeam = (roster, weights = null) => {
   // pick 6 different creatures; with weights, better (or worse) ranks are more likely
@@ -993,4 +1253,5 @@ AI.buildTeam = (roster, weights = null) => {
 };
 
 // Let Node.js load this file for testing
+Rules.receiveSkill = receiveSkill;
 if (typeof module !== "undefined") module.exports = { CONFIG, Rules, AI };

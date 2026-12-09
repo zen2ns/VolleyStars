@@ -52,6 +52,7 @@ function attachTooltip(el, getCreature) {
   el.addEventListener("mouseenter", (e) => {
     const c = getCreature();
     if (!c) return;
+    if (typeof M !== "undefined" && M && M.aimMode) return; // aiming / shifting: the court stays clear
     tip.innerHTML = tooltipHTML(c);
     tip.classList.remove("hidden");
     move(e); // after it's visible, so its real size can be measured
@@ -420,8 +421,14 @@ const XS = { player: { back: 17.75, front: 39.25, serve: 5 }, cpu: { front: 60.7
 const LANE_Y = [31, 59, 87];
 const HEAD = 16; // how far above the feet the ball sits
 
-function feet(side, pos) {
+function homeFeet(side, pos) {
   return { x: XS[side][Rules.isFront(pos) ? "front" : "back"], y: LANE_Y[Rules.lane(side, pos)] };
+}
+// where the Star stands now: its home spot, plus any shift (aimed play moves Stars around)
+function feet(side, pos) {
+  const h = homeFeet(side, pos);
+  const c = M && M.aim && teamOf(side).at[pos];
+  return c && c._off ? { x: h.x + c._off.x, y: h.y + c._off.y } : h;
 }
 // How tall the creature's drawing is on court (in % of court height); bigger creatures hold the ball higher
 function headH(side, pos) { const c = M && teamOf(side).at[pos]; return c && c._headH ? c._headH : HEAD - 2.5; }
@@ -493,6 +500,11 @@ function beginMatch(cfg) {
     ball: { x: 50, y: 50, gy: 60 },
     online: cfg.mode === "online", home: cfg.home, acts: [], rally: 0, rogue: cfg.rogue || null,
   };
+  // Aimed play (prototype): spikes / tips / serves aim at a spot; the defense blocks and shifts. Online keeps the classic rules for now.
+  M.aim = !M.online && !(typeof Tutorial !== "undefined" && Tutorial.active());
+  M.hist = { player: [], cpu: [] }; // where each side has been attacking (smart CPUs read it)
+  M.tips = { player: 0, cpu: 0, n: { player: 0, cpu: 0 } };
+  M.read = null;
   M.player.opp = M.cpu; M.cpu.opp = M.player; // some ultimates hit the other team
   if (M.mode === "rogue") Rogue.applyMods(M); // powerups: skills, training, curses (both teams)
   [M.player, M.cpu].forEach((T) => Rules.POSITIONS.forEach((p) => { T.at[p]._team = T; })); // a Star knows its team (status powerups)
@@ -684,10 +696,18 @@ const IdleClock = (() => {
 const TILE = { halfW: 10.75, up: 21, down: 7 };
 function placeAll() {
   ["player", "cpu"].forEach((side) => {
-    Rules.POSITIONS.forEach((p) => {
+    Rules.POSITIONS.forEach((p) => placeStar(side, p));
+  });
+}
+// ms: how long the move takes (a dive is quick, drifting home is slow)
+function placeStar(side, p, ms = null) {
+  {
+    {
       const c = teamOf(side).at[p];
       const el = elOf.get(c);
       const f = feet(side, p);
+      const dur = ms != null ? ms + "ms" : ""; // "" = the normal 0.7s walk
+      el.style.transitionDuration = dur; const h0 = hitOf.get(c); if (h0) h0.style.transitionDuration = dur;
       el.style.left = f.x + "%";
       el.style.top = f.y + "%";
       el.style.zIndex = 5 + Rules.lane(side, p);
@@ -700,8 +720,8 @@ function placeAll() {
         hit.style.left = x0 + "%"; hit.style.top = y0 + "%";
         hit.style.width = x1 - x0 + "%"; hit.style.height = y1 - y0 + "%";
       }
-    });
-  });
+    }
+  }
 }
 
 // Winded = faded sprite; ability ready = glowing name; buff auras
@@ -1049,7 +1069,7 @@ function updateScore() {
 const WORDS = {
   bump: ["BUMP", "w-bump"], set: ["SET", "w-set"], spike: ["SPIKE", "w-spike"],
   free: ["FREE BALL", "w-free"], serve: ["SERVE", "w-serve"], sneaky: ["SNEAKY ATTACK", "w-sneaky"],
-  block: ["BLOCK?", "w-bump"],
+  block: ["BLOCK?", "w-bump"], read: ["DEFENSE", "w-bump"], tip: ["TIP", "w-sneaky"],
 };
 function setStep(side, touch, word) {
   const [w, cls] = WORDS[word];
@@ -1650,7 +1670,7 @@ function groundPt(side, pos) {
 // The spike's flight, decided once we know whether it gets dug
 async function landSpike(side, pos, fl, missed) {
   raiseBlock();
-  const dest = missed ? groundPt(side, pos) : headPt(side, pos);
+  const dest = fl.landAt ? { x: fl.landAt.x, y: fl.landAt.y, gy: fl.landAt.y } : missed ? groundPt(side, pos) : headPt(side, pos);
   if (fl.epic) {
     const from = { ...M.ball };
     streaks((from.x + dest.x) / 2, (from.y + dest.y) / 2, WAVE_COLOR[[...M.fx].pop()] || "#ffffff", 10, 9);
@@ -1880,6 +1900,7 @@ function turnTimer(onTimeout) {
 function defaultAction(o) {
   if (o.serve) return { type: "serve", target: AI.easyTarget(M.cpu, 0.5, Rules.servePowerEstimate(M.player, o.serveType), Rules.serveTargets(o.serveType)) };
   if (o.blockChoice) return { type: "block", target: AI.chooseBlocker(M.player, M.cpu, o.attacker, 0.5) };
+  if (o.defRead) return { type: "read", blockers: M.read ? [...M.read.blockers] : [], lean: M.read ? M.read.lean : null };
   const a = AI.decide(M.player, M.cpu, o.holderPos, o.touch, o.isSet, o.quality, levelFor("player"), 0.5);
   delete a.ult;
   return a;
@@ -1897,6 +1918,7 @@ function askPlayer(opts) {
     M.pending = { ...opts, resolve: (a) => { stop(); resolve(a); } };
     M.armed = null;
     M.freeOn = false;
+    M.tipOn = false;
     refreshControls();
   });
 }
@@ -1936,10 +1958,27 @@ function refreshControls() {
   renderAbilityButtons();
   renderUltButton();
   $("freeToggle").classList.add("hidden");
+  $("tipToggle").classList.add("hidden");
   $("blockAlert").classList.add("hidden");
   $("step").classList.remove("hidden");
+  hideAim();
   if (!p) return;
   if (M.armed) elOf.get(M.armed.c).classList.add("armed");
+
+  if (M.aim && p.defRead) {
+    // "Read the attack": any front-row Stars can block; click your court to shift toward where you think it's going
+    setStep("player", 0, "read");
+    const fort = M.player.buffs.fortress;
+    $("baTitle").textContent = p.serveRead ? "SERVE COMING" : "DEFENSE!";
+    $("baText").innerHTML = p.serveRead ? "Click your court to shift toward the serve" : fort ? "Fortress blocks · click your court to shift" : "Click front Stars to block · click your court to shift";
+    $("noBlock").textContent = "Ready";
+    $("noBlock").title = "Space";
+    if (!p.serveRead && !fort) Rules.FRONT.forEach((bp) => elOf.get(M.player.at[bp]).classList.add("pick-block"));
+    $("blockAlert").classList.remove("hidden");
+    $("step").classList.add("hidden");
+    showAim({ kind: "lean", side: "player" });
+    return;
+  }
 
   if (p.blockChoice) {
     // "Read the spike": pick one front-row blocker, or no block
@@ -1956,6 +1995,11 @@ function refreshControls() {
     el.style.setProperty("--k", Rules.clamp(fn(q), 0, 1).toFixed(2));
   });
 
+  if (p.serve && M.aim) {
+    setStep("player", 0, "serve");
+    showAim({ kind: p.serveType === "hard" ? "hard" : "float", side: "cpu" });
+    return;
+  }
   if (p.serve) {
     setStep("player", 0, "serve");
     const power = Rules.servePowerEstimate(M.player, p.serveType);
@@ -1970,6 +2014,16 @@ function refreshControls() {
     setStep("player", p.touch, "sneaky");
     const power = 40 + holder.str * 0.35 + 5;
     markOpp((q) => Rules.shankChance(M.cpu, q, power * (1 + CONFIG.comboPowerPerLevel * levelFor("player")), "spike", 0.75) * 2);
+  } else if (p.canSpike && !M.freeOn && M.aim) {
+    // aimed play: click a spot on their court (the circle shows where it could land)
+    const tipOk = !(M.armed && SPIKE_ABILITIES.includes(M.armed.id)) && !M.ultArmed;
+    if (!tipOk) M.tipOn = false;
+    setStep("player", p.touch, M.tipOn ? "tip" : "spike");
+    $("freeToggle").textContent = "Free ball instead";
+    $("freeToggle").classList.remove("hidden");
+    $("freeToggle").classList.remove("on");
+    if (tipOk) { $("tipToggle").classList.remove("hidden"); $("tipToggle").classList.toggle("on", !!M.tipOn); }
+    showAim({ kind: M.tipOn ? "tip" : "spike", side: "cpu" });
   } else if (p.canSpike && !M.freeOn) {
     setStep("player", p.touch, "spike");
     $("freeToggle").textContent = "Free ball instead";
@@ -2016,6 +2070,188 @@ function showBlockers(side, c) {
 }
 function clearBlockers() { elOf.forEach((el) => el.classList.remove("blocker-warn")); }
 
+// ---------- aimed play: the aim circle, the defense read, where the ball lands ----------
+// Click spots instead of Stars: spikes / tips / serves land somewhere in a circle around the spot.
+const courtHost = () => $("ball").parentElement;
+function courtPt(e) {
+  const host = courtHost(), r = host.getBoundingClientRect();
+  return { x: ((e.clientX - r.left - host.clientLeft) / host.clientWidth) * 100, y: ((e.clientY - r.top - host.clientTop) / host.clientHeight) * 100 };
+}
+// a circle of radius r (units) at pt: r units across = r/2 % of the width, r % of the height
+function ringBox(el, pt, r) {
+  el.style.left = pt.x + "%"; el.style.top = pt.y + "%";
+  el.style.width = r + "%"; el.style.height = 2 * r + "%";
+}
+// mode: { kind: "spike" | "tip" | "float" | "hard" | "lean", side: the half being clicked }
+function showAim(mode) {
+  const L = $("aimLayer");
+  M.aimMode = mode;
+  L.classList.remove("hidden");
+  L.classList.toggle("lean", mode.kind === "lean");
+  // the layer covers that whole half, a little past the lines so edge spots are easy to click
+  const left = mode.side === "player";
+  L.style.left = left ? "0%" : "50%"; L.style.width = "50%";
+  const z = mode.kind === "lean" ? null : Rules.aimZone(mode.side, mode.kind === "spike" ? "spike" : mode.kind);
+  const zoneEl = $("aimZone");
+  if (z && (mode.kind === "tip" || mode.kind === "hard")) {
+    zoneEl.style.display = "";
+    const off = left ? 0 : 50;
+    zoneEl.style.left = ((z.x0 - off) / 50) * 100 + "%"; zoneEl.style.width = ((z.x1 - z.x0) / 50) * 100 + "%";
+    zoneEl.style.top = z.y0 + "%"; zoneEl.style.height = z.y1 - z.y0 + "%";
+  } else zoneEl.style.display = "none";
+  $("aimRing").classList.add("hidden");
+  $("aimRead").classList.add("hidden");
+}
+function hideAim() {
+  if (!M) return;
+  M.aimMode = null;
+  $("aimLayer").classList.add("hidden");
+  clearBlockers();
+}
+// what the circle would look like for the spot under the mouse
+function aimPreview(pt) {
+  const p = M.pending, mode = M.aimMode;
+  if (!p || !mode) return null;
+  const ring = $("aimRing"), read = $("aimRead");
+  const off = mode.side === "player" ? 0 : 50; // the ring lives inside the layer (one half wide)
+  const local = (q) => ({ x: ((q.x - off) / 50) * 100, y: q.y });
+  const box = (r) => { const lp = local(pt); ring.style.left = lp.x + "%"; ring.style.top = lp.y + "%"; ring.style.width = r * 2 + "%"; ring.style.height = 2 * r + "%"; };
+  ring.className = "aim-ring " + (mode.kind === "lean" ? "lean" : mode.kind === "tip" ? "tip" : mode.kind === "spike" ? "" : "serve");
+  if (mode.kind === "lean") {
+    box(6); read.classList.add("hidden");
+    return pt;
+  }
+  pt = Rules.clampZone(mode.side, mode.kind === "spike" ? "spike" : mode.kind, pt);
+  const T = M.player, O = M.cpu;
+  const holder = p.serve ? 1 : p.holderPos;
+  const r = Rules.aimRadius(T, holder, p.quality ?? 70, "ok", mode.kind);
+  box(r);
+  ring.classList.remove("hidden");
+  // a quick read-out: chance it's blocked / goes out (the CPU's shift is hidden, so no dig odds)
+  let txt = "";
+  if (mode.kind === "spike" || mode.kind === "tip") {
+    const special = M.armed && SPIKE_ABILITIES.includes(M.armed.id) ? M.armed.id : null;
+    const e = AI.evalAim(T, holder, p.quality, O, pt, mode.kind, levelFor("player"), special);
+    txt = mode.kind === "tip" ? `Tip · out ${Math.round(e.out * 100)}%` : `Block ${Math.round(e.block * 100)}% · out ${Math.round(e.out * 100)}%`;
+    clearBlockers();
+    if (mode.kind === "spike") {
+      const g = Rules.geoSpike("player", holder, "cpu", pt);
+      Rules.blockChances(T, holder, O, g.cross, Rules.spikeBasePower(T, holder, p.quality, levelFor("player"), special), g).forEach((b) => {
+        if (b.chance < 0.04) return;
+        const el = elOf.get(O.at[b.pos]);
+        el.classList.add("blocker-warn");
+        el.style.setProperty("--b", Math.min(1, b.chance * 2).toFixed(2));
+      });
+    }
+  } else {
+    const n = AI.ringPts(pt, r).filter((q) => !Rules.landsIn("cpu", q)).length;
+    txt = mode.kind === "hard" ? `Out ${Math.round((n / 11) * 100)}%` : "Float · always in";
+  }
+  const lp = local(pt);
+  read.style.left = lp.x + "%"; read.style.top = pt.y - r + "%";
+  read.textContent = txt;
+  read.classList.remove("hidden");
+  return pt;
+}
+$("aimLayer").addEventListener("pointermove", (e) => { if (M && M.aimMode) aimPreview(courtPt(e)); });
+$("aimLayer").addEventListener("pointerleave", () => { $("aimRing").classList.add("hidden"); $("aimRead").classList.add("hidden"); clearBlockers(); });
+$("aimLayer").addEventListener("pointerdown", (e) => {
+  const p = M && M.pending, mode = M && M.aimMode;
+  if (!p || !mode) return;
+  e.preventDefault();
+  const pt = aimPreview(courtPt(e));
+  if (!pt) return;
+  if (mode.kind === "lean") { setLean(pt); return; }
+  Sound.play("click");
+  let action;
+  if (p.serve) action = { type: "serve", aim: pt, target: Rules.nearestPos("cpu", pt) };
+  else if (mode.kind === "tip") action = { type: "tip", aim: pt, target: Rules.nearestPos("cpu", pt) };
+  else {
+    const special = M.armed && SPIKE_ABILITIES.includes(M.armed.id) ? M.armed.id : null;
+    action = { type: "spike", aim: pt, target: Rules.nearestPos("cpu", pt), special, ult: M.ultArmed };
+  }
+  M.pending = null; M.armed = null; M.freeOn = false; M.tipOn = false; M.ultArmed = false;
+  hideAim();
+  tip.classList.add("hidden");
+  refreshControls();
+  p.resolve(action);
+});
+// ----- the defense read: pick blockers, shift the court -----
+function setLean(pt) {
+  const R = M.read;
+  if (!R) return;
+  R.lean = pt;
+  Rules.applyLean(M.player, pt, [...R.blockers]);
+  placeShifts("player", 380);
+  const mk = $("leanMark");
+  mk.style.left = pt.x + "%"; mk.style.top = pt.y + "%";
+  mk.classList.remove("hidden");
+  Sound.play("click");
+}
+// blockers step up to the net; everyone else stands where the shift put them
+function placeShifts(side, ms) {
+  const T = teamOf(side);
+  const blk = side === "player" && M.read ? [...M.read.blockers] : Rules.blockersOf(T);
+  blk.forEach((bp) => { const h = homeFeet(side, bp); T.at[bp]._off = { x: (side === "player" ? 46 : 54) - h.x, y: 0 }; });
+  Rules.POSITIONS.forEach((p) => placeStar(side, p, ms));
+}
+function toggleBlocker(pos) {
+  const R = M.read;
+  if (!R || M.player.buffs.fortress) return;
+  if (R.blockers.has(pos)) { R.blockers.delete(pos); M.player.at[pos]._off = null; } else R.blockers.add(pos);
+  elOf.get(M.player.at[pos]).classList.toggle("blocking", R.blockers.has(pos));
+  Rules.applyLean(M.player, R.lean, [...R.blockers]);
+  placeShifts("player", 300);
+  Sound.play("click");
+}
+function resetShifts(side, ms = 700, keep = null) {
+  const T = teamOf(side);
+  Rules.POSITIONS.forEach((p) => { if (p === keep) return; T.at[p]._off = null; placeStar(side, p, ms); });
+}
+// the ball hits the floor / a hand here: flash the real circle and the spot
+function showLanding(aim, r, land) {
+  const ring = document.createElement("div");
+  ring.className = "land-ring";
+  ring.innerHTML = $("aimRing").querySelector("svg").outerHTML;
+  ringBox(ring, aim, r);
+  const dot = document.createElement("div");
+  dot.className = "land-dot";
+  dot.style.left = land.x + "%"; dot.style.top = land.y + "%";
+  $("fxLayer").append(ring, dot);
+  setTimeout(() => { ring.remove(); dot.remove(); }, 1300);
+}
+// Who goes for a ball landing at `land`? Moves them there (a dive if it's far).
+// Returns { pos, f (dig skill kept), dive, noReach, cactus }
+function resolveLanding(side, land, kind, opts = {}) {
+  const T = teamOf(side);
+  const exclude = opts.exclude || [];
+  // Cactus Cover: Desacti dives in front of the teammate the ball is going at
+  const near = Rules.nearestPos(side, land);
+  const cov = kind === "spike" ? Rules.coverPos(T, near, kind) : near;
+  if (cov !== near && !exclude.includes(cov)) {
+    T.at[cov]._off = { x: land.x - homeFeet(side, cov).x, y: land.y - homeFeet(side, cov).y };
+    placeStar(side, cov, 220);
+    return { pos: cov, f: 1, cactus: true };
+  }
+  const ds = Rules.diggers(T, land, kind, { exclude, noCover: opts.noCover });
+  if (!ds.length) {
+    // nobody gets there: the closest Star lunges and comes up short
+    let best = null;
+    Rules.POSITIONS.forEach((p) => { if (exclude.includes(p)) return; const d = Rules.gdist(feet(side, p), land); if (!best || d < best.d) best = { pos: p, d }; });
+    if (!best) best = { pos: near };
+    const f0 = feet(side, best.pos), k = 0.45;
+    T.at[best.pos]._off = { x: f0.x + (land.x - f0.x) * k - homeFeet(side, best.pos).x, y: f0.y + (land.y - f0.y) * k - homeFeet(side, best.pos).y };
+    placeStar(side, best.pos, 230);
+    return { pos: best.pos, f: 0.05, noReach: true };
+  }
+  const b = ds[0];
+  // stand so the ball meets them: feet a touch closer to the net than the spot
+  const toNet = side === "player" ? -1 : 1;
+  T.at[b.pos]._off = { x: land.x + toNet * 0.6 - homeFeet(side, b.pos).x, y: land.y - homeFeet(side, b.pos).y };
+  placeStar(side, b.pos, b.far ? 230 : 320);
+  return { pos: b.pos, f: b.f, dive: b.far };
+}
+
 function onCreatureClick(side, c) {
   const p = M && M.pending;
   if (!p) return;
@@ -2023,6 +2259,12 @@ function onCreatureClick(side, c) {
   const team = teamOf(side);
   const pos = posOf(team, c);
   let action = null;
+  if (M.aim && p.defRead) {
+    if (side === "player" && el.classList.contains("pick-block")) toggleBlocker(pos);
+    else if (side === "player") setLean(feet("player", pos));
+    return;
+  }
+  if (M.aim && side === "cpu" && (p.serve || (p.canSpike && !M.freeOn && !(M.armed && (M.armed.id === "sneakySeed" || M.armed.id === "headbutt"))))) return; // aimed play: the aim layer takes these clicks
   if (p.blockChoice) {
     if (side === "player" && el.classList.contains("pick-block")) action = { type: "block", target: pos };
   } else if (p.serve && side === "cpu") {
@@ -2052,7 +2294,22 @@ function onCreatureClick(side, c) {
 }
 
 $("freeToggle").addEventListener("click", () => { if (M && M.pending) { M.freeOn = !M.freeOn; if (M.freeOn) M.ultArmed = false; refreshControls(); } });
+function readyRead() {
+  const p = M && M.pending;
+  if (!p || !p.defRead || !M.read) return;
+  Sound.play("click");
+  M.pending = null;
+  const R = M.read;
+  refreshControls();
+  p.resolve({ type: "read", blockers: p.serveRead ? [] : [...R.blockers], lean: R.lean });
+}
+document.addEventListener("keydown", (e) => {
+  if (!M || !M.pending || !M.pending.defRead) return;
+  if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); readyRead(); }
+});
+$("tipToggle").addEventListener("click", () => { if (M && M.pending) { M.tipOn = !M.tipOn; refreshControls(); } });
 $("noBlock").addEventListener("click", () => {
+  if (M && M.pending && M.pending.defRead) { readyRead(); return; }
   const p = M && M.pending;
   if (!p || !p.blockChoice) return;
   Sound.play("click");
@@ -2238,6 +2495,11 @@ async function playRally() {
   setMomentum(0);
   setPossession(offSide);
   setBallFx([]);
+  if (M.aim) {
+    ["player", "cpu"].forEach((sd) => { const T0 = teamOf(sd); T0.blockers = []; T0.lean = null; Rules.POSITIONS.forEach((p) => { T0.at[p]._off = null; }); });
+    placeAll();
+    $("leanMark").classList.add("hidden");
+  }
 
   // Roguelike: some powerups start the rally with momentum
   ["player", "cpu"].forEach((sd) => { const n = Rules.rgAdd(teamOf(sd), null, "momStart", { serving: sd === offSide }); if (n > 0 && sd === offSide) swing(sd, n, 1); });
@@ -2254,11 +2516,21 @@ async function playRally() {
   setStep(offSide, 0, "serve");
   await flyBall({ x: XS[offSide].serve, y: LANE_Y[lane] - HEAD, gy: LANE_Y[lane] }, 650, 8);
 
-  let target, serveType, timing = "ok";
+  let target, serveType, timing = "ok", aimPt = null, serveLean = null;
+  if (M.aim && defSide === "player") {
+    // read the serve: shift your court toward where you think it's going
+    M.read = { blockers: new Set(), lean: M.lastServeLean || null };
+    if (M.read.lean) setLean(M.read.lean);
+    const rd = await askPlayer({ defRead: true, serveRead: true });
+    checkAlive(token);
+    M.lastServeLean = rd.lean;
+    M.read = null;
+  }
   if (offSide === "player") {
     serveType = await askServeType();
     checkAlive(token);
-    target = (await askPlayer({ serve: true, serveType })).target;
+    const sa = await askPlayer({ serve: true, serveType });
+    target = sa.target; aimPt = sa.aim || null;
     checkAlive(token);
     if (serveType === "hard") { timing = await runTiming(server.ctrl); checkAlive(token); }
     if (M.online) Online.sendDecision({ k: "serve", serveType, target, timing, acts: takeActs() });
@@ -2272,27 +2544,51 @@ async function playRally() {
     timing = AI.timing(M.timingSkill);
     if (M.clumsy && Math.random() < M.clumsy * 0.6) { serveType = "hard"; timing = "miss"; } // a clumsy coach shanks the serve
     target = AI.easyTarget(M.player, M.smart, Rules.servePowerEstimate(off, serveType), Rules.serveTargets(serveType));
+    if (M.aim) { aimPt = AI.aimServe(off, M.player, serveType, M.smart); target = Rules.nearestPos("player", aimPt); }
   }
+  if (M.aim && defSide === "cpu") serveLean = AI.leanGuess(M.cpu, M.hist.serve, M.smart); // hidden until the serve is struck
+  if (M.aim && offSide === "player" && aimPt) { M.hist.serve = M.hist.serve || []; M.hist.serve.push(aimPt); }
   // safety net: whatever picked the target, a hard serve only ever goes to the back row
   const allowed = Rules.serveTargets(serveType);
-  if (!allowed.includes(target)) target = allowed.reduce((b, p) => (Rules.dist(defSide, p, target) < Rules.dist(defSide, b, target) ? p : b), allowed[0]);
+  if (!M.aim && !allowed.includes(target)) target = allowed.reduce((b, p) => (Rules.dist(defSide, p, target) < Rules.dist(defSide, b, target) ? p : b), allowed[0]);
   // toss and hit
   await flyBall({ x: XS[offSide].serve, y: LANE_Y[lane] - HEAD - 14, gy: LANE_Y[lane] }, 350, 0);
   anim(server, "jump");
   if (serveType === "hard") pop(offSide, 1, CONFIG.timing[timing].label, timing === "perfect" ? "big" : timing === "poor" || timing === "miss" ? "bad" : "good");
   else pop(offSide, 1, "Float serve", "passive");
   await wait(150);
-  let sv = Rules.serve(off, serveType, timing);
+  let sv = Rules.serve(off, serveType, timing, M.aim);
+  // aimed play: where in the circle does it land?
+  let land = null, sr = 0;
+  if (M.aim) {
+    if (!aimPt) aimPt = homeFeet(defSide, target);
+    const k = serveType === "hard" ? "hard" : "float";
+    aimPt = Rules.clampZone(defSide, k, aimPt);
+    sr = Rules.aimRadius(off, 1, 70, timing, k);
+    land = Rules.landPoint(aimPt, sr);
+    if (k === "float" || timing === "perfect") land = Rules.clampIn(defSide, land); // floats always go in; a PERFECT never goes out
+    if (!Rules.landsIn(defSide, land)) sv = { fault: true };
+  }
   if (sv.fault && Rules.rgAdd(off, server, "secondServe") > 0) { // Roguelike: a missed hard serve gets a float retry
     pop(offSide, 1, "Second serve!", "passive");
     serveType = "float";
     sv = Rules.serve(off, "float");
+    if (M.aim) { aimPt = Rules.clampZone(defSide, "float", aimPt); sr = Rules.aimRadius(off, 1, 70, "ok", "float"); land = Rules.clampIn(defSide, Rules.landPoint(aimPt, sr)); }
   }
   M.lastSpiker = null; // a dug serve has no spiker to chill
   Sound.play("serve");
   setHolder(null);
   sEl.style.left = feet(offSide, 1).x + "%"; // walk back in
   if (sHit) sHit.style.left = parseFloat(sHit.style.left) - hitShift + "%";
+  if (sv.fault && land) {
+    showLanding(aimPt, sr, land);
+    await flyBall({ x: land.x, y: land.y, gy: land.y }, 700, 25);
+    ripple(land.x, land.y, "#ffffff", 8);
+    popAt(land.x, land.y - 6, "OUT!", "bad");
+    log(`${who(offSide, server)}'s hard serve went out.`);
+    await wait(400);
+    return { winner: defSide, reason: `${sideWord(offSide)} ${server.name}'s serve went out` };
+  }
   if (sv.fault) {
     const tg = headPt(defSide, target);
     await flyBall({ x: offSide === "player" ? 99 : 1, y: tg.y, gy: tg.gy }, 700, 25);
@@ -2305,11 +2601,20 @@ async function playRally() {
   // a strong hitter with good timing: the serve may blast into the floor (decided when it lands)
   const bigServe = serveType === "hard" && (timing === "good" || timing === "perfect") && sv.power >= CONFIG.serveBouncePower;
   let incoming = { fromOpp: true, side: defSide, pos: target, power: sv.power, kind: "serve", aim: 1 };
+  if (land) {
+    // the CPU's shift shows as the serve is struck; then someone goes for it
+    if (serveLean) { Rules.applyLean(M.cpu, serveLean); placeShifts("cpu", 350); }
+    showLanding(aimPt, sr, land);
+    const pick = resolveLanding(defSide, land, "serve");
+    incoming.pos = target = pick.pos; incoming.aim = pick.f; incoming.picked = pick; incoming.land = land;
+  }
   if (bigServe) {
     Sound.play("whoosh");
     incoming.flight = { ms: 560, arc: 22, groundArc: 14, power: sv.power, lvl: 0, nuke: false, epic: false, after: null };
+    if (incoming.picked && incoming.picked.noReach) incoming.flight.landAt = land;
   } else {
-    await flyBall(headPt(defSide, target), serveType === "hard" ? 700 : 1000, serveType === "hard" ? 22 : 32);
+    const dest = incoming.picked && incoming.picked.noReach ? { x: land.x, y: land.y, gy: land.y } : headPt(defSide, target);
+    await flyBall(dest, serveType === "hard" ? 700 : 1000, serveType === "hard" ? 22 : 32);
     if (serveType === "hard" && sv.power > 75) courtShake("s");
   }
 
@@ -2322,8 +2627,14 @@ async function playRally() {
     if (incoming.fromOpp) {
       M.poss = side;
       M.popSeen = new Set(); // a new possession: its labels can show again
-      const coverer = incoming.noCover ? incoming.pos : Rules.coverPos(T, incoming.pos, incoming.kind);
-      if (coverer !== incoming.pos) {
+      const pk = incoming.picked;
+      if (pk) {
+        if (pk.cactus) { pop(side, pk.pos, "Cactus Cover!", "ability"); const cf = feet(side, pk.pos); playSprite("puff_seed", cf.x, cf.y - 6); }
+        else if (pk.dive) { pop(side, pk.pos, "Dive!", "ability"); anim(T.at[pk.pos], "dig"); const cf = feet(side, pk.pos); playSprite("puff_dust", cf.x, cf.y - 2); }
+      }
+      const coverer = pk || incoming.noCover ? incoming.pos : Rules.coverPos(T, incoming.pos, incoming.kind);
+      if (pk) { /* aimed play: decided by who could reach it */ }
+      else if (coverer !== incoming.pos) {
         // Cactus Cover: Desacti dives in front of a teammate
         pop(side, coverer, "Cactus Cover!", "ability");
         if (!incoming.flight) await flyBall(headPt(side, coverer), 220, 4);
@@ -2343,7 +2654,7 @@ async function playRally() {
           incoming.aim *= CONFIG.coverDiveMult;
         }
       }
-      if (T.at[incoming.pos].recovering) {
+      if (!pk && T.at[incoming.pos].recovering) {
         // the blocker is still landing: a teammate has to dive for it
         const np = Rules.availablePos(T, incoming.pos);
         pop(side, incoming.pos, "Recovering!", "passive");
@@ -2365,7 +2676,7 @@ async function playRally() {
       // CPU fires Combo Star at the start of a possession
       if (side === "cpu" && !M.online && Rules.ultReady(T) && Rules.ANYTIME_ULTS.includes(T.ult) && T.ult !== "fortress" && Math.random() < 0.7) { Rules.useUlt(T); ultFx("cpu", T.ult); }
       const rc = T.at[incoming.pos];
-      const r = Rules.receive(T, incoming.pos, incoming.power, incoming.kind, incoming.aim, incoming.attacker || null);
+      const r = Rules.receive(T, incoming.pos, incoming.power, incoming.kind, incoming.aim, incoming.attacker || null, !!(pk && pk.noReach));
       T.buffs.allBack = false;
       // a spike is still in the air: it either meets the receiver or smashes into the floor
       if (incoming.flight) await landSpike(side, incoming.pos, incoming.flight, r.error);
@@ -2374,8 +2685,13 @@ async function playRally() {
       if (r.error) {
         anim(rc, "shake");
         const f = feet(side, incoming.pos);
-        if (incoming.flight) {
-          const label = incoming.kind === "serve" ? "ACE!" : incoming.power >= CONFIG.bounceSpikePower ? "Too fast!" : "Missed it!";
+        if (pk && pk.noReach && !incoming.flight) {
+          // nobody got there: it drops in
+          ripple(incoming.land.x, incoming.land.y, "#ffffff", 10);
+          playSprite("puff_dust", incoming.land.x, incoming.land.y, { anchor: "bottom" });
+          popAt(incoming.land.x, incoming.land.y - 8, incoming.kind === "serve" ? "ACE!" : "Nobody there!", "bad");
+        } else if (incoming.flight) {
+          const label = incoming.kind === "serve" ? "ACE!" : pk && pk.noReach ? "Nobody there!" : incoming.power >= CONFIG.bounceSpikePower ? "Too fast!" : "Missed it!";
           pop(side, incoming.pos, label, "bad");
           // a big serve skims away low and fast
           await ballBounce(side, incoming.pos, incoming.kind === "serve" ? incoming.power + 20 : incoming.power, incoming.kind === "serve");
@@ -2384,14 +2700,15 @@ async function playRally() {
           pop(side, incoming.pos, incoming.kind === "serve" ? "ACE!" : "Shanked!", "bad");
           ripple(f.x, f.y, "#ffffff", 10);
         }
-        log(`${who(side, rc)} couldn't dig it${incoming.kind === "serve" ? ". Ace!" : "."}`);
+        log(pk && pk.noReach ? `Nobody on ${sideWord(side).toLowerCase()} side got to it${incoming.kind === "serve" ? ". Ace!" : "!"}` : `${who(side, rc)} couldn't dig it${incoming.kind === "serve" ? ". Ace!" : "."}`);
         if (incoming.kind === "serve") { const au = Rules.rgAdd(O, null, "aceUlt"); if (au > 0) { Rules.chargeUlt(O, au); updateUltHUD(); } }
         if (incoming.kind === "spike" && incoming.attacker) rgProc(other(side), incoming.attacker, "kill", rc);
         if (incoming.kind === "serve") rgProc(other(side), O.at[1], "ace", rc);
         await wait(500);
         return {
           winner: other(side),
-          reason: incoming.kind === "serve" ? `Ace! ${sideWord(side)} ${rc.name} couldn't return the serve`
+          reason: pk && pk.noReach ? (incoming.kind === "serve" ? "Ace! It dropped into a gap" : incoming.kind === "tip" ? "The tip dropped in" : "It found a gap")
+            : incoming.kind === "serve" ? `Ace! ${sideWord(side)} ${rc.name} couldn't return the serve`
             : `${sideWord(side)} ${rc.name} couldn't dig it`,
         };
       }
@@ -2448,6 +2765,11 @@ async function playRally() {
       }
       q = r.quality; touch = 1; isSet = false;
       justDug = incoming.kind === "spike";
+      if (M.aim) {
+        resetShifts(side, 700, holder); // the digger stays where it played the ball; everyone else gets back
+        teamOf(other(side)).blockers = [];
+        if (side === "player") $("leanMark").classList.add("hidden");
+      }
       T.buffs.rattled = false;
       if (justDug) T.buffs.dug = true; // Lochlo's Tide Pool
       if (justDug && q >= 55 && T.at[holder].passive.id === "sparkDig") swing(side, 1, holder, "Spark Dig");
@@ -2466,8 +2788,46 @@ async function playRally() {
     const hc = T.at[holder];
     const canSpike = isSet; // any Star can spike a set ball (non-Spikers hit weaker: see Rules.spikeBasePower)
 
+    // ----- aimed play: the defense reads the attack (blockers + a shift) -----
+    if (canSpike && M.aim) {
+      O.blockerPos = null; O.blockers = []; O.lean = null;
+      if (other(side) === "player") {
+        setStep("cpu", touch, "spike");
+        await wait(300);
+        Sound.play("alert");
+        // start from your last read (same blockers, same shift) so a repeat is one click
+        const last = M.lastRead || { blockers: [], lean: null };
+        M.read = { blockers: new Set(O.buffs.fortress ? Rules.FRONT : last.blockers), lean: last.lean };
+        M.read.blockers.forEach((bp) => elOf.get(O.at[bp]).classList.add("blocking"));
+        Rules.applyLean(O, M.read.lean, [...M.read.blockers]);
+        placeShifts("player", 300);
+        if (M.read.lean) { const mk = $("leanMark"); mk.style.left = M.read.lean.x + "%"; mk.style.top = M.read.lean.y + "%"; mk.classList.remove("hidden"); }
+        const rd = await askPlayer({ defRead: true, attacker: holder });
+        checkAlive(token);
+        O.blockers = O.buffs.fortress ? [...Rules.FRONT] : rd.blockers;
+        O.lean = rd.lean;
+        M.lastRead = { blockers: O.buffs.fortress ? last.blockers : rd.blockers, lean: rd.lean };
+        M.read = null;
+      } else {
+        if (!O.buffs.fortress && Rules.ultReady(O) && O.ult === "fortress" && (levelFor(side) >= 2 || Math.random() < 0.4)) {
+          Rules.useUlt(O); ultFx("cpu", "fortress");
+        }
+        const n = M.tips.n.player;
+        O.blockers = AI.blockersGeo(O, T, holder, M.smart, n ? M.tips.player / n : 0);
+        O.lean = AI.leanGuess(O, M.hist.player, M.smart); // hidden until the ball is hit
+        placeShifts("cpu", 300); // the blockers step up to the net (you can see them)
+      }
+      O.buffs.allBack = !O.blockers.length && !O.buffs.fortress;
+      O.blockers.forEach((bp) => elOf.get(O.at[bp]).classList.add("blocking"));
+      if (O.blockers.length) popAt(other(side) === "player" ? 27 : 73, 8, ["", "Blocking", "Double block!", "Triple block!"][O.blockers.length], "passive");
+      else if (O.buffs.allBack) {
+        Rules.POSITIONS.forEach((p) => anim(O.at[p], "dig"));
+        popAt(other(side) === "player" ? 27 : 73, 8, "Everyone back!", "passive");
+      }
+      setHolder(side, holder);
+    }
     // ----- the defending team picks a blocker before the spike -----
-    if (canSpike) {
+    if (canSpike && !M.aim) {
       O.blockerPos = null;
       if (other(side) === "player") {
         if (!O.buffs.fortress) {
@@ -2543,6 +2903,16 @@ async function playRally() {
       if (action.type === "sneaky") setStep("cpu", touch, "sneaky");
       if (action.type === "free" && canSpike && O.buffs.fortress) popAt(73, 8, "Too scared to spike!", "passive");
       if (action.type === "spike" && Rules.ultReady(T) && T.ult === "nuclear") action.ult = true;
+      if (M.aim && action.type === "spike" && canSpike) {
+        const a = AI.aimAttack(T, holder, q, O, M.smart, levelFor(side), action.special);
+        action.aim = a.aim;
+        if (a.tip && !action.ult && !action.special) action = { type: "tip", aim: a.aim, target: Rules.nearestPos(other(side), a.aim) };
+      }
+    }
+    // smart CPUs remember where you attack (and how often you tip)
+    if (M.aim && (action.type === "spike" || action.type === "tip") && action.aim) {
+      M.hist[side].push(action.aim); if (M.hist[side].length > 6) M.hist[side].shift();
+      M.tips.n[side]++; if (action.type === "tip") M.tips[side]++;
     }
     if (action.special) {
       Rules.useAbility(T, holder);
@@ -2560,6 +2930,7 @@ async function playRally() {
       anim(hc, asSet ? "jump" : "dig");
       Sound.play(asSet ? "set" : "bump");
       setHolder(null);
+      if (M.aim && hc._off) { hc._off = null; placeStar(side, holder); } // the digger heads back to its spot
       if (p.error) {
         const mid = feet(side, action.target);
         await flyBall({ x: (mid.x + feet(side, holder).x) / 2, y: mid.y, gy: mid.y }, 500, 15);
@@ -2613,7 +2984,28 @@ async function playRally() {
         ultFx(side, "nuclear");
         setBallFx([...M.fx, "fire"]);
       }
-      if (O.blockerPos) {
+      // aimed play: where in the circle does it land, and where does it cross the net?
+      let geo = null, landR = 0;
+      if (M.aim) {
+        if (!action.aim) action.aim = homeFeet(other(side), action.target); // Headbutt and friends aim at a Star
+        action.aim = Rules.clampZone(other(side), "spike", action.aim);
+        landR = Rules.aimRadius(T, holder, q, timing, "spike");
+        let land = Rules.landPoint(action.aim, landR);
+        if (timing === "perfect") land = Rules.clampIn(other(side), land); // a PERFECT never goes out
+        geo = Rules.geoSpike(side, holder, other(side), land);
+        geo.pt = land;
+        action.target = geo.cross; // blocks happen in the row it crosses the net
+        // Leaping Block: any blocker with it springs toward that row
+        O.blockers.forEach((bp) => {
+          const bc = O.at[bp];
+          if (bc.active.id === "leapBlock" && bc.buffOn && Rules.lane(other(side), bp) !== Rules.laneOfY(geo.crossY)) {
+            elOf.get(bc).style.top = LANE_Y[Rules.laneOfY(geo.crossY)] + "%";
+            pop(other(side), bp, "Leap!", "passive");
+            M.blockLeap = true;
+          }
+        });
+      }
+      if (!M.aim && O.blockerPos) {
         const bc = O.at[O.blockerPos];
         const tLane = Rules.lane(other(side), action.target);
         // Leaping Block: Drylion springs sideways toward the row the ball is going to
@@ -2625,25 +3017,48 @@ async function playRally() {
         }
       }
       // who goes up to block: the chosen blocker, or the whole front row under Iron Fortress
-      M.blockEls = O.buffs.fortress ? Rules.FRONT.map((bp) => elOf.get(O.at[bp])) : O.blockerPos ? [elOf.get(O.at[O.blockerPos])] : [];
+      M.blockEls = Rules.blockersOf(O).map((bp) => elOf.get(O.at[bp]));
       // the outcome is decided now, then played out
-      const res = Rules.spike(T, holder, q, O, action.target, timing, action.special, comboAtHit);
+      const res = Rules.spike(T, holder, q, O, action.target, timing, action.special, comboAtHit, geo);
       M.lastSpiker = { side, pos: holder }; // for Glacirus's Deep Freeze
       const wasNuke = !!T.nuke;
       T.nuke = false;
       Rules.clearRecovering(T); // the attackers' own blocker is back in position
       O.blockerPos = null;
-      const tgt = headPt(other(side), action.target);
+      const tgt = geo ? { x: geo.pt.x, y: geo.pt.y - HEAD, gy: geo.pt.y } : headPt(other(side), action.target);
       const lvl = levelFor(side);
       const epic = !res.out && (wasNuke || lvl >= CONFIG.epicLevel || res.power >= CONFIG.epicPower);
+      if (geo) { // the approach: a quick step in toward the net
+        T.at[holder]._off = { x: side === "player" ? 2.5 : -2.5, y: 0 };
+        placeStar(side, holder, 140);
+        await wait(140);
+      }
       if (epic) await spikeWindup(side, holder, [...M.fx].pop() || (wasNuke ? "fire" : "spark"));
       else await quickWindup(side, holder);
       checkAlive(token);
+      if (geo) {
+        // contact: the CPU's hidden shift shows now, and so does the real circle
+        if (other(side) === "cpu" && O.lean) { Rules.applyLean(O, O.lean, O.blockers); placeShifts("cpu", 260); }
+        showLanding(action.aim, landR, geo.pt);
+      }
       Sound.play("spike");
       setHolder(null);
       popPassives(side, holder, res.passives);
       updateStatus();
       if (res.power >= CONFIG.boomPower || epic) Sound.play("whoosh");
+      if (res.out && geo) {
+        raiseBlock();
+        releaseBlock();
+        const net = Math.abs(geo.pt.x - 50) < Rules.GEO.netGap + 0.5;
+        await flyBall(net ? { x: 50, y: geo.pt.y - 10, gy: geo.pt.y } : { x: geo.pt.x, y: geo.pt.y, gy: geo.pt.y }, 450, 6);
+        if (!net) ripple(geo.pt.x, geo.pt.y, "#ffffff", 8);
+        popAt(net ? 50 : geo.pt.x, geo.pt.y - 8, net ? "NET!" : "OUT!", "bad");
+        Sound.play("out");
+        log(`${who(side, hc)} spikes… ${net ? "into the net" : "out"}!`);
+        resetShifts(side);
+        await wait(400);
+        return { winner: other(side), reason: `${sideWord(side)} ${hc.name}'s spike went ${net ? "into the net" : "out"}` };
+      }
       if (res.out) {
         raiseBlock();
         releaseBlock();
@@ -2699,7 +3114,15 @@ async function playRally() {
         return { winner: other(side), reason: `${sideWord(other(side))} ${blocker.name} blocked it` };
       }
       log(`${who(side, hc)} spikes${lvl >= 4 || wasNuke ? " with huge power" : ""}!`);
+      // aimed play: the nearest Star who can get there goes for it (blockers are still up at the net)
+      let pick = null;
+      if (geo) {
+        pick = resolveLanding(other(side), geo.pt, "spike", { exclude: Rules.blockersOf(O), noCover: action.special === "lanceCharge" });
+        action.target = pick.pos;
+        resetShifts(side, 700); // the attackers get back into position
+      }
       const flight = { ms: epic ? 110 : Math.max(220, 400 - lvl * 30), arc: epic ? 0 : 4, power: res.power, lvl, nuke: wasNuke, epic, after: null };
+      if (pick && pick.noReach) flight.landAt = geo.pt;
       flight.after = () => { if (res.chillTarget && Rules.afflict(O.at[action.target], "chill", 2, T, hc)) { // Roguelike: Cold Front
         const cp = headPt(other(side), action.target);
         pop(other(side), action.target, "Chilled!", "ability"); playSprite("puff_ice", cp.x, cp.y + 8); updateStatus();
@@ -2724,7 +3147,49 @@ async function playRally() {
         playSprite("puff_ice", hp.x, hp.y + 8);
         updateStatus();
       }
-      incoming = { fromOpp: true, side: other(side), pos: action.target, power: res.power, kind: "spike", aim: res.aimMult, attacker: hc, attackerSide: side, flight, setBy: res.setBy, noCover: action.special === "lanceCharge" };
+      incoming = { fromOpp: true, side: other(side), pos: action.target, power: res.power, kind: "spike", aim: res.aimMult * (pick ? pick.f : 1), attacker: hc, attackerSide: side, flight, setBy: res.setBy, noCover: action.special === "lanceCharge", picked: pick, land: geo && geo.pt };
+      O.blockers = [];
+      continue;
+    }
+
+    // ----- tip: a soft shot just over the block -----
+    if (action.type === "tip") {
+      const z = Rules.clampZone(other(side), "tip", action.aim);
+      const r = Rules.aimRadius(T, holder, q, "ok", "tip");
+      const land = Rules.landPoint(z, r);
+      T.at[holder]._off = { x: side === "player" ? 2.5 : -2.5, y: 0 };
+      placeStar(side, holder, 140);
+      await wait(140);
+      anim(hc, "jump");
+      M.blockEls = Rules.blockersOf(O).map((bp) => elOf.get(O.at[bp]));
+      raiseBlock(); // they jump for a spike that never comes
+      await wait(160);
+      checkAlive(token);
+      setHolder(null);
+      Sound.play("bump");
+      pop(side, holder, "Tip!", "good");
+      if (other(side) === "cpu" && O.lean) { Rules.applyLean(O, O.lean, O.blockers); placeShifts("cpu", 260); }
+      showLanding(z, r, land);
+      Rules.clearRecovering(T);
+      updateStatus();
+      if (!Rules.landsIn(other(side), land)) {
+        const net = Math.abs(land.x - 50) < Rules.GEO.netGap + 0.5;
+        await flyBall(net ? { x: 50, y: land.y - 10, gy: land.y } : { x: land.x, y: land.y, gy: land.y }, 450, 10);
+        popAt(net ? 50 : land.x, land.y - 8, net ? "NET!" : "OUT!", "bad");
+        releaseBlock();
+        log(`${who(side, hc)}'s tip went ${net ? "into the net" : "out"}.`);
+        resetShifts(side);
+        await wait(400);
+        return { winner: other(side), reason: `${sideWord(side)} ${hc.name}'s tip went ${net ? "into the net" : "out"}` };
+      }
+      const res = Rules.tip(T, holder);
+      const pick = resolveLanding(other(side), land, "tip", { exclude: Rules.blockersOf(O) });
+      log(`${who(side, hc)} tips it over the block!`);
+      resetShifts(side, 700);
+      await flyBall(pick.noReach ? { x: land.x, y: land.y, gy: land.y } : headPt(other(side), pick.pos), 520, 14);
+      releaseBlock();
+      O.blockers = [];
+      incoming = { fromOpp: true, side: other(side), pos: pick.pos, power: res.power, kind: "tip", aim: pick.f, attacker: hc, attackerSide: side, picked: pick, land };
       continue;
     }
 
@@ -2754,6 +3219,7 @@ async function playRally() {
     Rules.clearRecovering(T);
     elOf.forEach((el) => el.classList.remove("blocking"));
     O.blockerPos = null;
+    if (M.aim) { O.blockers = []; resetShifts(other(side)); resetShifts(side); $("leanMark").classList.add("hidden"); }
     updateStatus();
     Sound.play("bump");
     const res = Rules.freeBall(T, holder);
