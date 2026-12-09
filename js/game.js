@@ -975,9 +975,10 @@ function setPossession(side) { M.poss = side; updateFlames(); }
 // Which pixel flame ring the ball wears: the ability's color, or plain fire for momentum
 const RING_OF = { none: "fire", fire: "hot", shadow: "shadow", tidal: "tidal", toxic: "toxic", seed: "seed", lantern: "lantern", volt: "volt" };
 function buildFlames() { /* the ring is a sprite now; nothing to build */ }
+// a ball can carry several effects; only the newest one shows (aura and explosion)
 function primaryFx() {
-  for (const k of ["shadow", "toxic", "volt", "tidal", "lantern", "fire", "seed"]) if (M.fx.has(k)) return k;
-  return "none";
+  const list = [...M.fx].filter((k) => RING_OF[k] && k !== "none");
+  return list.length ? list[list.length - 1] : "none";
 }
 let ringFrame = 0, ringInfo = null;
 setInterval(() => {
@@ -1023,7 +1024,10 @@ function setBall(p) {
 }
 
 function setBallFx(list) {
-  M.fx = new Set(list.filter(Boolean));
+  // keep the order effects were added, with a re-added effect counting as the newest
+  const seen = [];
+  list.filter(Boolean).forEach((k) => { const i = seen.indexOf(k); if (i >= 0) seen.splice(i, 1); seen.push(k); });
+  M.fx = new Set(seen);
   $("ball").className = "ball " + [...M.fx].join(" ");
   updateFlames();
 }
@@ -1301,7 +1305,8 @@ function spikeImpact(pt, power, level, nuke = false) {
     setTimeout(() => M && playSprite("boom_fire", pt.x + 4, pt.y + 8, { scale: S0 + 1, frameMs: 70 }), 200);
     setTimeout(() => M && flash("#ffffff"), 150);
   }
-  const kinds = [...M.fx];
+  const newest = primaryFx();
+  const kinds = newest !== "none" ? [newest] : [...M.fx].slice(-1); // only the newest effect explodes
   if (!kinds.length) kinds.push(tier >= 2 ? "flame" : "spark");
   const x = pt.x, y = pt.y + 8, gy = pt.gy;
   const S = fxScale();
