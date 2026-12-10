@@ -1055,5 +1055,5 @@ img.px-ico.huge { height: 4.5rem !important; }
 .reach-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .reach-out, .reach-in { position: absolute; transform: translate(-50%, -50%); transition: left 0.38s ease-in-out, top 0.38s ease-in-out; }
 /* just a faint outline of how far each digger can dive: no fills, no inner ring */
-.reach-out { --rc: #ffffff40; --rf: transparent; }
+.reach-layer { display: none; } /* removed: too busy (drawReach still runs, nothing shows) */
 .reach-in { display: none; }
