@@ -1977,8 +1977,8 @@ function refreshControls() {
     // grid play: put your block up while their setter has the ball
     setStep("player", 0, "read");
     const fort = M.player.buffs.fortress;
-    $("baTitle").textContent = p.setRead ? "THEY'RE SETTING!" : "BLOCK!";
-    $("baText").innerHTML = fort ? "Iron Fortress: your whole front row blocks" : p.setRead ? "Guess the hitter: click front Stars to block (any number)" : "Click front Stars to block (any number)";
+    $("baTitle").textContent = p.setRead ? "SETTING!" : "BLOCK!";
+    $("baText").innerHTML = fort ? "Fortress: front row blocks" : "Click front Stars to block";
     $("noBlock").textContent = "Ready";
     $("noBlock").title = "Space";
     if (!fort) Rules.FRONT.forEach((bp) => elOf.get(M.player.at[bp]).classList.add("pick-block"));
