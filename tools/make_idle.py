@@ -76,7 +76,7 @@ RIGS = {
     "squirk":      dict(kind="breathe", A=0.03, S=0.02),
     "zappelope":   dict(kind="breathe", A=0.03, S=0.02, glow="spark"),
     "finnip":      dict(kind="breathe", A=0.04, S=0.03),
-    "cindroar":    dict(kind="breathe", A=0.03, S=0.02, flame="red", glow="red"),  # the mane flickers and glows
+    "cindroar":    dict(kind="breathe", A=0.03, S=0.02),  # no flame dance or glow: his mane outline is drawn differently
     "baboom":      dict(kind="breathe", A=0.03, S=0.02),  # lightning on the antlers / tail pulses
     "ringraff":    dict(kind="breathe", A=0.03, S=0.02, sway_seam=0.55),
     "obsiblade":   dict(kind="pieces", A=0.03, S=0.018, main_breathe=dict(A=0.02, S=0.01)),  # body planted and breathing, shards drift
