@@ -3181,7 +3181,8 @@ async function playRally() {
       anim(hc, asSet ? "jump" : "dig");
       Sound.play(asSet ? "set" : "bump");
       setHolder(null);
-      if ((M.aim || M.grid) && hc._off) { hc._off = null; placeStar(side, holder); } // the digger heads back to its spot
+      // once the ball moves on, everyone heads back to their own spot (the digger, and anyone who made room for it)
+      if ((M.aim || M.grid) && Rules.POSITIONS.some((q) => T.at[q]._off)) resetShifts(side, 700);
       if (p.error) {
         const mid = feet(side, action.target);
         await flyBall({ x: (mid.x + feet(side, holder).x) / 2, y: mid.y, gy: mid.y }, 500, 15);
