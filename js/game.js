@@ -2966,9 +2966,8 @@ async function playRally() {
       }
       setHolder(side, holder);
     }
-    // ----- grid play: the defense puts its block up while the other SETTER has the ball -----
-    // (it doesn't know who'll get the set yet; the setter sees the block and can set away from it)
-    if (M.grid && !O.readDone && ((touch === 2 && !canSpike) || canSpike)) {
+    // ----- grid play: the defense puts its block up once it sees who's about to hit (any number of blockers) -----
+    if (M.grid && !O.readDone && canSpike) {
       O.readDone = true;
       O.blockerPos = null; O.blockers = [];
       if (other(side) === "player") {
@@ -2986,7 +2985,7 @@ async function playRally() {
         if (!O.buffs.fortress && Rules.ultReady(O) && O.ult === "fortress" && (levelFor(side) >= 2 || Math.random() < 0.4)) {
           Rules.useUlt(O); ultFx("cpu", "fortress");
         }
-        O.blockers = canSpike ? AI.blockersGeo(O, T, holder, M.smart, 0) : AI.blockersGrid(O, T, holder, M.smart, M.setHist[side]);
+        O.blockers = AI.blockersGeo(O, T, holder, M.smart, 0); // it sees the hitter
       }
       placeShifts(other(side), 300); // the blockers step up to the net
       O.buffs.allBack = !O.blockers.length && !O.buffs.fortress;
