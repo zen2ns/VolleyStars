@@ -407,20 +407,20 @@ Rules.digBoost = (team, pos, q) => {
 // some abilities set a longer wait; Roguelike skills can shorten it (never below 1 rally)
 Rules.cooldownFor = (team, c) => Math.max(1, (c.active.cooldown || ABILITY_COOLDOWN) + Rules.rgAdd(team, c, "cooldown"));
 // Divot's Air Hose: fresh air for the teammate who needs it most (clears winded and every status)
-const airNeed = (c) => (c.winded > 0 ? 3 : 0) + (c.shock > 0 ? 2 : 0) + (c.burn > 0 || c.poison > 0 ? 2 : 0) + (c.chill > 0 ? 1 : 0);
+Rules.airNeed = (c) => (c.winded > 0 ? 3 : 0) + (c.shock > 0 ? 2 : 0) + (c.burn > 0 || c.poison > 0 ? 2 : 0) + (c.chill > 0 ? 1 : 0);
 Rules.airHoseTarget = (team) => {
   let best = null, bn = 0;
-  Rules.POSITIONS.forEach((p) => { const n = airNeed(team.at[p]); if (n > bn) { bn = n; best = p; } });
+  Rules.POSITIONS.forEach((p) => { const n = Rules.airNeed(team.at[p]); if (n > bn) { bn = n; best = p; } });
   return best;
 };
 Rules.airHose = (c) => { c.winded = 0; c.burn = 0; c.poison = 0; c.chill = 0; c.shock = 0; };
-Rules.useAbility = (team, pos) => {
+Rules.useAbility = (team, pos, target = null) => {
   const c = team.at[pos];
   c.cooldown = Rules.cooldownFor(team, c);
   if (Rules.PERSONAL_BUFFS.includes(c.active.id)) c.buffOn = true;
   else if (Rules.BUFF_ABILITIES.includes(c.active.id)) { team.buffs[c.active.id] = true; (team.buffBy = team.buffBy || {})[c.active.id] = pos; }
   if (c.active.id === "slipstream") team.buffs.slipBoost = true; // Aquivern: the next spike rides the current too
-  if (c.active.id === "airHose") { const t = Rules.airHoseTarget(team); team.airHoseTo = t; if (t !== null) Rules.airHose(team.at[t]); } // Divot
+  if (c.active.id === "airHose") { const t = target != null && Rules.airNeed(team.at[target]) > 0 ? target : Rules.airHoseTarget(team); team.airHoseTo = t; if (t !== null) Rules.airHose(team.at[t]); } // Divot
   if (c.active.id === "blazeHowl" && team.opp) Rules.FRONT.forEach((p) => Rules.afflict(team.opp.at[p], "burn", 2, team, c)); // Cindroar
 };
 

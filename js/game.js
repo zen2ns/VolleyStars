@@ -1075,7 +1075,7 @@ function updateScore() {
 // ---------- HUD ----------
 const WORDS = {
   bump: ["BUMP", "w-bump"], set: ["SET", "w-set"], spike: ["SPIKE", "w-spike"],
-  free: ["FREE BALL", "w-free"], serve: ["SERVE", "w-serve"], sneaky: ["SNEAKY ATTACK", "w-sneaky"], sage: ["PICK TWO TO SWAP", "w-sneaky"],
+  free: ["FREE BALL", "w-free"], serve: ["SERVE", "w-serve"], sneaky: ["SNEAKY ATTACK", "w-sneaky"], sage: ["PICK TWO TO SWAP", "w-sneaky"], airHose: ["PICK WHO GETS AIR", "w-sneaky"],
   block: ["BLOCK?", "w-bump"], read: ["DEFENSE", "w-bump"], tip: ["TIP", "w-sneaky"],
 };
 function setStep(side, touch, word) {
@@ -1830,7 +1830,7 @@ function ultFx(side, u) {
 }
 
 // ---------- abilities (player) ----------
-const ARMABLE = ["setterDump", "blazeSet", "sageAdvice", "fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "tidalSet", "lanternSet", "sneakySeed", "joltSet", "thunderSet", "headbutt",
+const ARMABLE = ["setterDump", "blazeSet", "sageAdvice", "airHose", "fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "tidalSet", "lanternSet", "sneakySeed", "joltSet", "thunderSet", "headbutt",
   "frostfireSet", "undertowSet", "groundPound", "blitzKick", "haymaker", "updraftSet", "crystalLash", "shardStorm", "tubeBounce", "tripleLantern", "lanceCharge"];
 const SPIKE_ABILITIES = ["fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "groundPound", "blitzKick", "haymaker", "crystalLash", "shardStorm", "tubeBounce", "lanceCharge"];
 const SET_ABILITIES = ["tidalSet", "lanternSet", "joltSet", "thunderSet", "frostfireSet", "undertowSet", "updraftSet", "tripleLantern", "blazeSet"];
@@ -1903,7 +1903,7 @@ function takeActs() { const a = M.acts; M.acts = []; return a; }
 function applyActs(side, acts, q = 0, holder = null) {
   const T = teamOf(side);
   (acts || []).forEach((a) => {
-    if (a.k === "abil" && T.at[a.pos]) { Rules.useAbility(T, a.pos); abilityFx(side, T, a.pos); }
+    if (a.k === "abil" && T.at[a.pos]) { Rules.useAbility(T, a.pos, a.t ?? null); abilityFx(side, T, a.pos); }
     if (a.k === "boost" && T.at[a.pos]) { q = Rules.digBoost(T, a.pos, q); digBoostFx(side, a.pos, holder); }
     if (a.k === "ult" && Rules.ultReady(T)) { Rules.useUlt(T); ultFx(side, T.ult); }
   });
@@ -2005,6 +2005,15 @@ function refreshControls() {
       el.classList.add("pick-opp");
       el.classList.toggle("sage-pick", M.sagePick === q);
       el.style.setProperty("--k", M.sagePick === q ? 1 : 0.45);
+    });
+    return;
+  }
+  if (M.armed && M.armed.id === "airHose") {
+    // Divot: click a teammate who needs air (Winded or a status)
+    setStep("player", p.touch || 0, "airHose");
+    Rules.POSITIONS.forEach((q) => {
+      if (!(Rules.airNeed(M.player.at[q]) > 0)) return;
+      elOf.get(M.player.at[q]).classList.add("pick-mate", "suggest");
     });
     return;
   }
@@ -2416,6 +2425,7 @@ function onCreatureClick(side, c) {
   const pos = posOf(team, c);
   let action = null;
   if (M.armed && M.armed.id === "sageAdvice") { if (side === "cpu") sageClick(pos); return; }
+  if (M.armed && M.armed.id === "airHose") { if (side === "player") airHoseClick(pos); return; }
   if (M.grid && p.defRead) {
     if (side === "player" && el.classList.contains("pick-block")) toggleBlocker(pos);
     return;
@@ -2491,6 +2501,17 @@ function sageClick(pos) {
     flyBall(headPt("cpu", np), 350, 3);
   }
   elOf.forEach((el) => el.classList.remove("sage-pick"));
+  refreshControls();
+  renderAbilityButtons();
+}
+// Divot's Air Hose: click the teammate who gets the fresh air
+function airHoseClick(t) {
+  if (!(Rules.airNeed(M.player.at[t]) > 0)) return;
+  const dpos = posOf(M.player, M.armed.c);
+  M.armed = null;
+  Rules.useAbility(M.player, dpos, t);
+  recordAct({ k: "abil", pos: dpos, t });
+  abilityFx("player", M.player, dpos);
   refreshControls();
   renderAbilityButtons();
 }

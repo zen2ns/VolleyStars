@@ -357,7 +357,7 @@ const CREATURES = [
     tags: ["water"],
     str: 44, ctrl: 62, def: 76, per: 70,
     passive: { id: "anchored", name: "Anchored", text: "Planted on the sea floor: any tip into his lane is always dug (unless he's up blocking)." },
-    active: { id: "airHose", name: "Air Hose", text: "Pumps fresh air to the teammate who needs it most: clears Winded and every status (Burned, Poisoned, Chilled, Shocked)." },
+    active: { id: "airHose", name: "Air Hose", text: "Pumps fresh air to a teammate you pick: clears Winded and every status (Burned, Poisoned, Chilled, Shocked)." },
   },
   {
     id: "frillet", name: "Frillet", looks: ["assets/creatures/frillet.png"],
