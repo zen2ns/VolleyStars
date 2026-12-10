@@ -309,7 +309,7 @@ const CREATURES = [
   {
     id: "finnip", name: "Finnip", looks: ["assets/creatures/finnip.png"],
     recolors: [{ id: "cinder", name: "Cinder Cub", img: "assets/creatures/recolors/finnip_cinder.png" }, { id: "frost", name: "Frost Cub", img: "assets/creatures/recolors/finnip_frost.png" }, { id: "toxic", name: "Toxic Cub", img: "assets/creatures/recolors/finnip_toxic.png" }],
-    faces: "right", size: 0.5,
+    faces: "right", size: 0.65,
     classes: ["setter"],
     rank: "D",
     tags: ["fire", "beast"],

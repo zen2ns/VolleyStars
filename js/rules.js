@@ -307,7 +307,7 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "hornWall":     return Rules.isFront(pos) && !c.buffOn;
     case "thornWall":    return !team.buffs.thornWall;
     case "blazeHowl":    return !ctx.serve && !!team.opp && Rules.FRONT.some((p) => !(team.opp.at[p].burn > 0)); // any time on your turn
-    case "sageAdvice":   return !ctx.serve && !(team.opp && team.opp.swaps && team.opp.swaps.length); // once a rally
+    case "sageAdvice":   return true; // any time you have a decision (even while they line up a spike)
     case "stampede":     return !team.buffs.stampede;
     case "cactusCover":  return !c.buffOn;
     case "leapBlock":    return Rules.isFront(pos) && !c.buffOn;

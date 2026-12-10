@@ -1985,6 +1985,19 @@ function refreshControls() {
   if (!p) return;
   if (M.armed) elOf.get(M.armed.c).classList.add("armed");
 
+  if (M.armed && M.armed.id === "sageAdvice") {
+    // Baboom: click two of their Stars to swap them (their server can't be moved while serving)
+    setStep("player", p.touch || 0, "sage");
+    $("blockAlert").classList.add("hidden");
+    $("step").classList.remove("hidden");
+    sageTargets(p).forEach((q) => {
+      const el = elOf.get(M.cpu.at[q]);
+      el.classList.add("pick-opp");
+      el.classList.toggle("sage-pick", M.sagePick === q);
+      el.style.setProperty("--k", M.sagePick === q ? 1 : 0.45);
+    });
+    return;
+  }
   if (M.grid && p.defRead) {
     // grid play: put your block up while their setter has the ball
     setStep("player", 0, "read");
@@ -2045,16 +2058,6 @@ function refreshControls() {
   // Cindroar's Backdraft: on the 2nd touch he can attack it himself (click an opponent) or set as usual
   const backdraft = !sneaky && !p.canSpike && p.touch === 2 && holder.passive.id === "backdraft" && !M.freeOn;
 
-  if (M.armed && M.armed.id === "sageAdvice") {
-    // Baboom: pick two of their Stars to swap (not the server spot)
-    setStep("player", p.touch, "sage");
-    Rules.POSITIONS.filter((q) => q !== 1).forEach((q) => {
-      const el = elOf.get(M.cpu.at[q]);
-      el.classList.add("pick-opp");
-      el.style.setProperty("--k", M.sagePick === q ? 1 : 0.35);
-    });
-    return;
-  }
   if (sneaky) {
     setStep("player", p.touch, "sneaky");
     const power = 40 + holder.str * 0.35 + 5;
@@ -2394,6 +2397,7 @@ function onCreatureClick(side, c) {
   const team = teamOf(side);
   const pos = posOf(team, c);
   let action = null;
+  if (M.armed && M.armed.id === "sageAdvice") { if (side === "cpu") sageClick(pos); return; }
   if (M.grid && p.defRead) {
     if (side === "player" && el.classList.contains("pick-block")) toggleBlocker(pos);
     return;
@@ -2414,7 +2418,6 @@ function onCreatureClick(side, c) {
     const special = M.armed && SET_ABILITIES.includes(M.armed.id) ? M.armed.id : null;
     action = { type: p.touch === 1 ? "bump" : "set", target: pos, special };
   } else if (side === "cpu" && el.classList.contains("pick-opp")) {
-    if (M.armed && M.armed.id === "sageAdvice") { sageClick(pos); return; }
     if (M.armed && M.armed.id === "setterDump") action = { type: "spike", target: pos, special: "setterDump" };
     else if (!p.canSpike && p.touch === 2 && M.player.at[p.holderPos].passive.id === "backdraft" && !M.freeOn && !M.armed) action = { type: "spike", target: pos, dump: true };
     else if (M.armed && M.armed.id === "sneakySeed") action = { type: "sneaky", target: pos, special: "sneakySeed" };
@@ -2438,21 +2441,35 @@ function onCreatureClick(side, c) {
 
 $("freeToggle").addEventListener("click", () => { if (M && M.pending) { M.freeOn = !M.freeOn; if (M.freeOn) M.ultArmed = false; refreshControls(); } });
 // Baboom's Sage Advice (you): first click picks one of their Stars, the second swaps the two
+function sageTargets(p) {
+  // the server stays put while a serve is coming
+  const serving = p && (p.serveRead || p.serve);
+  return Rules.POSITIONS.filter((q) => !(serving && q === 1));
+}
 function sageClick(pos) {
-  if (pos === 1) return;
+  if (!sageTargets(M.pending).includes(pos)) return;
   if (M.sagePick == null || M.sagePick === pos) { M.sagePick = M.sagePick === pos ? null : pos; Sound.play("click"); refreshControls(); return; }
   const a = M.sagePick, bpos = Rules.POSITIONS.find((q) => M.player.at[q] === M.armed.c);
   M.sagePick = null;
   Rules.useAbility(M.player, bpos);
+  // blockers already up stay with the Star (one swapped into the back row drops out of the block)
+  const blkStars = (M.cpu.blockers || []).map((q) => M.cpu.at[q]);
   Rules.sageSwap(M.cpu, a, pos);
+  if (blkStars.length) {
+    M.cpu.blockers = blkStars.map((c) => Rules.POSITIONS.find((q) => M.cpu.at[q] === c)).filter((q) => Rules.isFront(q));
+    blkStars.forEach((c) => { if (!M.cpu.blockers.includes(Rules.POSITIONS.find((q) => M.cpu.at[q] === c))) { elOf.get(c).classList.remove("blocking"); c._off = null; } });
+    M.cpu.buffs.allBack = !M.cpu.blockers.length && !M.cpu.buffs.fortress;
+  }
+  [a, pos].forEach((q) => { if (!(M.cpu.blockers || []).includes(q)) M.cpu.at[q]._off = null; });
   M.armed = null;
   abilityFx("player", M.player, bpos);
   sageFx("cpu", [a, pos]);
+  elOf.forEach((el) => el.classList.remove("sage-pick"));
   refreshControls();
   renderAbilityButtons();
 }
 function sageFx(side, ps) {
-  placeAll();
+  if (M.grid) placeShifts(side, 350); else placeAll();
   ps.forEach((q) => { const f = feet(side, q); playSprite("puff_seed", f.x, f.y - 6); pop(side, q, "Huh?", "passive"); });
   Sound.play("whoosh");
 }
@@ -3026,6 +3043,7 @@ async function playRally() {
         placeShifts("player", 250);
         const rd = await askPlayer({ defRead: true, grid: true, setRead: !canSpike, attacker: holder });
         checkAlive(token);
+        if (T.at[holder] !== hc) { holder = Rules.POSITIONS.find((q) => T.at[q] === hc); setHolder(side, holder); } // Sage Advice moved the hitter
         O.blockers = O.buffs.fortress ? [...Rules.FRONT] : rd.blockers;
         M.read = null;
       } else {

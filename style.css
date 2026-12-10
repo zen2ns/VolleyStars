@@ -1061,3 +1061,6 @@ img.px-ico.huge { height: 4.5rem !important; }
 
 /* the 2:1 playing area sits at the bottom of the court box; the extra strip above is headroom for tall Stars */
 .stage { position: absolute; left: 0; right: 0; bottom: 0; height: calc(100% / 1.12); }
+
+/* Sage Advice: the first Star you picked to swap */
+.crt.sage-pick .bob { filter: drop-shadow(2px 0 0 #ffd24a) drop-shadow(-2px 0 0 #ffd24a) drop-shadow(0 2px 0 #ffd24a) drop-shadow(0 -2px 0 #ffd24a) !important; }
