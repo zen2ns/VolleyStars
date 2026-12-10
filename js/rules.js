@@ -19,6 +19,8 @@ const CONFIG = {
   classBonus: 1.15,         // doing your class's job
   classPenalty: 0.82,       // receiving / setting without that class
   backdraft: 0.9,
+  nightVision: 75,          // Batrix: his sets treat any pass worse than this as this good
+  nightfall: 0.55,          // Batrix's Nightfall: the timing bar's green zone shrinks to this (CPU: timing skill x this)
   heavyShell: 0.6,          // Turtillery: blocks against him are this much weaker
   bombard: 1.5,             // Turtillery's charged Bombard shot: this much stronger, and unblockable           // Cindroar's Backdraft hit: between a setter's spike (0.82) and a full spike
   backRowSpikeMult: 0.75,   // spiking from the back row is weaker (but harder to block)
@@ -305,6 +307,7 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "tubeBounce":
     case "shadowStrike": return holding && ctx.canSpike;
     case "bombard":      return !ctx.serve; // start charging
+    case "nightfall":    return !!team.opp && !team.opp.buffs.nightfall; // Batrix: any time, once a rally
     case "lanternSet":
     case "tripleLantern":
     case "joltSet":
@@ -430,6 +433,7 @@ Rules.useAbility = (team, pos, target = null) => {
   if (Rules.PERSONAL_BUFFS.includes(c.active.id)) c.buffOn = true;
   else if (Rules.BUFF_ABILITIES.includes(c.active.id)) { team.buffs[c.active.id] = true; (team.buffBy = team.buffBy || {})[c.active.id] = pos; }
   if (c.active.id === "slipstream") team.buffs.slipBoost = true; // Aquivern: the next spike rides the current too
+  if (c.active.id === "nightfall" && team.opp) team.opp.buffs.nightfall = true; // Batrix: their half goes dark this rally
   if (c.active.id === "airHose") { const t = target != null && Rules.airNeed(team.at[target]) > 0 ? target : Rules.airHoseTarget(team); team.airHoseTo = t; if (t !== null) Rules.airHose(team.at[t]); } // Divot
   if (c.active.id === "blazeHowl" && team.opp) Rules.FRONT.forEach((p) => Rules.afflict(team.opp.at[p], "burn", 2, team, c)); // Cindroar
 };
@@ -602,6 +606,7 @@ Rules.set = (team, from, to, inQ, tidal = false, lantern = false, special = null
   if (c.passive.id === "longBody" && Rules.dist(team.side, from, to) > 1) passives.push("Long Body");
   const coils = c.passive.id === "hauntedCoils";
   const cls = Rules.has(c, "setter") ? CONFIG.classBonus : CONFIG.classPenalty;
+  if (c.passive.id === "nightVision" && inQ < CONFIG.nightVision) { inQ = CONFIG.nightVision; passives.push("Night Vision"); } // Batrix: bad passes don't hurt his sets
   let q = (inQ * 0.4 + Rules.eff(team, c, "ctrl") * 0.6) * cls - farPenalty(team, c, from, to);
   if (coils) q += CONFIG.hauntedCoils;
   if (!Rules.isFront(from)) {
@@ -1216,6 +1221,7 @@ AI.preRally = (team, receivingServe, smart) => {
     if (id === "risingVoltage" && Math.random() < smart * 0.6) used.push(p);
     if (id === "blazeHowl" && Math.random() < smart * 0.55) used.push(p);
     if (id === "airHose" && Math.random() < smart * 0.8) used.push(p);
+    if (id === "nightfall" && Math.random() < smart * 0.5) used.push(p);
     if (id === "sageAdvice" && team.opp && Math.random() < smart * 0.5) { // Baboom: mess up their formation
       const pair = AI.sageSwap(team.opp);
       if (pair) { Rules.useAbility(team, p); Rules.sageSwap(team.opp, pair[0], pair[1]); used.push(p); }

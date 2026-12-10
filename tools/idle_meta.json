@@ -44,6 +44,15 @@
 "sheet": "assets/anim/creatures/baboom.png?v=104f24a9",
 "w": 48
 },
+"assets/creatures/batrix.png": {
+"cols": 12,
+"h": 108,
+"ms": 33.333,
+"n": 72,
+"pad": 16.0,
+"sheet": "assets/anim/creatures/batrix.png?v=bc38fa48",
+"w": 86
+},
 "assets/creatures/blubrus.png": {
 "cols": 12,
 "h": 68,
@@ -403,6 +412,33 @@
 "pad": 7.5,
 "sheet": "assets/anim/creatures/recolors/baboom_shadow.png?v=8a7e9d4b",
 "w": 48
+},
+"assets/creatures/recolors/batrix_bloodmoon.png": {
+"cols": 12,
+"h": 108,
+"ms": 33.333,
+"n": 72,
+"pad": 16.0,
+"sheet": "assets/anim/creatures/recolors/batrix_bloodmoon.png?v=bb3a45c0",
+"w": 86
+},
+"assets/creatures/recolors/batrix_fruit.png": {
+"cols": 12,
+"h": 108,
+"ms": 33.333,
+"n": 72,
+"pad": 16.0,
+"sheet": "assets/anim/creatures/recolors/batrix_fruit.png?v=c7ad337b",
+"w": 86
+},
+"assets/creatures/recolors/batrix_moonlit.png": {
+"cols": 12,
+"h": 108,
+"ms": 33.333,
+"n": 72,
+"pad": 16.0,
+"sheet": "assets/anim/creatures/recolors/batrix_moonlit.png?v=47b0d0e5",
+"w": 86
 },
 "assets/creatures/recolors/blubrus_arctic.png": {
 "cols": 12,

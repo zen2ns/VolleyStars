@@ -749,6 +749,7 @@ function updateStatus() {
       el.classList.toggle("hornwall", c.active.id === "hornWall" && mine);
       el.classList.toggle("roots", c.active.id === "thornWall" && mine);
       el.classList.toggle("stampede", !!T.buffs.stampede);
+      el.classList.toggle("benighted", !!T.buffs.nightfall); // Batrix's Nightfall
       el.classList.toggle("bombard-charge", c.bombard === "charging"); // Turtillery charging
       el.classList.toggle("bombard-ready", c.bombard === "ready");
       el.classList.toggle("poisoned", c.poison > 0);
@@ -1439,6 +1440,13 @@ function abilityFx(side, team, pos) {
       playSprite("puff_fire", h.x, h.y + 4, { scale: fxScale() + 1 }); streaks(h.x, h.y - 2, "#ff5a1a", 14, 7); Sound.play("fire"); courtShake("s");
       const foe = other(side);
       Rules.FRONT.forEach((q, i) => setTimeout(() => { if (!M) return; const g = feet(foe, q); playSprite("puff_fire", g.x, g.y - 8); pop(foe, q, "Burned!", "ability"); updateStatus(); }, 150 + i * 110));
+      break;
+    }
+    case "nightfall": { // Batrix: dusk rolls over the other team's half
+      const o = other(side);
+      Rules.POSITIONS.forEach((q, i) => setTimeout(() => { if (!M) return; const g = headPt(o, q); ripple(g.x, g.y, "#6a1a8a", 9); }, i * 60));
+      streaks(h.x, h.y, "#8a2a9a", 10, 6); Sound.play("shadow");
+      updateStatus();
       break;
     }
     case "bombard": { // Turtillery: charging up, or letting it rip
@@ -2570,8 +2578,9 @@ refreshSoundBtns();
 // ---------- timing bar (spikes and hard serves) ----------
 function runTiming(ctrl, slow = 1) {
   const token = matchToken;
+  const dark = M && M.player.buffs.nightfall; // Batrix's Nightfall on your half: a smaller zone to hit
   return new Promise((resolve) => {
-    const good = 10 + ctrl * 0.12;          // % width of the green zone
+    const good = (10 + ctrl * 0.12) * (dark ? CONFIG.nightfall : 1); // % width of the green zone
     const perfect = good / 3;               // % width of the gold zone
     const center = 25 + Math.random() * 50;
     const box = $("timing");
@@ -2785,7 +2794,7 @@ async function playRally() {
   } else {
     await wait(700);
     serveType = AI.serveType(M.smart);
-    timing = AI.timing(M.timingSkill);
+    timing = AI.timing(M.timingSkill * (M.cpu.buffs.nightfall ? CONFIG.nightfall : 1)); // Batrix's Nightfall
     if (M.clumsy && Math.random() < M.clumsy * 0.6) { serveType = "hard"; timing = "miss"; } // a clumsy coach shanks the serve
     target = AI.easyTarget(M.player, M.smart, Rules.servePowerEstimate(off, serveType), Rules.serveTargets(serveType));
     if (M.aim) { aimPt = AI.aimServe(off, M.player, serveType, M.smart); target = Rules.nearestPos("player", aimPt); }
@@ -3199,7 +3208,7 @@ async function playRally() {
       const bmb = AI.bombardCharge(T, M.smart); // Turtillery starts charging his Bombard
       if (bmb != null) { Rules.useAbility(T, bmb); abilityFx(side, T, bmb); await wait(450); }
       action = AI.decide(T, O, holder, touch, isSet, q, levelFor(side), M.smart);
-      if (action.type === "spike") action.timing = AI.timing(M.timingSkill);
+      if (action.type === "spike") action.timing = AI.timing(M.timingSkill * (M.cpu.buffs.nightfall ? CONFIG.nightfall : 1)); // Batrix's Nightfall
       // a clumsy coach (story battle option: clumsy) fumbles: the pass or set flops straight over, or the spike is mistimed
       if (M.clumsy && Math.random() < M.clumsy) {
         if (action.type === "bump" || action.type === "set") { action = { type: "free", target: AI.randomPos() }; pop(side, holder, "Oops!", "bad"); }

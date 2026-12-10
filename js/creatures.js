@@ -350,6 +350,17 @@ const CREATURES = [
     active: { id: "risingVoltage", name: "Rising Voltage", text: "Charges your court for the rally: your spikes can Shock whoever digs them, and your blockers Shock any spiker they stop." },
   },
   {
+    id: "batrix", name: "Batrix", looks: ["assets/creatures/batrix.png"],
+    recolors: [{ id: "bloodmoon", name: "Blood Moon", img: "assets/creatures/recolors/batrix_bloodmoon.png" }, { id: "moonlit", name: "Moonlit", img: "assets/creatures/recolors/batrix_moonlit.png" }, { id: "fruit", name: "Fruit Bat", img: "assets/creatures/recolors/batrix_fruit.png" }],
+    faces: "right", size: 1.3,
+    classes: ["setter"],
+    rank: "B",
+    tags: ["shadow", "spooky"],
+    str: 58, ctrl: 82, def: 56, per: 74,
+    passive: { id: "nightVision", name: "Night Vision", text: "Sees fine in the dark: bad passes don't hurt his sets (he sets them like a decent pass)." },
+    active: { id: "nightfall", name: "Nightfall", text: "Darkens the other team's half for the rally: their serve and spike timing gets much worse." },
+  },
+  {
     id: "turtillery", name: "Turtillery", looks: ["assets/creatures/turtillery.png"],
     recolors: [{ id: "bronze", name: "Bronze Battery", img: "assets/creatures/recolors/turtillery_bronze.png" }, { id: "arctic", name: "Arctic Artillery", img: "assets/creatures/recolors/turtillery_arctic.png" }, { id: "stealth", name: "Stealth Ops", img: "assets/creatures/recolors/turtillery_stealth.png" }],
     faces: "right", size: 1.3, holdAt: 0.78, holdX: 0.25, // the ball sits in the cannon's mouth

@@ -228,6 +228,11 @@ PARTS = {
         "staff": [(147, 4, 0), (232, 8, 1)],
         "gold":  [(211, 124, 0), (227, 124, 0), (255, 165, 0)],
     },
+    "batrix": {
+        "wings": [(78, 3, 43), (106, 7, 60)],
+        "body":  [(22, 22, 22), (33, 33, 33), (52, 52, 52), (66, 66, 66)],
+        "mask":  [(158, 158, 158), (189, 189, 189)],
+    },
     "turtillery": {
         "body":   [(1, 58, 49), (0, 77, 64), (0, 105, 92)],
         "metal":  [(18, 18, 18), (33, 33, 33), (66, 66, 66), (97, 97, 97), (117, 117, 117), (158, 158, 158), (189, 189, 189)],
@@ -528,6 +533,14 @@ SKINS = {
         "golden": ("Golden Sage", dict(fur=H("#8a5a00", "#c48a10", "#e0aa30"), skin=H("#e0b070", "#ffd8a0"), robe=H("#c8a050", "#f6e0a0"), staff=H("#7a4a00", "#e0a020"), gold=H("#c83a10", "#e04a1a", "#ff6a3a"))),
         "shadow": ("Shadow Monk", dict(fur=H("#1e1e26", "#34343e", "#4a4a56"), skin=H("#8a7a8a", "#b0a0b0"), robe=H("#2a2034", "#4a3a5a"), staff=H("#4a107a", "#9a3ae0"), gold=H("#6a6a7a", "#8a8a9a", "#b0b0c0"))),
         "jade": ("Jade Staff", dict(fur=H("#5a3a1a", "#7a5428", "#94683a"), skin=H("#dba571", "#f6bf89"), robe=H("#3a7a5a", "#7ac49a"), staff=H("#0a6a4a", "#2ad08a"), gold=H("#8a9a3a", "#aabc4a", "#d0e070"))),
+    },
+    "batrix": {
+        # crimson wings under a blood moon, bone-white mask
+        "bloodmoon": ("Blood Moon", dict(wings=H("#8a0a14", "#c8141e"), body=H("#140808", "#221010", "#341818", "#462222"), mask=H("#d8cbb0", "#f4ead2"))),
+        # silver-blue night: navy body, pale blue wings, white mask
+        "moonlit": ("Moonlit", dict(wings=H("#3a5a9a", "#5a84c8"), body=H("#0e1428", "#18203a", "#26304e", "#344062"), mask=H("#c8d4e8", "#eef4ff"))),
+        # a friendly fruit bat: orange wings, brown fur, cream face
+        "fruit": ("Fruit Bat", dict(wings=H("#c8561a", "#f07a2a"), body=H("#2e1a0e", "#3e2414", "#56341e", "#6e4428"), mask=H("#d8c49a", "#f2e2b8"))),
     },
     "turtillery": {
         # an old bronze field cannon on an olive shell, with amber lamps
