@@ -76,7 +76,7 @@ RIGS = {
     "squirk":      dict(kind="breathe", A=0.03, S=0.02),
     "zappelope":   dict(kind="breathe", A=0.03, S=0.02, glow="spark"),
     "finnip":      dict(kind="breathe", A=0.04, S=0.03),
-    "cindroar":    dict(kind="breathe", A=0.03, S=0.02, glow="manerim"),  # the bright rim of his mane pulses, the same way Volcobra's magma does
+    "cindroar":    dict(kind="breathe", A=0.03, S=0.02, glow="manerim", glow_tiers=[("manerim", 1.0), ("manemid", 0.45), ("manedark", 0.15)]),  # his mane pulses like Volcobra's magma: rim bright, middle less, inside barely
     "baboom":      dict(kind="breathe", A=0.03, S=0.02),  # lightning on the antlers / tail pulses
     "ringraff":    dict(kind="breathe", A=0.03, S=0.02, sway_seam=0.55),
     "obsiblade":   dict(kind="pieces", A=0.03, S=0.018, main_breathe=dict(A=0.02, S=0.01)),  # body planted and breathing, shards drift
@@ -189,6 +189,10 @@ def colour_mask(img, rule):
         return a & (s > 0.55) & (v > 0.45) & ((h < 0.07) | (h > 0.95))
     if rule == "bolt":
         return a & (s > 0.45) & (v > 0.5) & (h > 0.5) & (h < 0.7)
+    if rule == "manemid":   # Cindroar's middle mane red
+        return a & (v > 0.7) & (v <= 0.88) & (s > 0.5) & ((h < 0.06) | (h > 0.93))
+    if rule == "manedark":  # the deep red inside his mane
+        return a & (v > 0.3) & (v <= 0.7) & (s > 0.5) & ((h < 0.06) | (h > 0.93))
     if rule == "manerim":   # the bright pink-red rim of Cindroar's mane (his accent colour, like Volcobra's magma)
         return a & (v > 0.88) & (s > 0.3) & ((h < 0.06) | (h > 0.93))
     if rule == "mane":   # Cindroar's red / pink flame mane (any red-ish, fairly saturated pixel)
@@ -250,6 +254,18 @@ class Rig:
         else:
             self.flame = np.zeros_like(alpha)
         self.glow = colour_mask(canvas, cfg["glow"]) if cfg.get("glow") else np.zeros_like(alpha)
+        # "glow_tiers": several parts glow, each with its own strength (outer rim bright, inner parts fainter)
+        self.glow_w = None
+        if cfg.get("glow_tiers"):
+            w = np.zeros(alpha.shape, float)
+            for rule, wt in cfg["glow_tiers"]:
+                m = colour_mask(canvas, rule)
+                lab, nl = ndimage.label(m, structure=np.ones((3, 3)))   # no specks (eyes)
+                if nl:
+                    sizes = np.bincount(lab.ravel()); keep = sizes >= 12; keep[0] = False; m = keep[lab]
+                w[m] = np.maximum(w[m], wt)
+            self.glow = w > 0
+            self.glow_w = w
         if cfg.get("glow_sweep") and self.glow.any():   # no specks (eyes) in the shine
             lab, ng = ndimage.label(self.glow, structure=np.ones((3, 3)))
             sizes = np.bincount(lab.ravel()); keep = sizes >= max(12, 0.04 * sizes[1:].sum()); keep[0] = False
@@ -476,9 +492,18 @@ class Rig:
                 k = (0.5 + 0.5 * np.sin(t * 2 - yy / (14.0 * self.ss))) ** 3 * 0.45
             rgb = out[:, :, :3].astype(float)
             target = np.array([255, 245, 200], float)
+            if self.glow_w is not None:   # each part glows by its own strength (moved along with the body)
+                k = k * self.moved_weight(t)
             mixed = rgb + (target - rgb) * k[..., None]
             out[:, :, :3] = np.where(gmask[..., None], mixed, rgb).astype(np.uint8)
         return out
+
+    def moved_weight(self, t):
+        # the per-pixel glow strengths, carried along with the body's motion (nearest strength under each moved glow pixel)
+        wm = np.zeros((self.H, self.W), float)
+        for wt in sorted(set(np.unique(self.glow_w)) - {0.0}):
+            wm[self.moved_mask(self.glow_w == wt, t)] = wt
+        return wm
 
     def piece_offsets(self, t):
         A, S = MOTION * self.cfg["A"] * self.hgt, MOTION * self.cfg["S"] * self.wid
