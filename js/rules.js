@@ -872,10 +872,12 @@ Rules.aimRadius = (team, pos, inQ, timing, kind) => {
   const ctrl = Rules.eff(team, c, "ctrl");
   const tf = { perfect: 0.45, good: 0.72, ok: 1, poor: 1.35, miss: 1.8 }[timing] || 1;
   let r;
-  if (kind === "tip") r = 7.5 - ctrl * 0.035;
-  else if (kind === "float") r = 21 - ctrl * 0.09;
-  else if (kind === "hard") r = (23 - ctrl * 0.1) * tf;
-  else r = (24 - ctrl * 0.12 + (70 - (inQ ?? 70)) * 0.08) * tf;
+  // Control matters a lot: a sharp Star puts it almost exactly where it aims
+  if (kind === "tip") r = 8.5 - ctrl * 0.05;
+  else if (kind === "float") r = 26 - ctrl * 0.17;
+  else if (kind === "hard") r = (29 - ctrl * 0.19) * tf;
+  else r = (31 - ctrl * 0.23 + (70 - (inQ ?? 70)) * 0.08) * tf;
+  if (kind === "spike" || kind === "tip") r *= Rules.has(c, "spiker") ? 0.8 : 1.12; // Spikers are the accurate hitters
   r += [0, 2, 3, 5][team.buffs.shaken || 0];
   if (c.chill > 0) r *= 1.1;
   if (kind === "spike" || kind === "tip") r *= Rules.rgMul(team, c, "spikeOut", { pos }); // powerups that cut mistakes tighten the circle
