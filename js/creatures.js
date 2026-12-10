@@ -309,7 +309,7 @@ const CREATURES = [
   {
     id: "finnip", name: "Finnip", looks: ["assets/creatures/finnip.png"],
     recolors: [{ id: "cinder", name: "Cinder Cub", img: "assets/creatures/recolors/finnip_cinder.png" }, { id: "frost", name: "Frost Cub", img: "assets/creatures/recolors/finnip_frost.png" }, { id: "toxic", name: "Toxic Cub", img: "assets/creatures/recolors/finnip_toxic.png" }],
-    faces: "right",
+    faces: "right", size: 0.5,
     classes: ["setter"],
     rank: "D",
     tags: ["fire", "beast"],
@@ -320,7 +320,7 @@ const CREATURES = [
   {
     id: "cindroar", name: "Cindroar", looks: ["assets/creatures/cindroar.png"],
     recolors: [{ id: "cinder", name: "Charcoal Mane", img: "assets/creatures/recolors/cindroar_cinder.png" }, { id: "frost", name: "Frost Mane", img: "assets/creatures/recolors/cindroar_frost.png" }, { id: "toxic", name: "Toxic Mane", img: "assets/creatures/recolors/cindroar_toxic.png" }],
-    faces: "right",
+    faces: "right", size: 1.3,
     classes: ["setter"],
     rank: "A",
     tags: ["fire", "beast"],
@@ -331,7 +331,7 @@ const CREATURES = [
   {
     id: "baboom", name: "Baboom", looks: ["assets/creatures/baboom.png"],
     recolors: [{ id: "golden", name: "Golden Sage", img: "assets/creatures/recolors/baboom_golden.png" }, { id: "shadow", name: "Shadow Monk", img: "assets/creatures/recolors/baboom_shadow.png" }, { id: "jade", name: "Jade Staff", img: "assets/creatures/recolors/baboom_jade.png" }],
-    faces: "right",
+    faces: "right", size: 1.45,
     classes: ["spiker"],
     rank: "B",
     tags: ["beast"],
