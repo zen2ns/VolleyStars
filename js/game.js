@@ -2598,7 +2598,7 @@ async function playRally() {
   let target, serveType, timing = "ok", aimPt = null, serveLean = null;
   if (M.aim && defSide === "player") {
     // read the serve: shift your court toward where you think it's going
-    M.read = { blockers: new Set(), lean: M.lastServeLean || null, kind: "serve" };
+    M.read = { blockers: new Set(), lean: null, kind: "serve" }; // fresh every time: everyone starts on their spot
     if (M.read.lean) setLean(M.read.lean);
     drawReach();
     const rd = await askPlayer({ defRead: true, serveRead: true });
@@ -2882,8 +2882,8 @@ async function playRally() {
         setStep("cpu", touch, "spike");
         await wait(300);
         Sound.play("alert");
-        // start from your last read (same blockers, same shift) so a repeat is one click
-        const last = M.lastRead || { blockers: [], lean: null };
+        // fresh every time: no blockers, everyone on their spot (unless you change it)
+        const last = { blockers: [], lean: null };
         M.read = { blockers: new Set(O.buffs.fortress ? Rules.FRONT : last.blockers), lean: last.lean, kind: "spike" };
         M.read.blockers.forEach((bp) => elOf.get(O.at[bp]).classList.add("blocking"));
         Rules.applyLean(O, M.read.lean, [...M.read.blockers]);
