@@ -232,6 +232,7 @@ PARTS = {
         "wings": [(78, 3, 43), (106, 7, 60)],
         "body":  [(22, 22, 22), (33, 33, 33), (52, 52, 52), (66, 66, 66)],
         "mask":  [(158, 158, 158), (189, 189, 189)],
+        "eye":   [(255, 255, 255)],
     },
     "turtillery": {
         "body":   [(1, 58, 49), (0, 77, 64), (0, 105, 92)],
@@ -535,12 +536,18 @@ SKINS = {
         "jade": ("Jade Staff", dict(fur=H("#5a3a1a", "#7a5428", "#94683a"), skin=H("#dba571", "#f6bf89"), robe=H("#3a7a5a", "#7ac49a"), staff=H("#0a6a4a", "#2ad08a"), gold=H("#8a9a3a", "#aabc4a", "#d0e070"))),
     },
     "batrix": {
-        # crimson wings under a blood moon, bone-white mask
-        "bloodmoon": ("Blood Moon", dict(wings=H("#8a0a14", "#c8141e"), body=H("#140808", "#221010", "#341818", "#462222"), mask=H("#d8cbb0", "#f4ead2"))),
-        # silver-blue night: navy body, pale blue wings, white mask
-        "moonlit": ("Moonlit", dict(wings=H("#3a5a9a", "#5a84c8"), body=H("#0e1428", "#18203a", "#26304e", "#344062"), mask=H("#c8d4e8", "#eef4ff"))),
-        # a friendly fruit bat: orange wings, brown fur, cream face
-        "fruit": ("Fruit Bat", dict(wings=H("#c8561a", "#f07a2a"), body=H("#2e1a0e", "#3e2414", "#56341e", "#6e4428"), mask=H("#d8c49a", "#f2e2b8"))),
+        # black-red body; the wings and tail tip burn from deep crimson at the body to molten gold at the tips; red eye
+        "bloodmoon": ("Blood Moon", dict(body={"fade": H("#3a1418", "#26080c", "#180406", "#0c0203")},
+                                         wings={"tips": H("#3a0008", "#7a0010", "#c0101a", "#ff3a20", "#ff9a30", "#ffe070")},
+                                         mask=H("#d8c8a8", "#f6ecd4"), eye=H("#ff2a1a"))),
+        # night sky: navy body, wings from deep indigo out to starlight-white tips, silver mask, glowing cyan eye
+        "moonlit": ("Moonlit", dict(body={"fade": H("#2a3a6a", "#1a244a", "#101632", "#080c1e")},
+                                    wings={"tips": H("#120a3a", "#24247a", "#3a50c0", "#6a9aff", "#b8dcff", "#ffffff")},
+                                    mask=H("#b8c6e0", "#f0f6ff"), eye=H("#5ae8ff"))),
+        # tropical fruit bat: warm brown fur; wings ripen from plum at the body through mango to bright yellow tips
+        "fruit": ("Fruit Bat", dict(body={"fade": H("#8a5a32", "#6a4222", "#4a2c16", "#2e1a0c")},
+                                    wings={"tips": H("#4a0a3a", "#a02a4a", "#e0602a", "#ffa02a", "#ffd84a", "#fff6a0")},
+                                    mask=H("#e6d0a0", "#fff2cc"), eye=H("#2a1a0a"))),
     },
     "turtillery": {
         # an old bronze field cannon on an olive shell, with amber lamps
