@@ -648,8 +648,13 @@ Rules.spikeBasePower = (atk, fromPos, inQ, combo, special) => {
 // likely to get blocked; the next row over has a small chance; the far row none.
 Rules.blockersOf = (def) => (def.buffs.fortress ? Rules.FRONT : def.blockers && def.blockers.length ? def.blockers : def.blockerPos ? [def.blockerPos] : []);
 // geo (aimed play): { crossY: where the ball crosses the net, front: lands in the front zone }
+Rules.gridMode = false; // offline grid play: a block covers the path from the hitter to the target (set by the game)
 Rules.blockChances = (atk, fromPos, def, targetPos, power, geo = null) => {
   if (atk.buffs.spooked) return []; // Jack-o'-Lantern: unblockable
+  if (!geo && Rules.gridMode) {
+    // the ball crosses the net between the hitter's row and the target's row: block the HITTER, not just a row
+    geo = { crossY: Rules.crossY(Rules.homeFeet(atk.side, fromPos), Rules.homeFeet(def.side, targetPos)), front: Rules.isFront(targetPos), grid: true };
+  }
   const fortress = !!def.buffs.fortress;
   const list = Rules.blockersOf(def);
   if (!list.length) return []; // "No block"
@@ -669,7 +674,7 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power, geo = null) => {
       const dy = Math.abs(geo.crossY - (24 + 28 * Rules.lane(def.side, bp)));
       weight = dy <= GEO.blockFull ? 1 : Math.max(0, 1 - (dy - GEO.blockFull) / GEO.blockFade);
       if (wall) weight = 1; else if (leap) weight = Math.max(weight, CONFIG.leapRow); else if (rgN) weight = Math.max(weight, Math.min(0.8, rgN));
-      weight *= GEO.blockMult;
+      weight *= geo.grid ? GEO.gridBlockMult : GEO.blockMult;
     } else weight = gap === 0 || wall ? 1 : leap ? CONFIG.leapRow : gap === 1 ? Math.min(0.8, CONFIG.blockNeighborRow + rgN) : 0;
     if (!weight) return;
     // blocking: Defense matters most, then Perception (reading the hitter), a little Strength
@@ -836,6 +841,7 @@ const GEO = {
   tipReach: 12,              // a tip floats: everyone gets this much more range for it
   spikeDig: 0.81,            // spikes are hard to dig wherever they land
   blockMult: 0.75,           // aimed play: blocks a bit less sure (you can aim around them)
+  gridBlockMult: 0.9,        // grid play
 };
 Rules.GEO = GEO;
 Rules.homeFeet = (side, pos) => ({ x: GEO.XS[side][Rules.isFront(pos) ? "front" : "back"], y: GEO.LANE_Y[Rules.lane(side, pos)] });
@@ -1207,8 +1213,10 @@ AI.decide = (team, opp, holder, touch, inIsSet, inQ, combo, smart) => {
     let bestScore = -Infinity;
     pool.forEach((p) => {
       const m = team.at[p];
+      // a block already waiting in that row (it went up while we were passing) makes that hitter a bad set
+      const blk = Rules.blockersOf(opp).reduce((a, b) => a + (Rules.lane(opp.side, b) === Rules.lane(team.side, p) ? 30 : Math.abs(Rules.lane(opp.side, b) - Rules.lane(team.side, p)) === 1 ? 6 : 0), 0);
       const sc = m.str + m.ctrl * 0.5 + (Rules.isFront(p) ? 12 : 0) - (m.winded > 0 ? 25 : 0)
-        - Rules.dist(team.side, holder, p) * 5 + AI.rand(-4, 4);
+        - Rules.dist(team.side, holder, p) * 5 - blk + AI.rand(-4, 4);
       if (sc > bestScore) { bestScore = sc; best = p; }
     });
   } else best = pool[Math.floor(Math.random() * pool.length)];
@@ -1310,6 +1318,39 @@ AI.blockersGeo = (def, atk, spikerPos, smart, tipRate = 0) => {
   Rules.FRONT.forEach((bp) => { const b = def.at[bp]; if (!pick.includes(bp) && ((b.active.id === "greatWall" && b.buffOn) || (b.active.id === "leapBlock" && b.buffOn)) && pick.length < 3) pick.push(bp); });
   return pick;
 };
+// Grid play: the block goes up while the other setter has the ball. Guess the hitter:
+// the strong front-row Spikers, and whoever you've been setting lately.
+AI.blockersGrid = (def, atk, setterPos, smart, hist = []) => {
+  if (def.buffs.fortress) return [...Rules.FRONT];
+  if (Math.random() > smart) return Rules.FRONT.filter(() => Math.random() < 0.3);
+  const cands = Rules.POSITIONS.filter((p) => p !== setterPos).map((p) => {
+    const c = atk.at[p];
+    const recent = hist.slice(-4).filter((l) => l === Rules.lane(atk.side, p)).length;
+    return { p, lane: Rules.lane(atk.side, p), sc: Rules.eff(atk, c, "str") + (Rules.has(c, "spiker") ? 25 : 0) + (Rules.isFront(p) ? 15 : -20) - (c.winded > 0 ? 25 : 0) + recent * 10 + AI.rand(-8, 8) };
+  }).sort((a, b) => b.sc - a.sc);
+  const lanes = [cands[0].lane];
+  if (cands[1] && cands[1].lane !== cands[0].lane && cands[0].sc - cands[1].sc < 12 && Math.random() < 0.55) lanes.push(cands[1].lane); // two good hitters: cover both
+  else if (cands[0].sc > 120 && Math.random() < 0.35) lanes.push(cands[0].lane === 1 ? (Math.random() < 0.5 ? 0 : 2) : 1); // a monster: double-block it
+  const pick = Rules.FRONT.filter((bp) => lanes.includes(Rules.lane(def.side, bp)));
+  Rules.FRONT.forEach((bp) => { const b = def.at[bp]; if (!pick.includes(bp) && ((b.active.id === "greatWall" && b.buffOn) || (b.active.id === "leapBlock" && b.buffOn))) pick.push(bp); });
+  return pick;
+};
+// where a tip into a front-row tile lands: just over the net in that row
+Rules.tipSpot = (side, pos) => { const h = Rules.homeFeet(side, pos); return { x: side === "cpu" ? 55 : 45, y: h.y }; };
+// Grid play: tip instead of spiking? Only into a spot nobody can reach (or nearly), mostly against big blocks.
+AI.tipGrid = (atk, def, smart) => {
+  const blk = Rules.blockersOf(def);
+  if (!blk.length || Math.random() > smart) return null;
+  let best = null;
+  Rules.FRONT.forEach((t) => {
+    const ds = Rules.diggers(def, Rules.tipSpot(def.side, t), "tip", { exclude: blk, home: true });
+    const open = !ds.length ? 1 : ds[0].far ? 0.35 : 0;
+    if (open && (!best || open > best.open)) best = { t, open };
+  });
+  if (!best) return null;
+  return Math.random() < best.open * (blk.length >= 2 ? 0.85 : 0.4) ? best.t : null;
+};
+
 // Guess where the attack is going: smarter CPUs read your habits
 AI.leanGuess = (def, hist, smart) => {
   const h = Rules.half(def.side);
