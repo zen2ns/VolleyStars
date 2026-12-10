@@ -502,9 +502,9 @@ SKINS = {
         "toxic": ("Toxic Cub", dict(body=H("#4aa83a", "#7ad85a"), paws=H("#1a4a14", "#2a6a1e"), mane=H("#3a0a5a", "#52107a", "#6a1a9a", "#8a2ac0", "#a85ad8", "#c48ae8", "#e0c0f6"))),
     },
     "cindroar": {
-        "cinder": ("Charcoal Mane", dict(body=H("#3a3a44", "#5a5a66"), paws=H("#141418", "#24242c"), mane=H("#5a1a00", "#8a2a00", "#b84a00", "#e07000", "#ff9a1a", "#ffc24a", "#ffe08a"))),
-        "frost": ("Frost Mane", dict(body=H("#c8d8e8", "#f0f6ff"), paws=H("#5a7090", "#7a90b0"), mane=H("#1a4a8a", "#2a6ab0", "#3a8ad0", "#5ab0f0", "#8ad0ff", "#b8e8ff", "#e0f6ff"))),
-        "toxic": ("Toxic Mane", dict(body=H("#4aa83a", "#7ad85a"), paws=H("#1a4a14", "#2a6a1e"), mane=H("#3a0a5a", "#52107a", "#6a1a9a", "#8a2ac0", "#a85ad8", "#c48ae8", "#e0c0f6"))),
+        "cinder": ("Solar Flare", dict(body=H("#16807e", "#3cbcb0"), paws=H("#06343a", "#0a4a50"), mane=H("#b83a00", "#d85a00", "#f08000", "#ffa820", "#ffcc50", "#ffe490", "#fff6d0"))),
+        "frost": ("Midnight Blaze", dict(body=H("#2e2e70", "#4646a0"), paws=H("#0e0e24", "#1a1a40"), mane=H("#0a2a8a", "#1646c8", "#2a6aff", "#4a96ff", "#7abcff", "#a8d6ff", "#e0f2ff"))),
+        "toxic": ("Spirit Flame", dict(body=H("#a49cc8", "#dcd6f2"), paws=H("#4e3e80", "#6e5ea0"), mane=H("#0a5a3a", "#0c8048", "#16b05e", "#34d87c", "#74eca4", "#b0fcd0", "#e6fff2"))),
     },
     "baboom": {
         "golden": ("Golden Sage", dict(fur=H("#8a5a00", "#c48a10", "#e0aa30"), skin=H("#e0b070", "#ffd8a0"), robe=H("#c8a050", "#f6e0a0"), staff=H("#7a4a00", "#e0a020"), gold=H("#c83a10", "#e04a1a", "#ff6a3a"))),
