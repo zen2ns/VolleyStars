@@ -685,7 +685,14 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power, geo = null) => {
     let weight;
     if (geo) {
       // how close the ball passes to this blocker's hands: full inside its row, fading across the line into the next
-      const dy = Math.abs(geo.crossY - (24 + 28 * Rules.lane(def.side, bp)));
+      // grid play: two or more blockers group up toward the hitter (closing the seam in front of it,
+      // but leaving the far rows open for a cross-court shot)
+      let by = 24 + 28 * Rules.lane(def.side, bp);
+      if (geo.grid && list.length >= 2) {
+        const hy = 24 + 28 * Rules.lane(atk.side, fromPos);
+        by += Rules.clamp(hy - by, -GEO.groupShift, GEO.groupShift);
+      }
+      const dy = Math.abs(geo.crossY - by);
       weight = dy <= GEO.blockFull ? 1 : Math.max(0, 1 - (dy - GEO.blockFull) / GEO.blockFade);
       if (wall) weight = 1; else if (leap) weight = Math.max(weight, CONFIG.leapRow); else if (rgN) weight = Math.max(weight, Math.min(0.8, rgN));
       weight *= geo.grid ? GEO.gridBlockMult : GEO.blockMult;
@@ -706,7 +713,7 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power, geo = null) => {
     chance *= Rules.rgMul(def, b, "block", { pos: bp, foe: spiker }) * Rules.rgMul(atk, spiker, "blockVs", { pos: fromPos });
     if (b.shock > 0) chance *= 0.5; // Shocked: can't get the hands up in time
     chance *= (geo ? geo.front : Rules.isFront(targetPos)) ? 1.1 : 0.9;
-    if (geo && !fortress && list.length > 1) chance *= 1 + GEO.stackBonus * (list.length - 1); // a double / triple block closes the gaps
+    if (geo && !geo.grid && !fortress && list.length > 1) chance *= 1 + GEO.stackBonus * (list.length - 1); // a double / triple block closes the gaps
     if (fortress) chance = Math.max(chance * 1.25, 0.55);
     if (atk.nuke) chance *= 0.5;
     if (atk.buffs.undertow) chance *= 0.5; // Lochlo's Undertow Set
@@ -857,7 +864,8 @@ const GEO = {
   tipReach: 12,              // a tip floats: everyone gets this much more range for it
   spikeDig: 0.81,            // spikes are hard to dig wherever they land
   blockMult: 0.75,           // aimed play: blocks a bit less sure (you can aim around them)
-  gridBlockMult: 0.9,        // grid play
+  gridBlockMult: 0.85,       // grid play
+  groupShift: 13,            // grid play: how far (y %) extra blockers slide toward the hitter
 };
 Rules.GEO = GEO;
 Rules.homeFeet = (side, pos) => ({ x: GEO.XS[side][Rules.isFront(pos) ? "front" : "back"], y: GEO.LANE_Y[Rules.lane(side, pos)] });

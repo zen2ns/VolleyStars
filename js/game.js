@@ -2301,7 +2301,10 @@ function placeShifts(side, ms) {
   blk.forEach((bp) => {
     const h = homeFeet(side, bp), half = (7.5 * sizeOf(T.at[bp])) / 2;
     const x = side === "player" ? Math.max(h.x, 50 - 0.6 - half * 0.85) : Math.min(h.x, 50 + 0.6 + half * 0.85);
-    T.at[bp]._off = { x: x - h.x, y: 0 };
+    // two or more blockers group up toward the hitter (same slide as the rules use)
+    const g = Rules.GEO.groupShift * 0.6; // (drawn a little less than the rules use, so big Stars don't pile on top of each other)
+    const dy = blk.length >= 2 && T.blockHitY != null ? Rules.clamp(T.blockHitY - h.y, -g, g) : 0;
+    T.at[bp]._off = { x: x - h.x, y: dy };
   });
   Rules.POSITIONS.forEach((p) => placeStar(side, p, ms));
 }
@@ -3041,6 +3044,7 @@ async function playRally() {
     // ----- grid play: the defense puts its block up once it sees who's about to hit (any number of blockers) -----
     if (M.grid && !O.readDone && canSpike) {
       O.readDone = true;
+      O.blockHitY = homeFeet(side, holder).y; // the hitter's row: a group block slides toward it
       O.blockerPos = null; O.blockers = [];
       if (other(side) === "player") {
         setStep("cpu", touch, canSpike ? "spike" : "set");
