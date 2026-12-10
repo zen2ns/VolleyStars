@@ -76,7 +76,7 @@ RIGS = {
     "squirk":      dict(kind="breathe", A=0.03, S=0.02),
     "zappelope":   dict(kind="breathe", A=0.03, S=0.02, glow="spark"),
     "finnip":      dict(kind="breathe", A=0.04, S=0.03),
-    "cindroar":    dict(kind="breathe", A=0.03, S=0.02, glow="mane", glow_sweep=True, glow_scale=7.0, glow_sharp=10, glow_strength=0.6),  # a shine sweeps across his mane
+    "cindroar":    dict(kind="breathe", A=0.03, S=0.02, glow="manerim"),  # the bright rim of his mane pulses, the same way Volcobra's magma does
     "baboom":      dict(kind="breathe", A=0.03, S=0.02),  # lightning on the antlers / tail pulses
     "ringraff":    dict(kind="breathe", A=0.03, S=0.02, sway_seam=0.55),
     "obsiblade":   dict(kind="pieces", A=0.03, S=0.018, main_breathe=dict(A=0.02, S=0.01)),  # body planted and breathing, shards drift
@@ -189,6 +189,8 @@ def colour_mask(img, rule):
         return a & (s > 0.55) & (v > 0.45) & ((h < 0.07) | (h > 0.95))
     if rule == "bolt":
         return a & (s > 0.45) & (v > 0.5) & (h > 0.5) & (h < 0.7)
+    if rule == "manerim":   # the bright pink-red rim of Cindroar's mane (his accent colour, like Volcobra's magma)
+        return a & (v > 0.88) & (s > 0.3) & ((h < 0.06) | (h > 0.93))
     if rule == "mane":   # Cindroar's red / pink flame mane (any red-ish, fairly saturated pixel)
         return a & (s > 0.35) & (v > 0.35) & ((h < 0.06) | (h > 0.93))
     if rule == "spark":  # bright yellow (or any recolour's) lightning: very saturated, very bright
