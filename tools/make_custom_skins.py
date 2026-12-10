@@ -228,6 +228,13 @@ PARTS = {
         "staff": [(147, 4, 0), (232, 8, 1)],
         "gold":  [(211, 124, 0), (227, 124, 0), (255, 165, 0)],
     },
+    "divot": {
+        "shirt":  [(0, 77, 64), (0, 105, 92)],
+        "pants":  [(161, 45, 9), (191, 54, 12)],
+        "helmet": [(97, 97, 97), (117, 117, 117), (158, 158, 158), (189, 189, 189)],
+        "visor":  [(0, 188, 212), (77, 208, 225), (128, 222, 234)],
+        "tank":   [(130, 119, 23), (158, 157, 36)],
+    },
     "squirk": {
         "cloak": [(19, 19, 19), (33, 33, 33)],
         "plume": [(101, 12, 7), (132, 15, 9), (176, 18, 10), (221, 25, 29)],
@@ -516,6 +523,17 @@ SKINS = {
         "golden": ("Golden Sage", dict(fur=H("#8a5a00", "#c48a10", "#e0aa30"), skin=H("#e0b070", "#ffd8a0"), robe=H("#c8a050", "#f6e0a0"), staff=H("#7a4a00", "#e0a020"), gold=H("#c83a10", "#e04a1a", "#ff6a3a"))),
         "shadow": ("Shadow Monk", dict(fur=H("#1e1e26", "#34343e", "#4a4a56"), skin=H("#8a7a8a", "#b0a0b0"), robe=H("#2a2034", "#4a3a5a"), staff=H("#4a107a", "#9a3ae0"), gold=H("#6a6a7a", "#8a8a9a", "#b0b0c0"))),
         "jade": ("Jade Staff", dict(fur=H("#5a3a1a", "#7a5428", "#94683a"), skin=H("#dba571", "#f6bf89"), robe=H("#3a7a5a", "#7ac49a"), staff=H("#0a6a4a", "#2ad08a"), gold=H("#8a9a3a", "#aabc4a", "#d0e070"))),
+    },
+    "divot": {
+        # the classic old diving suit: brass helmet, navy knit sweater, canvas trousers, green porthole glass
+        "brass": ("Brass Bell", dict(helmet=H("#6a4210", "#8a5a18", "#c08a2a", "#e8c060"), shirt=H("#1a2a4a", "#2a3e6a"), pants=H("#6a5434", "#8a7048"),
+                                     visor=H("#1a8a4a", "#4ac07a", "#a0f0c0"), tank=H("#8a3a1a", "#b85a2a"))),
+        # down where the light runs out: black suit, glowing lantern-blue porthole
+        "abyss": ("Abyss Walker", dict(helmet=H("#1a1a24", "#26263a", "#3a3a54", "#565678"), shirt=H("#0e0e1a", "#1a1a2e"), pants=H("#2a0e3a", "#46185e"),
+                                       visor=H("#3ad8ff", "#9af0ff", "#ffffff"), tank=H("#0a5a6a", "#14909e"))),
+        # sunny reef diver: white helmet, coral trousers, yellow top
+        "reef": ("Reef Diver", dict(helmet=H("#9ab0c0", "#c0d0dc", "#e6eef4", "#ffffff"), shirt=H("#d89a00", "#ffc21a"), pants=H("#d8405a", "#ff6a7a"),
+                                    visor=H("#ff7a4a", "#ffa070", "#ffd0b0"), tank=H("#2a9a8a", "#3ad0b8"))),
     },
     "squirk": {
         "silver": ("Silver Knight", dict(cloak=H("#0e1638", "#1a2658"), plume=H("#0a2a8a", "#1240b8", "#1a5ae0", "#4a8aff"), armor=H("#8a94a4", "#d0d8e4"))),

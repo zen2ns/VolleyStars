@@ -107,6 +107,15 @@
 "sheet": "assets/anim/creatures/desacti.png?v=3d908db6",
 "w": 129
 },
+"assets/creatures/divot.png": {
+"cols": 12,
+"h": 67,
+"ms": 33.333,
+"n": 72,
+"pad": 10.0,
+"sheet": "assets/anim/creatures/divot.png?v=59bc10c7",
+"w": 41
+},
 "assets/creatures/drylion.png": {
 "cols": 12,
 "h": 112,
@@ -583,6 +592,33 @@
 "pad": 21.5,
 "sheet": "assets/anim/creatures/recolors/desacti_pear.png?v=49d05df7",
 "w": 129
+},
+"assets/creatures/recolors/divot_abyss.png": {
+"cols": 12,
+"h": 67,
+"ms": 33.333,
+"n": 72,
+"pad": 10.0,
+"sheet": "assets/anim/creatures/recolors/divot_abyss.png?v=e930560d",
+"w": 41
+},
+"assets/creatures/recolors/divot_brass.png": {
+"cols": 12,
+"h": 67,
+"ms": 33.333,
+"n": 72,
+"pad": 10.0,
+"sheet": "assets/anim/creatures/recolors/divot_brass.png?v=ad047f3d",
+"w": 41
+},
+"assets/creatures/recolors/divot_reef.png": {
+"cols": 12,
+"h": 67,
+"ms": 33.333,
+"n": 72,
+"pad": 10.0,
+"sheet": "assets/anim/creatures/recolors/divot_reef.png?v=7bc0b959",
+"w": 41
 },
 "assets/creatures/recolors/drylion_autumn.png": {
 "cols": 12,

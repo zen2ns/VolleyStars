@@ -330,6 +330,7 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "iceFloe":      return !team.buffs.iceFloe;
     case "risingVoltage": return !team.buffs.risingVoltage;
     case "bigSqueal":    return true; // any time
+    case "airHose":      return !ctx.serve && Rules.airHoseTarget(team) !== null; // someone needs a breather
   }
   return false;
 };
@@ -405,12 +406,21 @@ Rules.digBoost = (team, pos, q) => {
 };
 // some abilities set a longer wait; Roguelike skills can shorten it (never below 1 rally)
 Rules.cooldownFor = (team, c) => Math.max(1, (c.active.cooldown || ABILITY_COOLDOWN) + Rules.rgAdd(team, c, "cooldown"));
+// Divot's Air Hose: fresh air for the teammate who needs it most (clears winded and every status)
+const airNeed = (c) => (c.winded > 0 ? 3 : 0) + (c.shock > 0 ? 2 : 0) + (c.burn > 0 || c.poison > 0 ? 2 : 0) + (c.chill > 0 ? 1 : 0);
+Rules.airHoseTarget = (team) => {
+  let best = null, bn = 0;
+  Rules.POSITIONS.forEach((p) => { const n = airNeed(team.at[p]); if (n > bn) { bn = n; best = p; } });
+  return best;
+};
+Rules.airHose = (c) => { c.winded = 0; c.burn = 0; c.poison = 0; c.chill = 0; c.shock = 0; };
 Rules.useAbility = (team, pos) => {
   const c = team.at[pos];
   c.cooldown = Rules.cooldownFor(team, c);
   if (Rules.PERSONAL_BUFFS.includes(c.active.id)) c.buffOn = true;
   else if (Rules.BUFF_ABILITIES.includes(c.active.id)) { team.buffs[c.active.id] = true; (team.buffBy = team.buffBy || {})[c.active.id] = pos; }
   if (c.active.id === "slipstream") team.buffs.slipBoost = true; // Aquivern: the next spike rides the current too
+  if (c.active.id === "airHose") { const t = Rules.airHoseTarget(team); team.airHoseTo = t; if (t !== null) Rules.airHose(team.at[t]); } // Divot
   if (c.active.id === "blazeHowl" && team.opp) Rules.FRONT.forEach((p) => Rules.afflict(team.opp.at[p], "burn", 2, team, c)); // Cindroar
 };
 
@@ -487,6 +497,7 @@ function receiveBall(team, pos, power, kind, aimMult, miss = false) {
     c.buffOn = false;
     return { quality: 92, ability: "Bubble Pass!", passives };
   }
+  if (!miss && kind === "tip" && c.passive.id === "anchored") return { quality: 80, ability: "Anchored!", passives }; // Divot never lets a tip drop
   const r = receiveSkill(team, pos, kind);
   if (kind === "spike") c.read = Math.min(3, c.read + 1); // reads the next one better
   if (r.adapting) passives.push("Adapting");
@@ -1190,6 +1201,7 @@ AI.preRally = (team, receivingServe, smart) => {
     if (id === "iceFloe" && Math.random() < smart * 0.6) used.push(p);
     if (id === "risingVoltage" && Math.random() < smart * 0.6) used.push(p);
     if (id === "blazeHowl" && Math.random() < smart * 0.55) used.push(p);
+    if (id === "airHose" && Math.random() < smart * 0.8) used.push(p);
     if (id === "sageAdvice" && team.opp && Math.random() < smart * 0.5) { // Baboom: mess up their formation
       const pair = AI.sageSwap(team.opp);
       if (pair) { Rules.useAbility(team, p); Rules.sageSwap(team.opp, pair[0], pair[1]); used.push(p); }
@@ -1391,6 +1403,8 @@ AI.blockersGrid = (def, atk, setterPos, smart, hist = []) => {
 };
 // where a tip into a front-row tile lands: just over the net in that row
 Rules.tipSpot = (side, pos) => { const h = Rules.homeFeet(side, pos); return { x: side === "cpu" ? 55 : 45, y: h.y }; };
+// Divot's Anchored: a tip into his lane is always dug (if he isn't up blocking). Returns his position or null.
+Rules.anchorFor = (def, tipPos, exclude = []) => Rules.POSITIONS.find((p) => def.at[p].passive.id === "anchored" && !exclude.includes(p) && Rules.lane(def.side, p) === Rules.lane(def.side, tipPos)) ?? null;
 // Grid play: tip instead of spiking? Only into a spot nobody can reach (or nearly), mostly against big blocks.
 AI.tipGrid = (atk, def, smart) => {
   const blk = Rules.blockersOf(def);
@@ -1398,7 +1412,7 @@ AI.tipGrid = (atk, def, smart) => {
   let best = null;
   Rules.FRONT.forEach((t) => {
     const ds = Rules.diggers(def, Rules.tipSpot(def.side, t), "tip", { exclude: blk, home: true });
-    const open = !ds.length ? 1 : ds[0].far ? 0.35 : 0;
+    const open = Rules.anchorFor(def, t, blk) !== null ? 0 : !ds.length ? 1 : ds[0].far ? 0.35 : 0;
     if (open && (!best || open > best.open)) best = { t, open };
   });
   if (!best) return null;

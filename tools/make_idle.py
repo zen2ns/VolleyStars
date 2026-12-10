@@ -74,6 +74,7 @@ RIGS = {
     "hamflap":     dict(kind="float", A=0.045, S=0.015),  # flapping along
     "glacirus":    dict(kind="breathe", A=0.025, S=0.012, glow="bolt"),  # ice patches pulse
     "squirk":      dict(kind="breathe", A=0.03, S=0.02),
+    "divot":       dict(kind="breathe", A=0.025, S=0.015, glow="visor"),  # slow diver's breathing; the porthole glass glints
     "zappelope":   dict(kind="breathe", A=0.03, S=0.02, glow="spark"),
     "finnip":      dict(kind="breathe", A=0.04, S=0.03),
     "cindroar":    dict(kind="breathe", A=0.03, S=0.02, glow="manerim", glow_tiers=[("manerim", 1.0), ("manemid", 0.45), ("manedark", 0.15)], tier_up_rimless=True),  # his mane pulses like Volcobra's magma: rim bright, middle less, inside barely
@@ -189,6 +190,8 @@ def colour_mask(img, rule):
         return a & (s > 0.55) & (v > 0.45) & ((h < 0.07) | (h > 0.95))
     if rule == "bolt":
         return a & (s > 0.45) & (v > 0.5) & (h > 0.5) & (h < 0.7)
+    if rule == "visor":     # Divot's porthole glass (cyan)
+        return a & (s > 0.4) & (v > 0.75) & (h > 0.48) & (h < 0.56)
     if rule == "manemid":   # Cindroar's middle mane red
         return a & (v > 0.7) & (v <= 0.88) & (s > 0.5) & ((h < 0.06) | (h > 0.93))
     if rule == "manedark":  # the deep red inside his mane

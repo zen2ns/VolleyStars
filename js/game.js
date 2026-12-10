@@ -1433,6 +1433,16 @@ function abilityFx(side, team, pos) {
       Rules.FRONT.forEach((q, i) => setTimeout(() => { if (!M) return; const g = feet(foe, q); playSprite("puff_fire", g.x, g.y - 8); pop(foe, q, "Burned!", "ability"); updateStatus(); }, 150 + i * 110));
       break;
     }
+    case "airHose": { // a stream of bubbles from Divot to the teammate who needed air
+      const T = teamOf(side), t = T.airHoseTo;
+      ripple(h.x, h.y, "#8fe3ff", 10); Sound.play("water");
+      if (t != null) {
+        const g = headPt(side, t);
+        for (let i = 0; i < 5; i++) setTimeout(() => { if (!M) return; const k = (i + 1) / 6; ripple(h.x + (g.x - h.x) * k, h.y + (g.y - h.y) * k - Math.sin(k * Math.PI) * 6, "#bff3ff", 4); }, i * 70);
+        setTimeout(() => { if (!M) return; playSprite("puff_tidal", g.x, g.y + 4); pop(side, t, "Fresh air!", "ability"); updateStatus(); }, 380);
+      }
+      break;
+    }
     case "sageAdvice": playSprite("puff_seed", h.x, h.y + 4); streaks(h.x, h.y, "#ffd24a", 8, 5); if (side === "cpu") sageFx("player", (M.player.swaps || []).flat()); break;
     case "risingVoltage": { playSprite("puff_volt", h.x, h.y + 4, { scale: fxScale() + 1 }); streaks(h.x, h.y + 6, "#fff27a", 12, 6); const r = halfRect(side); [0.25, 0.5, 0.75].forEach((k, i) => setTimeout(() => M && playSprite("puff_volt", r.x + r.w * k, r.y + r.h * (0.3 + 0.2 * i)), 90 * i)); Sound.play("spark"); break; }
     case "thunderSet":
@@ -2088,6 +2098,7 @@ function refreshControls() {
       const blk = Rules.blockersOf(M.cpu);
       markOpp((q) => {
         const ds = Rules.diggers(M.cpu, Rules.tipSpot("cpu", q), "tip", { exclude: blk, home: true });
+        if (Rules.anchorFor(M.cpu, q, blk) !== null) return 0.02; // Divot is anchored in that lane
         return !ds.length ? 1 : ds[0].far ? 0.45 : 0.08;
       }, Rules.FRONT);
     } else markOpp((q) => Rules.killChance(M.player, p.holderPos, p.quality, M.cpu, q, levelFor("player"), special).kill * 1.8);
@@ -3467,7 +3478,14 @@ async function playRally() {
         return { winner: other(side), reason: `${sideWord(side)} ${hc.name}'s tip went ${net ? "into the net" : "out"}` };
       }
       const res = Rules.tip(T, holder);
-      const pick = resolveLanding(other(side), land, "tip", { exclude: Rules.blockersOf(O) });
+      const anchor = Rules.anchorFor(O, action.target, Rules.blockersOf(O)); // Divot's Anchored: tips into his lane are his
+      let pick;
+      if (anchor !== null) {
+        const st = Rules.clampStand(other(side), land);
+        O.at[anchor]._off = { x: st.x - homeFeet(other(side), anchor).x, y: st.y - homeFeet(other(side), anchor).y };
+        placeStar(other(side), anchor, 220);
+        pick = { pos: anchor, f: 1 };
+      } else pick = resolveLanding(other(side), land, "tip", { exclude: Rules.blockersOf(O) });
       log(`${who(side, hc)} tips it over the block!`);
       resetShifts(side, 700);
       await flyBall(pick.noReach ? { x: land.x, y: land.y, gy: land.y } : headPt(other(side), pick.pos), 520, 14);

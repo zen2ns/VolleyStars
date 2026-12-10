@@ -350,6 +350,16 @@ const CREATURES = [
     active: { id: "risingVoltage", name: "Rising Voltage", text: "Charges your court for the rally: your spikes can Shock whoever digs them, and your blockers Shock any spiker they stop." },
   },
   {
+    id: "divot", name: "Divot", looks: ["assets/creatures/divot.png"],
+    recolors: [{ id: "brass", name: "Brass Bell", img: "assets/creatures/recolors/divot_brass.png" }, { id: "abyss", name: "Abyss Walker", img: "assets/creatures/recolors/divot_abyss.png" }, { id: "reef", name: "Reef Diver", img: "assets/creatures/recolors/divot_reef.png" }], faces: "right", // drawn facing right
+    classes: ["receiver"],
+    rank: "C",
+    tags: ["water"],
+    str: 44, ctrl: 62, def: 76, per: 70,
+    passive: { id: "anchored", name: "Anchored", text: "Planted on the sea floor: any tip into his lane is always dug (unless he's up blocking)." },
+    active: { id: "airHose", name: "Air Hose", text: "Pumps fresh air to the teammate who needs it most: clears Winded and every status (Burned, Poisoned, Chilled, Shocked)." },
+  },
+  {
     id: "frillet", name: "Frillet", looks: ["assets/creatures/frillet.png"],
     recolors: [{ id: "bog", name: "Bog", img: "assets/creatures/recolors/frillet_bog.png" }, { id: "lava", name: "Lava Newt", img: "assets/creatures/recolors/frillet_lava.png" }, { id: "ghost", name: "Ghost Newt", img: "assets/creatures/recolors/frillet_ghost.png" }],
     rank: "D",
