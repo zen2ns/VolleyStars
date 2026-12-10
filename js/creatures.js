@@ -320,7 +320,7 @@ const CREATURES = [
   {
     id: "cindroar", name: "Cindroar", looks: ["assets/creatures/cindroar.png"],
     recolors: [{ id: "cinder", name: "Charcoal Mane", img: "assets/creatures/recolors/cindroar_cinder.png" }, { id: "frost", name: "Frost Mane", img: "assets/creatures/recolors/cindroar_frost.png" }, { id: "toxic", name: "Toxic Mane", img: "assets/creatures/recolors/cindroar_toxic.png" }],
-    faces: "right", size: 1.4,
+    faces: "right", size: 1.4, shadowUp: 2.2, // diving pose: shadow under his belly, not his front paw
     classes: ["setter"],
     rank: "A",
     tags: ["fire", "beast"],
