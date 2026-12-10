@@ -1075,7 +1075,7 @@ function updateScore() {
 // ---------- HUD ----------
 const WORDS = {
   bump: ["BUMP", "w-bump"], set: ["SET", "w-set"], spike: ["SPIKE", "w-spike"],
-  free: ["FREE BALL", "w-free"], serve: ["SERVE", "w-serve"], sneaky: ["SNEAKY ATTACK", "w-sneaky"],
+  free: ["FREE BALL", "w-free"], serve: ["SERVE", "w-serve"], sneaky: ["SNEAKY ATTACK", "w-sneaky"], sage: ["PICK TWO TO SWAP", "w-sneaky"],
   block: ["BLOCK?", "w-bump"], read: ["DEFENSE", "w-bump"], tip: ["TIP", "w-sneaky"],
 };
 function setStep(side, touch, word) {
@@ -1425,6 +1425,15 @@ function abilityFx(side, team, pos) {
       Rules.POSITIONS.forEach((p) => { const ff = feet(side, p); playSprite("puff_tidal", ff.x, ff.y, { anchor: "bottom" }); });
       Sound.play("water"); break;
     case "joltSet": playSprite("puff_volt", h.x, h.y + 4); streaks(h.x, h.y + 6, "#fff27a", 8, 5); break;
+    case "setterDump": playSprite("puff_gold", h.x, h.y + 6); break;
+    case "blazeSet": playSprite("puff_fire", h.x, h.y + 4); streaks(h.x, h.y - 2, "#ff5a1a", 10, 6); break;
+    case "blazeHowl": { // a wave of fire rolls over their front row
+      playSprite("puff_fire", h.x, h.y + 4, { scale: fxScale() + 1 }); streaks(h.x, h.y - 2, "#ff5a1a", 14, 7); Sound.play("fire"); courtShake("s");
+      const foe = other(side);
+      Rules.FRONT.forEach((q, i) => setTimeout(() => { if (!M) return; const g = feet(foe, q); playSprite("puff_fire", g.x, g.y - 8); pop(foe, q, "Burned!", "ability"); updateStatus(); }, 150 + i * 110));
+      break;
+    }
+    case "sageAdvice": playSprite("puff_seed", h.x, h.y + 4); streaks(h.x, h.y, "#ffd24a", 8, 5); if (side === "cpu") sageFx("player", (M.player.swaps || []).flat()); break;
     case "risingVoltage": { playSprite("puff_volt", h.x, h.y + 4, { scale: fxScale() + 1 }); streaks(h.x, h.y + 6, "#fff27a", 12, 6); const r = halfRect(side); [0.25, 0.5, 0.75].forEach((k, i) => setTimeout(() => M && playSprite("puff_volt", r.x + r.w * k, r.y + r.h * (0.3 + 0.2 * i)), 90 * i)); Sound.play("spark"); break; }
     case "thunderSet":
       playSprite("puff_volt", h.x, h.y + 4, { scale: fxScale() + 1 }); streaks(h.x, h.y + 6, "#fff27a", 14, 8);
@@ -1811,10 +1820,10 @@ function ultFx(side, u) {
 }
 
 // ---------- abilities (player) ----------
-const ARMABLE = ["fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "tidalSet", "lanternSet", "sneakySeed", "joltSet", "thunderSet", "headbutt",
+const ARMABLE = ["setterDump", "blazeSet", "sageAdvice", "fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "tidalSet", "lanternSet", "sneakySeed", "joltSet", "thunderSet", "headbutt",
   "frostfireSet", "undertowSet", "groundPound", "blitzKick", "haymaker", "updraftSet", "crystalLash", "shardStorm", "tubeBounce", "tripleLantern", "lanceCharge"];
 const SPIKE_ABILITIES = ["fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "groundPound", "blitzKick", "haymaker", "crystalLash", "shardStorm", "tubeBounce", "lanceCharge"];
-const SET_ABILITIES = ["tidalSet", "lanternSet", "joltSet", "thunderSet", "frostfireSet", "undertowSet", "updraftSet", "tripleLantern"];
+const SET_ABILITIES = ["tidalSet", "lanternSet", "joltSet", "thunderSet", "frostfireSet", "undertowSet", "updraftSet", "tripleLantern", "blazeSet"];
 
 function abilityCtx() {
   const p = M && M.pending;
@@ -1852,6 +1861,8 @@ function onAbilityClick(c) {
   const ctx = abilityCtx();
   if (!ctx) return;
   const pos = posOf(M.player, c);
+  if (M.online && c.active.id === "sageAdvice") return; // can't be synced online yet
+  M.sagePick = null;
   if (M.armed && M.armed.c === c) { M.armed = null; refreshControls(); return; } // un-arm
   if (Rules.digBoostReady(M.player, pos, ctx)) {
     // used right after a dig: upgrades the pass this Star's team is holding right now
@@ -1927,6 +1938,7 @@ function askPlayer(opts) {
     M.armed = null;
     M.freeOn = false;
     M.tipOn = false;
+    M.sagePick = null;
     refreshControls();
   });
 }
@@ -2028,9 +2040,21 @@ function refreshControls() {
     return;
   }
   const holder = M.player.at[p.holderPos];
-  const sneaky = M.armed && (M.armed.id === "sneakySeed" || M.armed.id === "headbutt");
+  const sneaky = M.armed && (M.armed.id === "sneakySeed" || M.armed.id === "headbutt" || M.armed.id === "setterDump");
   const attackTouch = p.canSpike || p.touch >= 3;
+  // Cindroar's Backdraft: on the 2nd touch he can attack it himself (click an opponent) or set as usual
+  const backdraft = !sneaky && !p.canSpike && p.touch === 2 && holder.passive.id === "backdraft" && !M.freeOn;
 
+  if (M.armed && M.armed.id === "sageAdvice") {
+    // Baboom: pick two of their Stars to swap (not the server spot)
+    setStep("player", p.touch, "sage");
+    Rules.POSITIONS.filter((q) => q !== 1).forEach((q) => {
+      const el = elOf.get(M.cpu.at[q]);
+      el.classList.add("pick-opp");
+      el.style.setProperty("--k", M.sagePick === q ? 1 : 0.35);
+    });
+    return;
+  }
   if (sneaky) {
     setStep("player", p.touch, "sneaky");
     const power = 40 + holder.str * 0.35 + 5;
@@ -2069,8 +2093,9 @@ function refreshControls() {
   } else {
     setStep("player", p.touch, p.touch === 1 ? "bump" : "set");
     // you don't have to use all three touches: clicking an opponent sends a free ball over now
-    // (its faint red glow shows it's rarely the best option)
-    markOpp((q) => Rules.shankChance(M.cpu, q, 40, "free") * 3);
+    // (its faint red glow shows it's rarely the best option). Backdraft: it's a real spike instead.
+    if (backdraft) markOpp((q) => Rules.killChance(M.player, p.holderPos, p.quality, M.cpu, q, levelFor("player"), null).kill * 1.8);
+    else markOpp((q) => Rules.shankChance(M.cpu, q, 40, "free") * 3);
     Rules.POSITIONS.forEach((q) => {
       if (q === p.holderPos) return;
       const m = M.player.at[q];
@@ -2389,7 +2414,10 @@ function onCreatureClick(side, c) {
     const special = M.armed && SET_ABILITIES.includes(M.armed.id) ? M.armed.id : null;
     action = { type: p.touch === 1 ? "bump" : "set", target: pos, special };
   } else if (side === "cpu" && el.classList.contains("pick-opp")) {
-    if (M.armed && M.armed.id === "sneakySeed") action = { type: "sneaky", target: pos, special: "sneakySeed" };
+    if (M.armed && M.armed.id === "sageAdvice") { sageClick(pos); return; }
+    if (M.armed && M.armed.id === "setterDump") action = { type: "spike", target: pos, special: "setterDump" };
+    else if (!p.canSpike && p.touch === 2 && M.player.at[p.holderPos].passive.id === "backdraft" && !M.freeOn && !M.armed) action = { type: "spike", target: pos, dump: true };
+    else if (M.armed && M.armed.id === "sneakySeed") action = { type: "sneaky", target: pos, special: "sneakySeed" };
     else if (M.armed && M.armed.id === "headbutt") action = { type: "spike", target: pos, special: "headbutt" };
     else if (p.canSpike && !M.freeOn && M.tipOn) action = { type: "tip", target: pos };
     else if (p.canSpike && !M.freeOn) {
@@ -2409,6 +2437,25 @@ function onCreatureClick(side, c) {
 }
 
 $("freeToggle").addEventListener("click", () => { if (M && M.pending) { M.freeOn = !M.freeOn; if (M.freeOn) M.ultArmed = false; refreshControls(); } });
+// Baboom's Sage Advice (you): first click picks one of their Stars, the second swaps the two
+function sageClick(pos) {
+  if (pos === 1) return;
+  if (M.sagePick == null || M.sagePick === pos) { M.sagePick = M.sagePick === pos ? null : pos; Sound.play("click"); refreshControls(); return; }
+  const a = M.sagePick, bpos = Rules.POSITIONS.find((q) => M.player.at[q] === M.armed.c);
+  M.sagePick = null;
+  Rules.useAbility(M.player, bpos);
+  Rules.sageSwap(M.cpu, a, pos);
+  M.armed = null;
+  abilityFx("player", M.player, bpos);
+  sageFx("cpu", [a, pos]);
+  refreshControls();
+  renderAbilityButtons();
+}
+function sageFx(side, ps) {
+  placeAll();
+  ps.forEach((q) => { const f = feet(side, q); playSprite("puff_seed", f.x, f.y - 6); pop(side, q, "Huh?", "passive"); });
+  Sound.play("whoosh");
+}
 function readyRead() {
   const p = M && M.pending;
   if (!p || !p.defRead || !M.read) return;
@@ -2600,7 +2647,7 @@ async function matchLoop(token) {
   }
 }
 
-const FX_OF = { tripleLantern: "lantern", updraftSet: "fire", shardStorm: "shadow", fireball: "fire", shadowStrike: "shadow", tidalSet: "tidal", sneakySeed: "seed", venomSpike: "toxic", lanternSet: "lantern", eruption: "fire", magmaSpit: "fire", joltSet: "volt", thunderSet: "volt", frostfireSet: "fire", undertowSet: "tidal" };
+const FX_OF = { blazeSet: "fire", tripleLantern: "lantern", updraftSet: "fire", shardStorm: "shadow", fireball: "fire", shadowStrike: "shadow", tidalSet: "tidal", sneakySeed: "seed", venomSpike: "toxic", lanternSet: "lantern", eruption: "fire", magmaSpit: "fire", joltSet: "volt", thunderSet: "volt", frostfireSet: "fire", undertowSet: "tidal" };
 
 // Plays one rally. Returns { winner, reason }.
 async function playRally() {
@@ -2615,7 +2662,7 @@ async function playRally() {
     ["player", "cpu"].forEach((sd) => { const T0 = teamOf(sd); T0.blockers = []; T0.lean = null; T0.readDone = false; Rules.POSITIONS.forEach((p) => { T0.at[p]._off = null; }); });
     placeAll();
     $("leanMark").classList.add("hidden");
-  }
+  } else placeAll(); // (Sage Advice swaps are undone between rallies)
 
   // Roguelike: some powerups start the rally with momentum
   ["player", "cpu"].forEach((sd) => { const n = Rules.rgAdd(teamOf(sd), null, "momStart", { serving: sd === offSide }); if (n > 0 && sd === offSide) swing(sd, n, 1); });
@@ -3206,6 +3253,7 @@ async function playRally() {
       // who goes up to block: the chosen blocker, or the whole front row under Iron Fortress
       M.blockEls = Rules.blockersOf(O).map((bp) => elOf.get(O.at[bp]));
       // the outcome is decided now, then played out
+      if (action.dump) { T.buffs.dumping = true; pop(side, holder, "Backdraft!", "ability"); } // Cindroar attacks his own touch
       const res = Rules.spike(T, holder, q, O, action.target, timing, action.special, comboAtHit, geo);
       M.lastSpiker = { side, pos: holder }; // for Glacirus's Deep Freeze
       const wasNuke = !!T.nuke;
@@ -3275,6 +3323,7 @@ async function playRally() {
         rgProc(other(side), blocker, "block", hc);
         if (res.chillAttacker && Rules.afflict(hc, "chill", 3, O, blocker)) { pop(side, holder, "Chilled!", "ability"); updateStatus(); }
         if (res.chillBlocker && Rules.afflict(blocker, "chill")) { pop(other(side), res.blockerPos, "Chilled!", "ability"); updateStatus(); }
+        if (res.burnBlocker && Rules.afflict(blocker, "burn", 2, T, hc)) { pop(other(side), res.blockerPos, "Burned!", "ability"); updateStatus(); } // Blaze Set
         if (O.buffs.risingVoltage && Rules.afflict(hc, "shock", 2, O, blocker)) { // Rising Voltage: stopped dead by a charged block
           pop(side, holder, "Shocked!", "ability");
           const g = headPt(side, holder); playSprite("puff_volt", g.x, g.y + 8); Sound.play("spark");

@@ -42,6 +42,7 @@ const CONFIG = {
   enGarde: 1.25,            // Squirk: block chance
   lanceCharge: 1.12,        // Squirk's Lance Charge: power (and nobody can cover it)
   risingVoltage: 0.5,       // Zappelope: chance your spike Shocks whoever digs it (blocks always Shock the spiker)
+  littleSpark: 1.2,         // Finnip: power when he attacks on the 2nd touch
   quickHooves: { r0: 5, rmax: 10, cover: 0.12 }, // Zappelope: extra range diving for balls (aimed play) / cover chance (classic)
   wind: { hardCombo: 2, hardPower: 85, bigCombo: 4, bigPower: 110 }, // what counts as a tiring spike
 
@@ -250,6 +251,9 @@ Rules.availablePos = (team, pos) => {
 
 // End of every rally: tick down cooldowns and winded, clear rally buffs
 Rules.endRally = (team) => {
+  // Baboom's Sage Advice wears off: swapped Stars go back to their own spots
+  (team.swaps || []).reverse().forEach(([a, b]) => { const t = team.at[a]; team.at[a] = team.at[b]; team.at[b] = t; });
+  team.swaps = [];
   Rules.POSITIONS.forEach((p) => {
     const c = team.at[p];
     if (c.cooldown > 0 && !(c.shock > 0)) c.cooldown--; // Shocked: the ability doesn't recharge
@@ -295,11 +299,15 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "frostfireSet":
     case "undertowSet":
     case "updraftSet":
+    case "blazeSet":
+    case "setterDump":
     case "headbutt":
     case "tidalSet":     return holding && ctx.touch === 2;
     case "sneakySeed":   return holding && ctx.touch === 2;
     case "hornWall":     return Rules.isFront(pos) && !c.buffOn;
     case "thornWall":    return !team.buffs.thornWall;
+    case "blazeHowl":    return !ctx.serve && !!team.opp && Rules.FRONT.some((p) => !(team.opp.at[p].burn > 0)); // any time on your turn
+    case "sageAdvice":   return !ctx.serve && !(team.opp && team.opp.swaps && team.opp.swaps.length); // once a rally
     case "stampede":     return !team.buffs.stampede;
     case "cactusCover":  return !c.buffOn;
     case "leapBlock":    return Rules.isFront(pos) && !c.buffOn;
@@ -396,6 +404,7 @@ Rules.useAbility = (team, pos) => {
   if (Rules.PERSONAL_BUFFS.includes(c.active.id)) c.buffOn = true;
   else if (Rules.BUFF_ABILITIES.includes(c.active.id)) { team.buffs[c.active.id] = true; (team.buffBy = team.buffBy || {})[c.active.id] = pos; }
   if (c.active.id === "slipstream") team.buffs.slipBoost = true; // Aquivern: the next spike rides the current too
+  if (c.active.id === "blazeHowl" && team.opp) Rules.FRONT.forEach((p) => Rules.afflict(team.opp.at[p], "burn", 2, team, c)); // Cindroar
 };
 
 // ---------- serves ----------
@@ -555,6 +564,7 @@ Rules.set = (team, from, to, inQ, tidal = false, lantern = false, special = null
   const thawed = c.passive.id === "warmFeathers" && team.at[to] && team.at[to].chill > 0;
   if (thawed) team.at[to].chill = 0;
   if (special === "updraftSet") { team.buffs.updraft = true; return { quality: 100, passives: thawed ? ["Warm Feathers"] : [] }; }
+  if (special === "blazeSet") { team.buffs.blaze = true; return { quality: 95, passives: thawed ? ["Warm Feathers"] : [] }; } // Cindroar
   if (special === "undertowSet") team.buffs.undertow = true; // their block goes up late
   if (tidal) { team.buffs.tidal = true; return { quality: 100, passives: [] }; }
   if (special === "tripleLantern") { team.buffs.spooked = true; return { quality: 100, passives: [] }; } // Jackonda
@@ -612,10 +622,14 @@ Rules.spikeBasePower = (atk, fromPos, inQ, combo, special) => {
   const c = atk.at[fromPos];
   let power = Rules.eff(atk, c, "str") * (0.6 + inQ / 250);
   if (atk.buffs.updraft) power *= Rules.isFront(fromPos) ? CONFIG.updraft : 1; // Updraft Set: stronger, and no back-row penalty
+  else if (c.passive.id === "longReach") { /* Baboom: the staff reaches from anywhere, no back-row penalty */ }
   else if (!Rules.isFront(fromPos)) power *= Math.min(1, (c.passive.id === "ironFists" ? CONFIG.ironFistsBack : CONFIG.backRowSpikeMult) + Rules.rgAdd(atk, c, "backSpike", { pos: fromPos })); // Iron Fists: smaller back-row penalty
   if (c.winded > 0) power *= CONFIG.windedMult;
   // anyone can spike a set ball, but Setters and Receivers hit weaker (same penalty as playing any role off-class)
-  if (!Rules.has(c, "spiker") && special !== "headbutt") power *= Math.min(1, CONFIG.classPenalty + Rules.rgAdd(atk, c, "offClass", { pos: fromPos }));
+  // (a setter attacking its own touch, Setter Dump / Backdraft, hits at full strength)
+  const dumping = special === "setterDump" || !!atk.buffs.dumping;
+  if (!Rules.has(c, "spiker") && special !== "headbutt" && !dumping) power *= Math.min(1, CONFIG.classPenalty + Rules.rgAdd(atk, c, "offClass", { pos: fromPos }));
+  if (dumping && c.passive.id === "littleSpark") power *= CONFIG.littleSpark; // Finnip
   if (special === "fireball") power *= 1.35;
   if (special === "venomSpike" || special === "magmaSpit") power *= 1.1;
   if (special === "eruption") power *= 1.6;
@@ -742,6 +756,8 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0, ge
   }
   atk.buffs.jolt = false; atk.buffs.conductor = false; atk.buffs.overcharge = false; atk.buffs.updraft = false;
   const frostfire = !!atk.buffs.frostfire; atk.buffs.frostfire = false;
+  const blaze = !!atk.buffs.blaze; atk.buffs.blaze = false; // Cindroar's Blaze Set: whoever touches this spike gets Burned
+  atk.buffs.dumping = false;
   const setBy = atk.lastSet; atk.lastSet = null;
   if (special === "groundPound") { def.buffs.rattled = true; passives.push("Ground Pound!"); }
   atk.buffs.tidal = false;
@@ -776,7 +792,7 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0, ge
         const bp = bpid === "ironShell" ? ["Iron Shell"] : bpid === "fortified" ? ["Fortified"] : bpid === "frozenWall" ? ["Frozen Wall"] : bpid === "hardHorns" ? ["Hard Horns"] : [];
         if (def.buffs.thornWall) bp.push("Thorn Wall");
         atk.buffs.undertow = false; def.buffs.rattled = false;
-        return { blocked: true, blockerPos: b.pos, power, passives, blockerPassives: bp, chillAttacker: chillAttacker || bpid === "frozenWall", chillBlocker: frostfire };
+        return { blocked: true, blockerPos: b.pos, power, passives, blockerPassives: bp, chillAttacker: chillAttacker || bpid === "frozenWall", chillBlocker: frostfire, burnBlocker: blaze };
       }
     }
     // got past the block: Bramblet's thorns still slow it down
@@ -785,7 +801,7 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0, ge
   atk.buffs.spooked = false;
   if (spooked) passives.push("Blockers spooked!");
   atk.buffs.thunder = false; atk.buffs.undertow = false;
-  return { power, aimMult: a.aimMult, passives, poison: special === "venomSpike", burn: special === "eruption" || special === "magmaSpit" || frostfire || c.passive.id === "searingSpikes",
+  return { power, aimMult: a.aimMult, passives, poison: special === "venomSpike", burn: special === "eruption" || special === "magmaSpit" || frostfire || blaze || c.passive.id === "searingSpikes",
     burnRallies: special === "eruption" || special === "magmaSpit" || frostfire ? 3 : 2, chillAttacker, setBy, chillTarget };
 };
 
@@ -1146,6 +1162,11 @@ AI.preRally = (team, receivingServe, smart) => {
     if (id === "hypnoticWings" && Math.random() < smart * 0.6) used.push(p);
     if (id === "iceFloe" && Math.random() < smart * 0.6) used.push(p);
     if (id === "risingVoltage" && Math.random() < smart * 0.6) used.push(p);
+    if (id === "blazeHowl" && Math.random() < smart * 0.55) used.push(p);
+    if (id === "sageAdvice" && team.opp && Math.random() < smart * 0.5) { // Baboom: mess up their formation
+      const pair = AI.sageSwap(team.opp);
+      if (pair) { Rules.useAbility(team, p); Rules.sageSwap(team.opp, pair[0], pair[1]); used.push(p); }
+    }
     if (id === "bigSqueal" && Math.random() < smart * 0.5) used.push(p);
   });
   used.forEach((p) => Rules.useAbility(team, p));
@@ -1192,6 +1213,12 @@ AI.decide = (team, opp, holder, touch, inIsSet, inQ, combo, smart) => {
   }
 
   // touch 2
+  if (c.active.id === "setterDump" && Rules.abilityReady(team, holder, ctx) && Math.random() < 0.3 * smart) {
+    return { type: "spike", target: AI.spikeTarget(team, holder, inQ, opp, smart, combo, "setterDump"), special: "setterDump", timing: AI.timing(smart) };
+  }
+  if (touch === 2 && c.passive.id === "backdraft" && inQ >= 55 && Math.random() < 0.25 * smart) { // Cindroar attacks his own set
+    return { type: "spike", target: AI.spikeTarget(team, holder, inQ, opp, smart, combo, null), dump: true, timing: AI.timing(smart) };
+  }
   if (c.active.id === "headbutt" && Rules.abilityReady(team, holder, ctx) && Math.random() < 0.35 * smart) {
     return { type: "spike", target: AI.spikeTarget(team, holder, inQ, opp, smart, combo, "headbutt"), special: "headbutt", timing: AI.timing(smart) };
   }
@@ -1220,7 +1247,7 @@ AI.decide = (team, opp, holder, touch, inIsSet, inQ, combo, smart) => {
       if (sc > bestScore) { bestScore = sc; best = p; }
     });
   } else best = pool[Math.floor(Math.random() * pool.length)];
-  const setAbility = ["tidalSet", "lanternSet", "joltSet", "thunderSet", "frostfireSet", "undertowSet", "updraftSet", "tripleLantern"].includes(c.active.id) && Rules.abilityReady(team, holder, ctx) && Math.random() < smart;
+  const setAbility = ["tidalSet", "lanternSet", "joltSet", "thunderSet", "frostfireSet", "undertowSet", "updraftSet", "tripleLantern", "blazeSet"].includes(c.active.id) && Rules.abilityReady(team, holder, ctx) && Math.random() < smart;
   return { type: "set", target: best, special: setAbility ? c.active.id : null };
 };
 
@@ -1361,6 +1388,20 @@ AI.leanGuess = (def, hist, smart) => {
   }
   if (Math.random() < 0.35) return null; // stay home
   return { x: AI.rand(h.x0 + 6, h.x1 - 6), y: AI.rand(h.y0 + 10, h.y1 - 10) };
+};
+
+// Baboom's Sage Advice: two of the other team's Stars swap spots until the rally ends (never the server spot)
+Rules.sageSwap = (team, a, b) => {
+  const t = team.at[a]; team.at[a] = team.at[b]; team.at[b] = t;
+  (team.swaps = team.swaps || []).push([a, b]);
+};
+// CPU's pick: drag their best digger to the front row and push a weak digger into the back
+AI.sageSwap = (team) => {
+  const back = Rules.POSITIONS.filter((p) => !Rules.isFront(p) && p !== 1), front = Rules.FRONT;
+  const dig = (p) => receiveSkill(team, p, "spike").skill;
+  const b = back.slice().sort((x, y) => dig(y) - dig(x))[0];
+  const f = front.slice().sort((x, y) => dig(x) - dig(y))[0];
+  return b && f && dig(b) > dig(f) ? [b, f] : null;
 };
 
 // Build a CPU team of 6: spikers up front, passers in back

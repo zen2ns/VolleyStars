@@ -211,6 +211,23 @@ PARTS = {
         "hooves": [(117, 117, 117), (158, 158, 158)],
         "bolts":  [(253, 216, 53), (255, 238, 88)],
     },
+    "finnip": {
+        "body":  [(79, 195, 247), (129, 212, 250)],
+        "paws":  [(2, 68, 120), (1, 87, 155)],
+        "mane":  [(120, 17, 12), (153, 18, 11), (165, 24, 23), (208, 23, 22), (232, 78, 64), (243, 108, 96), (246, 153, 136)],
+    },
+    "cindroar": {
+        "body":  [(79, 195, 247), (129, 212, 250)],
+        "paws":  [(2, 68, 120), (1, 87, 155)],
+        "mane":  [(120, 17, 12), (153, 18, 11), (165, 24, 23), (208, 23, 22), (232, 78, 64), (243, 108, 96), (246, 153, 136)],
+    },
+    "baboom": {
+        "fur":   [(89, 46, 5), (128, 66, 6), (142, 83, 25)],
+        "skin":  [(219, 165, 113), (246, 191, 137)],
+        "robe":  [(164, 149, 134), (215, 204, 193)],
+        "staff": [(147, 4, 0), (232, 8, 1)],
+        "gold":  [(211, 124, 0), (227, 124, 0), (255, 165, 0)],
+    },
     "squirk": {
         "cloak": [(19, 19, 19), (33, 33, 33)],
         "plume": [(101, 12, 7), (132, 15, 9), (176, 18, 10), (221, 25, 29)],
@@ -478,6 +495,21 @@ SKINS = {
         "storm": ("Storm Stag", dict(fur=H("#5a6a8a", "#8a9ab8", "#c8d4ea"), legs=H("#34405a", "#4a5878"), hooves=H("#1e2230", "#2e3448"), bolts=H("#3ad8ff", "#c8f6ff"))),
         "ember": ("Ember Buck", dict(fur=H("#9a2a14", "#d0481e", "#f08a3a"), legs=H("#5a1a0a", "#7a2810"), hooves=H("#2a1a14", "#3e2a20"), bolts=H("#ff8a1a", "#ffe070"))),
         "neon": ("Neon Fawn", dict(fur=H("#6a2a9a", "#9a4ad0", "#d08aff"), legs=H("#3e1460", "#56207e"), hooves=H("#1a1a2a", "#2a2a40"), bolts=H("#6aff3a", "#d8ffb0"))),
+    },
+    "finnip": {
+        "cinder": ("Cinder Cub", dict(body=H("#3a3a44", "#5a5a66"), paws=H("#141418", "#24242c"), mane=H("#5a1a00", "#8a2a00", "#b84a00", "#e07000", "#ff9a1a", "#ffc24a", "#ffe08a"))),
+        "frost": ("Frost Cub", dict(body=H("#c8d8e8", "#f0f6ff"), paws=H("#5a7090", "#7a90b0"), mane=H("#1a4a8a", "#2a6ab0", "#3a8ad0", "#5ab0f0", "#8ad0ff", "#b8e8ff", "#e0f6ff"))),
+        "toxic": ("Toxic Cub", dict(body=H("#4aa83a", "#7ad85a"), paws=H("#1a4a14", "#2a6a1e"), mane=H("#3a0a5a", "#52107a", "#6a1a9a", "#8a2ac0", "#a85ad8", "#c48ae8", "#e0c0f6"))),
+    },
+    "cindroar": {
+        "cinder": ("Charcoal Mane", dict(body=H("#3a3a44", "#5a5a66"), paws=H("#141418", "#24242c"), mane=H("#5a1a00", "#8a2a00", "#b84a00", "#e07000", "#ff9a1a", "#ffc24a", "#ffe08a"))),
+        "frost": ("Frost Mane", dict(body=H("#c8d8e8", "#f0f6ff"), paws=H("#5a7090", "#7a90b0"), mane=H("#1a4a8a", "#2a6ab0", "#3a8ad0", "#5ab0f0", "#8ad0ff", "#b8e8ff", "#e0f6ff"))),
+        "toxic": ("Toxic Mane", dict(body=H("#4aa83a", "#7ad85a"), paws=H("#1a4a14", "#2a6a1e"), mane=H("#3a0a5a", "#52107a", "#6a1a9a", "#8a2ac0", "#a85ad8", "#c48ae8", "#e0c0f6"))),
+    },
+    "baboom": {
+        "golden": ("Golden Sage", dict(fur=H("#8a5a00", "#c48a10", "#e0aa30"), skin=H("#e0b070", "#ffd8a0"), robe=H("#c8a050", "#f6e0a0"), staff=H("#7a4a00", "#e0a020"), gold=H("#c83a10", "#e04a1a", "#ff6a3a"))),
+        "shadow": ("Shadow Monk", dict(fur=H("#1e1e26", "#34343e", "#4a4a56"), skin=H("#8a7a8a", "#b0a0b0"), robe=H("#2a2034", "#4a3a5a"), staff=H("#4a107a", "#9a3ae0"), gold=H("#6a6a7a", "#8a8a9a", "#b0b0c0"))),
+        "jade": ("Jade Staff", dict(fur=H("#5a3a1a", "#7a5428", "#94683a"), skin=H("#dba571", "#f6bf89"), robe=H("#3a7a5a", "#7ac49a"), staff=H("#0a6a4a", "#2ad08a"), gold=H("#8a9a3a", "#aabc4a", "#d0e070"))),
     },
     "squirk": {
         "silver": ("Silver Knight", dict(cloak=H("#0e1638", "#1a2658"), plume=H("#0a2a8a", "#1240b8", "#1a5ae0", "#4a8aff"), armor=H("#8a94a4", "#d0d8e4"))),

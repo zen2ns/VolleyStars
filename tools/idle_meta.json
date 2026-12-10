@@ -35,6 +35,15 @@
 "sheet": "assets/anim/creatures/arbur.png?v=b44c3267",
 "w": 191
 },
+"assets/creatures/baboom.png": {
+"cols": 12,
+"h": 50,
+"ms": 33.333,
+"n": 72,
+"pad": 7.5,
+"sheet": "assets/anim/creatures/baboom.png?v=104f24a9",
+"w": 48
+},
 "assets/creatures/blubrus.png": {
 "cols": 12,
 "h": 68,
@@ -70,6 +79,15 @@
 "pad": 17.0,
 "sheet": "assets/anim/creatures/carabix.png?v=e2df76b3",
 "w": 114
+},
+"assets/creatures/cindroar.png": {
+"cols": 12,
+"h": 92,
+"ms": 33.333,
+"n": 72,
+"pad": 13.666666666666666,
+"sheet": "assets/anim/creatures/cindroar.png?v=07b03625",
+"w": 81
 },
 "assets/creatures/cryolith.png": {
 "cols": 12,
@@ -115,6 +133,15 @@
 "pad": 15.0,
 "sheet": "assets/anim/creatures/felimelon.png?v=d903cef6",
 "w": 74
+},
+"assets/creatures/finnip.png": {
+"cols": 12,
+"h": 30,
+"ms": 33.333,
+"n": 72,
+"pad": 5.0,
+"sheet": "assets/anim/creatures/finnip.png?v=b620641f",
+"w": 30
 },
 "assets/creatures/flarrow.png": {
 "cols": 12,
@@ -341,6 +368,33 @@
 "sheet": "assets/anim/creatures/recolors/arbur_toxic.png?v=7fb295bf",
 "w": 191
 },
+"assets/creatures/recolors/baboom_golden.png": {
+"cols": 12,
+"h": 50,
+"ms": 33.333,
+"n": 72,
+"pad": 7.5,
+"sheet": "assets/anim/creatures/recolors/baboom_golden.png?v=25cafca5",
+"w": 48
+},
+"assets/creatures/recolors/baboom_jade.png": {
+"cols": 12,
+"h": 50,
+"ms": 33.333,
+"n": 72,
+"pad": 7.5,
+"sheet": "assets/anim/creatures/recolors/baboom_jade.png?v=eceab7cb",
+"w": 48
+},
+"assets/creatures/recolors/baboom_shadow.png": {
+"cols": 12,
+"h": 50,
+"ms": 33.333,
+"n": 72,
+"pad": 7.5,
+"sheet": "assets/anim/creatures/recolors/baboom_shadow.png?v=8a7e9d4b",
+"w": 48
+},
 "assets/creatures/recolors/blubrus_arctic.png": {
 "cols": 12,
 "h": 68,
@@ -448,6 +502,33 @@
 "pad": 17.0,
 "sheet": "assets/anim/creatures/recolors/carabix_scarab.png?v=0c9f626d",
 "w": 114
+},
+"assets/creatures/recolors/cindroar_cinder.png": {
+"cols": 12,
+"h": 92,
+"ms": 33.333,
+"n": 72,
+"pad": 13.666666666666666,
+"sheet": "assets/anim/creatures/recolors/cindroar_cinder.png?v=d2a9fc6b",
+"w": 81
+},
+"assets/creatures/recolors/cindroar_frost.png": {
+"cols": 12,
+"h": 92,
+"ms": 33.333,
+"n": 72,
+"pad": 13.666666666666666,
+"sheet": "assets/anim/creatures/recolors/cindroar_frost.png?v=b4b9a433",
+"w": 81
+},
+"assets/creatures/recolors/cindroar_toxic.png": {
+"cols": 12,
+"h": 92,
+"ms": 33.333,
+"n": 72,
+"pad": 13.666666666666666,
+"sheet": "assets/anim/creatures/recolors/cindroar_toxic.png?v=3191843e",
+"w": 81
 },
 "assets/creatures/recolors/cryolith_aurora.png": {
 "cols": 12,
@@ -583,6 +664,33 @@
 "pad": 15.0,
 "sheet": "assets/anim/creatures/recolors/felimelon_honeydew.png?v=8dceeea7",
 "w": 74
+},
+"assets/creatures/recolors/finnip_cinder.png": {
+"cols": 12,
+"h": 30,
+"ms": 33.333,
+"n": 72,
+"pad": 5.0,
+"sheet": "assets/anim/creatures/recolors/finnip_cinder.png?v=eee64211",
+"w": 30
+},
+"assets/creatures/recolors/finnip_frost.png": {
+"cols": 12,
+"h": 30,
+"ms": 33.333,
+"n": 72,
+"pad": 5.0,
+"sheet": "assets/anim/creatures/recolors/finnip_frost.png?v=9ba16b17",
+"w": 30
+},
+"assets/creatures/recolors/finnip_toxic.png": {
+"cols": 12,
+"h": 30,
+"ms": 33.333,
+"n": 72,
+"pad": 5.0,
+"sheet": "assets/anim/creatures/recolors/finnip_toxic.png?v=a1efa375",
+"w": 30
 },
 "assets/creatures/recolors/flarrow_ash.png": {
 "cols": 12,
