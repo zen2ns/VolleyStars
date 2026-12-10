@@ -18,6 +18,7 @@ const CONFIG = {
 
   classBonus: 1.15,         // doing your class's job
   classPenalty: 0.82,       // receiving / setting without that class
+  backdraft: 0.9,           // Cindroar's Backdraft hit: between a setter's spike (0.82) and a full spike
   backRowSpikeMult: 0.75,   // spiking from the back row is weaker (but harder to block)
   backRowSetAdjust: -6,     // setting from the back row is a bit worse
   windedMult: 0.8,          // a spiker who spiked recently hits weaker
@@ -633,9 +634,10 @@ Rules.spikeBasePower = (atk, fromPos, inQ, combo, special) => {
   if (c.winded > 0) power *= CONFIG.windedMult;
   // anyone can spike a set ball, but Setters and Receivers hit weaker (same penalty as playing any role off-class)
   // (a setter attacking its own touch, Setter Dump / Backdraft, hits at full strength)
-  const dumping = special === "setterDump" || !!atk.buffs.dumping;
+  const dumping = special === "setterDump" || special === "dump" || !!atk.buffs.dumping; // "dump": Backdraft, for previews
   if (!Rules.has(c, "spiker") && special !== "headbutt" && !dumping) power *= Math.min(1, CONFIG.classPenalty + Rules.rgAdd(atk, c, "offClass", { pos: fromPos }));
   if (dumping && c.passive.id === "littleSpark") power *= CONFIG.littleSpark; // Finnip
+  if (dumping && special !== "setterDump" && c.passive.id === "backdraft") power *= CONFIG.backdraft; // Cindroar: strong, but not a full spike
   if (special === "fireball") power *= 1.35;
   if (special === "venomSpike" || special === "magmaSpit") power *= 1.1;
   if (special === "eruption") power *= 1.6;
@@ -1242,7 +1244,7 @@ AI.decide = (team, opp, holder, touch, inIsSet, inQ, combo, smart) => {
     return { type: "spike", target: AI.spikeTarget(team, holder, inQ, opp, smart, combo, "setterDump"), special: "setterDump", timing: AI.timing(smart) };
   }
   if (touch === 2 && c.passive.id === "backdraft" && inQ >= 55 && Math.random() < 0.25 * smart) { // Cindroar attacks his own set
-    return { type: "spike", target: AI.spikeTarget(team, holder, inQ, opp, smart, combo, null), dump: true, timing: AI.timing(smart) };
+    return { type: "spike", target: AI.spikeTarget(team, holder, inQ, opp, smart, combo, "dump"), dump: true, timing: AI.timing(smart) };
   }
   if (c.active.id === "headbutt" && Rules.abilityReady(team, holder, ctx) && Math.random() < 0.35 * smart) {
     return { type: "spike", target: AI.spikeTarget(team, holder, inQ, opp, smart, combo, "headbutt"), special: "headbutt", timing: AI.timing(smart) };

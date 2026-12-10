@@ -325,7 +325,7 @@ const CREATURES = [
     rank: "A",
     tags: ["fire", "beast"],
     str: 86, ctrl: 88, def: 62, per: 68,
-    passive: { id: "backdraft", name: "Backdraft", text: "Can attack his own touch: on the 2nd touch, click an opponent to spike instead of setting (full power)." },
+    passive: { id: "backdraft", name: "Backdraft", text: "Can attack his own touch: on the 2nd touch, click an opponent to spike instead of setting (90% power)." },
     active: { id: "blazeHowl", name: "Blaze Howl", text: "A roar of fire: Burns the other team's whole front row." },
   },
   {

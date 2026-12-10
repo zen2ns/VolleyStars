@@ -2058,7 +2058,11 @@ function refreshControls() {
   // Cindroar's Backdraft: on the 2nd touch he can attack it himself (click an opponent) or set as usual
   const backdraft = !sneaky && !p.canSpike && p.touch === 2 && holder.passive.id === "backdraft" && !M.freeOn;
 
-  if (sneaky) {
+  if (sneaky && M.armed.id === "setterDump") {
+    // Finnip's Setter Dump is a real spike at full strength
+    setStep("player", p.touch, "sneaky");
+    markOpp((q) => Rules.killChance(M.player, p.holderPos, p.quality, M.cpu, q, levelFor("player"), "setterDump").kill * 1.8);
+  } else if (sneaky) {
     setStep("player", p.touch, "sneaky");
     const power = 40 + holder.str * 0.35 + 5;
     markOpp((q) => Rules.shankChance(M.cpu, q, power * (1 + CONFIG.comboPowerPerLevel * levelFor("player")), "spike", 0.75) * 2);
@@ -2097,7 +2101,7 @@ function refreshControls() {
     setStep("player", p.touch, p.touch === 1 ? "bump" : "set");
     // you don't have to use all three touches: clicking an opponent sends a free ball over now
     // (its faint red glow shows it's rarely the best option). Backdraft: it's a real spike instead.
-    if (backdraft) markOpp((q) => Rules.killChance(M.player, p.holderPos, p.quality, M.cpu, q, levelFor("player"), null).kill * 1.8);
+    if (backdraft) markOpp((q) => Rules.killChance(M.player, p.holderPos, p.quality, M.cpu, q, levelFor("player"), "dump").kill * 1.8); // full strength, like the real hit
     else markOpp((q) => Rules.shankChance(M.cpu, q, 40, "free") * 3);
     Rules.POSITIONS.forEach((q) => {
       if (q === p.holderPos) return;
