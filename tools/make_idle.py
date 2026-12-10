@@ -76,7 +76,7 @@ RIGS = {
     "squirk":      dict(kind="breathe", A=0.03, S=0.02),
     "zappelope":   dict(kind="breathe", A=0.03, S=0.02, glow="spark"),
     "finnip":      dict(kind="breathe", A=0.04, S=0.03),
-    "cindroar":    dict(kind="breathe", A=0.03, S=0.02, firecycle="mane"),  # the mane flickers by colour only (outlines stay put)
+    "cindroar":    dict(kind="breathe", A=0.03, S=0.02, glow="mane", glow_sweep=True, glow_scale=7.0, glow_sharp=10, glow_strength=0.6),  # a shine sweeps across his mane
     "baboom":      dict(kind="breathe", A=0.03, S=0.02),  # lightning on the antlers / tail pulses
     "ringraff":    dict(kind="breathe", A=0.03, S=0.02, sway_seam=0.55),
     "obsiblade":   dict(kind="pieces", A=0.03, S=0.018, main_breathe=dict(A=0.02, S=0.01)),  # body planted and breathing, shards drift
@@ -248,6 +248,10 @@ class Rig:
         else:
             self.flame = np.zeros_like(alpha)
         self.glow = colour_mask(canvas, cfg["glow"]) if cfg.get("glow") else np.zeros_like(alpha)
+        if cfg.get("glow_sweep") and self.glow.any():   # no specks (eyes) in the shine
+            lab, ng = ndimage.label(self.glow, structure=np.ones((3, 3)))
+            sizes = np.bincount(lab.ravel()); keep = sizes >= max(12, 0.04 * sizes[1:].sum()); keep[0] = False
+            self.glow = keep[lab]
         # "firecycle": fire that flickers by COLOUR only (nothing moves, so black outlines stay crisp).
         # Bright tongues run outward from the body to the tips of the flames.
         fc = cfg.get("firecycle")
@@ -459,8 +463,15 @@ class Rig:
         # glowing parts pulse brighter (follows wherever the pixel moved: re-detect in out by index map)
         if self.glow.any():
             gmask = self.moved_mask(self.glow, t)
-            yy = np.arange(self.H)[:, None]
-            k = (0.5 + 0.5 * np.sin(t * 2 - yy / (14.0 * self.ss))) ** 3 * 0.45
+            gc = self.cfg
+            if gc.get("glow_sweep"):
+                # a narrow band of shine sweeping diagonally across (tail -> head), like light catching scales
+                yy, xx = np.mgrid[0:self.H, 0:self.W]
+                d = (xx + yy) / (gc.get("glow_scale", 8.0) * self.ss)
+                k = (0.5 + 0.5 * np.sin(t * 2 - d)) ** gc.get("glow_sharp", 8) * gc.get("glow_strength", 0.55)
+            else:
+                yy = np.arange(self.H)[:, None]
+                k = (0.5 + 0.5 * np.sin(t * 2 - yy / (14.0 * self.ss))) ** 3 * 0.45
             rgb = out[:, :, :3].astype(float)
             target = np.array([255, 245, 200], float)
             mixed = rgb + (target - rgb) * k[..., None]
