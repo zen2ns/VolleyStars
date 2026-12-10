@@ -59,9 +59,11 @@ const Rogue = (() => {
     const pool = CREATURES.filter((c) => c.classes.includes(cls) && !taken.includes(c.id));
     return weighted(pool, (c) => Math.exp(-((rankIdx(c.rank) - t) ** 2) / 0.6) * ((c.tags || []).some((g) => reg.tags.includes(g)) ? 3.5 : 1) + 0.0005).id;
   }
-  // the CPU's powerups: a budget that grows exponentially with the wave
+  // the CPU's powerups: a budget that grows faster and faster early on, then steadily (+1.3 a battle) from battle 25,
+  // so late-run teams stay within reach of what a player can actually hold
+  const cpuBudget = (wave) => (wave <= 25 ? 1.3 * (1.095 ** wave - 1) : 1.3 * (1.095 ** 25 - 1) + 1.3 * (wave - 25));
   function cpuLoadout(wave, kind, team) {
-    let budget = Math.floor(1.3 * (1.095 ** wave - 1) * (kind === "boss" ? 1.35 : kind === "mini" ? 1.15 : 1) + (kind === "boss" ? 2 : kind === "mini" ? 1 : 0));
+    let budget = Math.floor(cpuBudget(wave) * (kind === "boss" ? 1.35 : kind === "mini" ? 1.15 : 1) + (kind === "boss" ? 2 : kind === "mini" ? 1 : 0));
     const lo = { team: [], skills: {} };
     Rules.POSITIONS.forEach((p) => { lo.skills[p] = []; });
     const prefer = { spiker: /powerArm|precision|pinpoint|weights|warmUp|backflip|sneakyHands|hotStreak|clutch/, setter: /goldenTouch|focus|hypeMan/, receiver: /softHands|footwork|vision|luckyCharm|bumpMaster|ironWill/ };
@@ -83,7 +85,8 @@ const Rogue = (() => {
         }
       }
       if (!done) {
-        const cands = ROGUE.training.filter((t) => t.rank === rank && !t.ult && (ROGUE.stackable.includes(t.id) || !lo.team.includes(t.id)));
+        const copies = (id) => lo.team.filter((x) => x === id).length;
+        const cands = ROGUE.training.filter((t) => t.rank === rank && !t.ult && copies(t.id) < (ROGUE.stackable.includes(t.id) ? 2 : 1)); // at most 2 of a stackable card
         const t = rnd(cands);
         if (t) { lo.team.push(t.id); done = true; }
       }
