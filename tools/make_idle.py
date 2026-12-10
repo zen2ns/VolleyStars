@@ -76,7 +76,7 @@ RIGS = {
     "squirk":      dict(kind="breathe", A=0.03, S=0.02),
     "zappelope":   dict(kind="breathe", A=0.03, S=0.02, glow="spark"),
     "finnip":      dict(kind="breathe", A=0.04, S=0.03),
-    "cindroar":    dict(kind="breathe", A=0.03, S=0.02),  # no flame dance or glow: his mane outline is drawn differently
+    "cindroar":    dict(kind="breathe", A=0.03, S=0.02, firecycle="mane"),  # the mane flickers by colour only (outlines stay put)
     "baboom":      dict(kind="breathe", A=0.03, S=0.02),  # lightning on the antlers / tail pulses
     "ringraff":    dict(kind="breathe", A=0.03, S=0.02, sway_seam=0.55),
     "obsiblade":   dict(kind="pieces", A=0.03, S=0.018, main_breathe=dict(A=0.02, S=0.01)),  # body planted and breathing, shards drift
@@ -189,6 +189,8 @@ def colour_mask(img, rule):
         return a & (s > 0.55) & (v > 0.45) & ((h < 0.07) | (h > 0.95))
     if rule == "bolt":
         return a & (s > 0.45) & (v > 0.5) & (h > 0.5) & (h < 0.7)
+    if rule == "mane":   # Cindroar's red / pink flame mane (any red-ish, fairly saturated pixel)
+        return a & (s > 0.35) & (v > 0.35) & ((h < 0.06) | (h > 0.93))
     if rule == "spark":  # bright yellow (or any recolour's) lightning: very saturated, very bright
         return a & (s > 0.6) & (v > 0.85)
     return np.zeros_like(a)
@@ -206,6 +208,13 @@ def components(alpha):
     for k, i in enumerate(big): remap[i] = k
     out = np.where(lab > 0, remap[lab], -1)
     return out, len(big)
+
+def _fire_shade(rgb, k):
+    """k > 0: towards white-hot; k < 0: towards dark. Works on any skin's colours."""
+    rgb = rgb.astype(float)
+    up = rgb + (255 - rgb) * np.clip(k, 0, None)[..., None]
+    dn = rgb * (1 + np.clip(k, None, 0))[..., None]
+    return np.where((k > 0)[..., None], up, dn).clip(0, 255).astype(np.uint8)
 
 class Rig:
     def __init__(self, star, base_img, ss=1):
@@ -239,6 +248,22 @@ class Rig:
         else:
             self.flame = np.zeros_like(alpha)
         self.glow = colour_mask(canvas, cfg["glow"]) if cfg.get("glow") else np.zeros_like(alpha)
+        # "firecycle": fire that flickers by COLOUR only (nothing moves, so black outlines stay crisp).
+        # Bright tongues run outward from the body to the tips of the flames.
+        fc = cfg.get("firecycle")
+        if fc:
+            self.fire = colour_mask(canvas, fc)
+            lab, nf = ndimage.label(self.fire, structure=np.ones((3, 3)))   # drop little specks (eyes etc.)
+            if nf:
+                sizes = np.bincount(lab.ravel()); keep = sizes >= max(12, 0.04 * sizes[1:].sum()); keep[0] = False
+                self.fire = keep[lab]
+            body = alpha & ~self.fire
+            Db = ndimage.distance_transform_edt(~body)      # distance out from the body
+            rng = np.random.default_rng(7)
+            noise = ndimage.gaussian_filter(rng.standard_normal((self.H, self.W)), 3 * ss)
+            noise = noise / (np.abs(noise).max() or 1)
+            self.fire_phase = Db / (4.0 * ss) + noise * 2.2
+            self.fire_edge = np.clip(Db / (12.0 * ss), 0, 1)  # tips flicker more than the roots
         if self.flame.any():
             fy, fx = np.where(self.flame)
             self.flame_anchor = (fy.mean(), fx.mean())
@@ -301,9 +326,22 @@ class Rig:
             dy = dx = 0.0
         return dx, dy
 
+    def fire_colours(self, src, t):
+        m = self.fire & (src[:, :, 3] > 20)
+        if not m.any(): return src
+        # a travelling wave (loops cleanly: whole numbers of cycles per animation), stepped for a pixel-art look
+        w = np.sin(self.fire_phase - 3 * t) * 0.6 + np.sin(self.fire_phase * 1.7 + 2 * t) * 0.4
+        steps = np.round(w * 2) / 2                       # -1, -0.5, 0, 0.5, 1
+        k = steps * (0.14 + 0.32 * self.fire_edge)          # roots change a little, tips flare
+        out = src.copy()
+        out[:, :, :3][m] = _fire_shade(src[:, :, :3][m], k[m])
+        return out
+
     def frame(self, skin, n):
         t = TAU * n / FRAMES
         src = self.place(skin)
+        if self.cfg.get("firecycle"):
+            src = self.fire_colours(src, t)
         out = np.zeros_like(src)
         kind = self.cfg["kind"]
         body = src.copy()
