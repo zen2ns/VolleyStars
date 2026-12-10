@@ -1064,3 +1064,19 @@ img.px-ico.huge { height: 4.5rem !important; }
 
 /* Sage Advice: the first Star you picked to swap */
 .crt.sage-pick .bob { filter: drop-shadow(2px 0 0 #ffd24a) drop-shadow(-2px 0 0 #ffd24a) drop-shadow(0 2px 0 #ffd24a) drop-shadow(0 -2px 0 #ffd24a) !important; }
+
+/* the block prompt lives in the strip above YOUR half of the court, with a big Ready button */
+.court > .block-alert { position: absolute; z-index: 40; top: 0; left: 7%; width: 43%; height: calc(100% - 100% / 1.12);
+  margin: 0; padding: 0 0.6rem; box-sizing: border-box; display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 0.7rem;
+  border-radius: 0 0 12px 12px; border-top: none; }
+.court > .block-alert.hidden { display: none; }
+.court > .block-alert .ba-text { white-space: normal; line-height: 1.15; text-align: center; }
+.court > .block-alert .ba-btn { font-size: clamp(0.9rem, 1.7vw, 1.3rem); padding: 0.35em 1.4em; letter-spacing: 2px; text-transform: uppercase;
+  background: #ffcc33; color: #1a1400; border: 3px solid #fff3b0; box-shadow: 0 3px 0 #a07a00; flex: none; }
+.court > .block-alert .ba-btn:hover { background: #ffe066; }
+.court > .block-alert .ba-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #a07a00; }
+
+/* Tip / Free ball: big buttons in the strip above THEIR half of the court (they used to hide under the score bar) */
+.atk-bar { position: absolute; z-index: 40; top: 0; left: 50%; width: 43%; height: calc(100% - 100% / 1.12);
+  display: flex; align-items: center; justify-content: center; gap: 0.8rem; pointer-events: none; }
+.atk-bar .btn { pointer-events: auto; font-size: clamp(0.95rem, 1.8vw, 1.35rem); padding: 0.4em 1.4em; min-width: 6em; letter-spacing: 1px; text-transform: uppercase; }
