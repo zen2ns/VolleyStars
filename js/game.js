@@ -2307,7 +2307,8 @@ function resolveLanding(side, land, kind, opts = {}) {
   const near = Rules.nearestPos(side, land);
   const cov = kind === "spike" ? Rules.coverPos(T, near, kind) : near;
   if (cov !== near && !exclude.includes(cov)) {
-    T.at[cov]._off = { x: land.x - homeFeet(side, cov).x, y: land.y - homeFeet(side, cov).y };
+    const st = Rules.clampStand(side, land);
+    T.at[cov]._off = { x: st.x - homeFeet(side, cov).x, y: st.y - homeFeet(side, cov).y };
     placeStar(side, cov, 220);
     return { pos: cov, f: 1, cactus: true };
   }
@@ -2318,14 +2319,16 @@ function resolveLanding(side, land, kind, opts = {}) {
     Rules.POSITIONS.forEach((p) => { if (exclude.includes(p)) return; const d = Rules.gdist(feet(side, p), land); if (!best || d < best.d) best = { pos: p, d }; });
     if (!best) best = { pos: near };
     const f0 = feet(side, best.pos), k = 0.45;
-    T.at[best.pos]._off = { x: f0.x + (land.x - f0.x) * k - homeFeet(side, best.pos).x, y: f0.y + (land.y - f0.y) * k - homeFeet(side, best.pos).y };
+    const st = Rules.clampStand(side, { x: f0.x + (land.x - f0.x) * k, y: f0.y + (land.y - f0.y) * k });
+    T.at[best.pos]._off = { x: st.x - homeFeet(side, best.pos).x, y: st.y - homeFeet(side, best.pos).y };
     placeStar(side, best.pos, 230);
     return { pos: best.pos, f: 0.05, noReach: true };
   }
   const b = ds[0];
   // stand so the ball meets them: feet a touch closer to the net than the spot
   const toNet = side === "player" ? -1 : 1;
-  T.at[b.pos]._off = { x: land.x + toNet * 0.6 - homeFeet(side, b.pos).x, y: land.y - homeFeet(side, b.pos).y };
+  const st = Rules.clampStand(side, { x: land.x + toNet * 0.6, y: land.y });
+  T.at[b.pos]._off = { x: st.x - homeFeet(side, b.pos).x, y: st.y - homeFeet(side, b.pos).y };
   placeStar(side, b.pos, b.far ? 230 : 320);
   return { pos: b.pos, f: b.f, dive: b.far };
 }

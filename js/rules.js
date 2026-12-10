@@ -829,6 +829,7 @@ const GEO = {
   minF: 0.6, rcvMinF: 0.72,  // dig skill left at the very edge of the range
   homeKeep: 0.12,                  // shifting: how much of their usual spot the others keep while spreading out
   sep: 24,                         // Stars never stand closer than this to each other
+  standY: [25, 91],                // feet stay in this band so tall Stars don't stick out past the top of the court
   blockFull: 11, blockFade: 18, stackBonus: 0.1,
   netGap: 1.2,               // a ball landing this close to the net hits the tape
   tipZone: 15,               // tips land within this far of the net (x %)
@@ -853,6 +854,12 @@ Rules.landsIn = (side, p) => {
 Rules.clampIn = (side, p, m = 1.5) => {
   const h = Rules.half(side);
   return { x: Rules.clamp(p.x, h.x0 + m + (side === "cpu" ? GEO.netGap : 0), h.x1 - m - (side === "player" ? GEO.netGap : 0)), y: Rules.clamp(p.y, h.y0 + m, h.y1 - m) };
+};
+// where a Star can STAND: feet low enough that the whole body stays on the court picture
+// (a ball near the top line gets played overhead, a ball near the bottom line from just inside it)
+Rules.clampStand = (side, p) => {
+  const h = Rules.half(side);
+  return { x: Rules.clamp(p.x, h.x0 + 3 + (side === "cpu" ? 2 : 0), h.x1 - 3 - (side === "player" ? 2 : 0)), y: Rules.clamp(p.y, GEO.standY[0], GEO.standY[1]) };
 };
 // tips land just behind the block; hard serves aim deep
 Rules.aimZone = (side, kind) => {
@@ -959,7 +966,7 @@ Rules.separate = (side, pts, fixed = []) => {
       B.q.x += (ux * push * kb) / 2; B.q.y += uy * push * kb;
       moved = true;
     }
-    all.forEach((o) => { if (o.move) Object.assign(o.q, Rules.clampIn(side, o.q, 3)); });
+    all.forEach((o) => { if (o.move) Object.assign(o.q, Rules.clampStand(side, o.q)); });
     if (!moved) break;
   }
 };
@@ -980,7 +987,7 @@ Rules.applyLean = (team, lean, exclude = [], kind = "spike") => {
   ps.forEach((p) => { pts[p] = { ...Rules.homeFeet(side, p) }; });
   const th = pts[taker], R = Rules.reachOf(team, team.at[taker], kind);
   const d = Rules.gdist(th, lean), go = Math.min(1, (R.rmax * 0.9) / Math.max(d, 0.01)); // can't run further than it could dive
-  pts[taker] = Rules.clampIn(side, { x: th.x + (lean.x - th.x) * go, y: th.y + (lean.y - th.y) * go }, 3);
+  pts[taker] = Rules.clampStand(side, { x: th.x + (lean.x - th.x) * go, y: th.y + (lean.y - th.y) * go });
   Rules.separate(side, [pts[taker]], exclude.map((p) => Rules.standAt(team, p))); // not on top of a blocker
   // everyone else: spread over the court (a few rounds of "move to the middle of the patch you cover"),
   // keeping a little of their usual spot so the formation still looks like itself
