@@ -1842,7 +1842,7 @@ function renderAbilityButtons() {
     if (!armed && !boost && !Rules.abilityReady(M.player, pos, ctx)) return;
     const btn = document.createElement("button");
     btn.className = "abil-btn" + (armed ? " armed" : "") + (boost ? " boost" : "");
-    btn.textContent = armed ? `${c.active.name} ✓` : c.active.name;
+    btn.textContent = c.active.name; // armed: the box just turns yellow
     btn.title = c.active.text;
     btn.addEventListener("click", (e) => { e.stopPropagation(); onAbilityClick(c); });
     // sits beside the creature (on the side away from the net), on a layer above every creature
