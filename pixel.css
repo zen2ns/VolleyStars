@@ -120,7 +120,7 @@ img, .pix { image-rendering: pixelated; }
 .legend, .log { display: none !important; }
 /* the match grows with the window as one piece (js/game.js sizeMatch sets --cw court width and --ms scale) */
 #match.screen { max-width: none; padding: max(10px, 1.6vh) max(24px, 5vw); } /* buffers: sides, plus a little top and bottom */
-.hud, .court, .legend, .under { width: var(--cw, min(100%, calc((100vh - 215px) * 2))); }
+.hud, .court, .legend, .under { width: var(--cw, min(100%, calc((100vh - 215px) / 0.56))); }
 .hud, .under { zoom: var(--ms, 1); width: calc(var(--cw, 1180px) / var(--ms, 1)); }
 .court .tag, .court .abil-btn, .court .pop, .court .banner, .court .serve-pick, .court .timing, .court .intro, .court .vs-intro { zoom: var(--ms, 1); }
 

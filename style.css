@@ -136,7 +136,7 @@ select { background: var(--panel-2); color: var(--text); border: 1px solid #ffff
 
 /* ---------- the court ---------- */
 .court {
-  position: relative; width: min(100%, calc((100vh - 265px) * 2), 1180px); aspect-ratio: 2 / 1; margin: 0 auto;
+  position: relative; width: min(100%, calc((100vh - 265px) / 0.56), 1180px); aspect-ratio: 2 / 1.12; margin: 0 auto;
   background: linear-gradient(#1b2436, #141a26); border-radius: 12px; overflow: hidden;
   box-shadow: inset 0 0 40px #0008; user-select: none;
 }
@@ -1057,3 +1057,6 @@ img.px-ico.huge { height: 4.5rem !important; }
 /* just a faint outline of how far each digger can dive: no fills, no inner ring */
 .reach-layer { display: none; } /* removed: too busy (drawReach still runs, nothing shows) */
 .reach-in { display: none; }
+
+/* the 2:1 playing area sits at the bottom of the court box; the extra strip above is headroom for tall Stars */
+.stage { position: absolute; left: 0; right: 0; bottom: 0; height: calc(100% / 1.12); }

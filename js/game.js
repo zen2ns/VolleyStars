@@ -1337,7 +1337,7 @@ function pop(side, pos, text, kind = "") {
   el.style.left = f.x + "%";
   // passive text sits just under the name tag; everything else above the head
   el.style.top = (kind === "passive" ? f.y + 7 + n * 3.5 : f.y - headH(side, pos) - 1.5 - n * 4) + "%";
-  $("court").appendChild(el);
+  $("stage").appendChild(el);
   setTimeout(() => { el.remove(); popStack.set(key, Math.max(0, (popStack.get(key) || 1) - 1)); }, 1300);
 }
 function popAt(x, y, text, kind = "") {
@@ -1346,7 +1346,7 @@ function popAt(x, y, text, kind = "") {
   el.textContent = text;
   el.style.left = x + "%";
   el.style.top = y + "%";
-  $("court").appendChild(el);
+  $("stage").appendChild(el);
   setTimeout(() => el.remove(), 1300);
 }
 // Passive labels show once per possession: a Star that receives and then passes doesn't say
@@ -1572,7 +1572,7 @@ async function spikeWindup(side, pos, kind) {
   const j = jumperOf(side, pos);
   const h = headPt(side, pos);
   const color = WAVE_COLOR[kind] || "#ffd65c";
-  const r = $("court").getBoundingClientRect();
+  const r = $("stage").getBoundingClientRect();
   const toPx = (dx, dy) => [(dx * r.width) / 100, (dy * r.height) / 100];
   Sound.play("ult");
 
@@ -3350,6 +3350,7 @@ function backToBuilder() {
 }
 // The match grows with the window as one piece: the court gets as big as fits, and the score bar,
 // buttons, name tags and pop-ups scale by the same factor (--ms), so nothing reflows.
+const HEADROOM = 1.12; // the court box is 12% taller than the 2:1 playing area: room above the back line for tall Stars
 function sizeMatch() {
   const m = $("match");
   if (!m || m.classList.contains("hidden")) return;
@@ -3357,8 +3358,9 @@ function sizeMatch() {
   const W = m.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const H = window.innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   const EXTRA = 145, REF = 1180; // room the score bar + buttons need at normal size (measured ~132px); court width they are drawn for
-  let w = Math.min(W, 2 * (H - EXTRA));
-  if (w > REF) w = Math.min(W, H / (0.5 + EXTRA / REF)); // bigger: the score bar and buttons grow too
+  const AR = 0.5 * HEADROOM; // court box height / width (the playing area is 2:1, plus headroom on top for tall Stars)
+  let w = Math.min(W, (H - EXTRA) / AR);
+  if (w > REF) w = Math.min(W, H / (AR + EXTRA / REF)); // bigger: the score bar and buttons grow too
   const root = document.documentElement.style;
   root.setProperty("--cw", Math.max(300, w) + "px");
   root.setProperty("--ms", Math.max(1, w / REF).toFixed(3));

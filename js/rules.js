@@ -829,7 +829,7 @@ const GEO = {
   minF: 0.6, rcvMinF: 0.72,  // dig skill left at the very edge of the range
   homeKeep: 0.12,                  // shifting: how much of their usual spot the others keep while spreading out
   sep: 24,                         // Stars never stand closer than this to each other
-  standY: [25, 91],                // feet stay in this band so tall Stars don't stick out past the top of the court
+  standY: [19, 91],                // feet stay in this band (the headroom above the court fits even tall Stars)
   blockFull: 11, blockFade: 18, stackBonus: 0.1,
   netGap: 1.2,               // a ball landing this close to the net hits the tape
   tipZone: 15,               // tips land within this far of the net (x %)
