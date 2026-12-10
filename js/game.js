@@ -1769,7 +1769,7 @@ function renderUltButton() {
   const show = ultUsable() || M.ultArmed;
   b.classList.toggle("hidden", !show);
   if (!show) return;
-  b.textContent = (M.ultArmed ? "✓ " : "") + Rules.ultInfo(M.player.ult).name.toUpperCase() + (M.ultArmed ? " ARMED" : "!");
+  b.textContent = Rules.ultInfo(M.player.ult).name.toUpperCase() + (M.ultArmed ? " ARMED" : "!");
   b.classList.toggle("armed", M.ultArmed);
 }
 $("ultBtn").addEventListener("click", () => {
@@ -2454,6 +2454,7 @@ function sageClick(pos) {
   Rules.useAbility(M.player, bpos);
   // blockers already up stay with the Star (one swapped into the back row drops out of the block)
   const blkStars = (M.cpu.blockers || []).map((q) => M.cpu.at[q]);
+  const holderStar = [a, pos].map((q) => M.cpu.at[q]).find((c) => elOf.get(c).classList.contains("holder")); // holding the ball?
   Rules.sageSwap(M.cpu, a, pos);
   if (blkStars.length) {
     M.cpu.blockers = blkStars.map((c) => Rules.POSITIONS.find((q) => M.cpu.at[q] === c)).filter((q) => Rules.isFront(q));
@@ -2464,6 +2465,13 @@ function sageClick(pos) {
   M.armed = null;
   abilityFx("player", M.player, bpos);
   sageFx("cpu", [a, pos]);
+  if (holderStar) {
+    // the ball goes with the Star holding it (instead of hanging at the old spot, then jumping)
+    const np = Rules.POSITIONS.find((q) => M.cpu.at[q] === holderStar);
+    if (M.pending) M.pending.attacker = np;
+    setHolder("cpu", np);
+    flyBall(headPt("cpu", np), 350, 3);
+  }
   elOf.forEach((el) => el.classList.remove("sage-pick"));
   refreshControls();
   renderAbilityButtons();
