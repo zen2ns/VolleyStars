@@ -76,7 +76,7 @@ RIGS = {
     "squirk":      dict(kind="breathe", A=0.03, S=0.02),
     "zappelope":   dict(kind="breathe", A=0.03, S=0.02, glow="spark"),
     "finnip":      dict(kind="breathe", A=0.04, S=0.03),
-    "cindroar":    dict(kind="breathe", A=0.03, S=0.02, glow="manerim", glow_tiers=[("manerim", 1.0), ("manemid", 0.45), ("manedark", 0.15)]),  # his mane pulses like Volcobra's magma: rim bright, middle less, inside barely
+    "cindroar":    dict(kind="breathe", A=0.03, S=0.02, glow="manerim", glow_tiers=[("manerim", 1.0), ("manemid", 0.45), ("manedark", 0.15)], tier_up_rimless=True),  # his mane pulses like Volcobra's magma: rim bright, middle less, inside barely
     "baboom":      dict(kind="breathe", A=0.03, S=0.02),  # lightning on the antlers / tail pulses
     "ringraff":    dict(kind="breathe", A=0.03, S=0.02, sway_seam=0.55),
     "obsiblade":   dict(kind="pieces", A=0.03, S=0.018, main_breathe=dict(A=0.02, S=0.01)),  # body planted and breathing, shards drift
@@ -264,6 +264,16 @@ class Rig:
                 if nl:
                     sizes = np.bincount(lab.ravel()); keep = sizes >= 12; keep[0] = False; m = keep[lab]
                 w[m] = np.maximum(w[m], wt)
+            # parts with no bright rim of their own (Cindroar's tail flame) move up a tier,
+            # so their outer red shimmers like the mane's rim and their inside like its middle
+            if cfg.get("tier_up_rimless"):
+                tiers = sorted({wt for _, wt in cfg["glow_tiers"]}, reverse=True)
+                lab, nl = ndimage.label(w > 0, structure=np.ones((3, 3)))
+                for i in range(1, nl + 1):
+                    part = lab == i
+                    if part.sum() >= 12 and w[part].max() < tiers[0]:
+                        for k in range(1, len(tiers)):
+                            w[part & (w == tiers[k])] = tiers[k - 1]
             self.glow = w > 0
             self.glow_w = w
         if cfg.get("glow_sweep") and self.glow.any():   # no specks (eyes) in the shine

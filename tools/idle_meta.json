@@ -86,7 +86,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 13.666666666666666,
-"sheet": "assets/anim/creatures/cindroar.png?v=1c2e4f9f",
+"sheet": "assets/anim/creatures/cindroar.png?v=22d51480",
 "w": 81
 },
 "assets/creatures/cryolith.png": {
@@ -509,7 +509,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 13.666666666666666,
-"sheet": "assets/anim/creatures/recolors/cindroar_cinder.png?v=675f4fb0",
+"sheet": "assets/anim/creatures/recolors/cindroar_cinder.png?v=9862d85f",
 "w": 81
 },
 "assets/creatures/recolors/cindroar_frost.png": {
@@ -518,7 +518,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 13.666666666666666,
-"sheet": "assets/anim/creatures/recolors/cindroar_frost.png?v=14a11d87",
+"sheet": "assets/anim/creatures/recolors/cindroar_frost.png?v=c949ff4c",
 "w": 81
 },
 "assets/creatures/recolors/cindroar_toxic.png": {
@@ -527,7 +527,7 @@
 "ms": 33.333,
 "n": 72,
 "pad": 13.666666666666666,
-"sheet": "assets/anim/creatures/recolors/cindroar_toxic.png?v=ca54a8d8",
+"sheet": "assets/anim/creatures/recolors/cindroar_toxic.png?v=2d1549d5",
 "w": 81
 },
 "assets/creatures/recolors/cryolith_aurora.png": {
