@@ -502,9 +502,15 @@ SKINS = {
         "toxic": ("Toxic Cub", dict(body=H("#4aa83a", "#7ad85a"), paws=H("#1a4a14", "#2a6a1e"), mane=H("#3a0a5a", "#52107a", "#6a1a9a", "#8a2ac0", "#a85ad8", "#c48ae8", "#e0c0f6"))),
     },
     "cindroar": {
-        "cinder": ("Solar Flare", dict(body=H("#16807e", "#3cbcb0"), paws=H("#06343a", "#0a4a50"), mane=H("#b83a00", "#d85a00", "#f08000", "#ffa820", "#ffcc50", "#ffe490", "#fff6d0"))),
-        "frost": ("Midnight Blaze", dict(body=H("#2e2e70", "#4646a0"), paws=H("#0e0e24", "#1a1a40"), mane=H("#0a2a8a", "#1646c8", "#2a6aff", "#4a96ff", "#7abcff", "#a8d6ff", "#e0f2ff"))),
-        "toxic": ("Spirit Flame", dict(body=H("#a49cc8", "#dcd6f2"), paws=H("#4e3e80", "#6e5ea0"), mane=H("#0a5a3a", "#0c8048", "#16b05e", "#34d87c", "#74eca4", "#b0fcd0", "#e6fff2"))),
+        # teal body darkening toward the paws; the mane burns deep orange at the body out to white-gold tips
+        "cinder": ("Solar Flare", dict(body={"fade": H("#5ad8c8", "#2aa8a0", "#147a78", "#0a5458")}, paws=H("#04282c", "#0a4048"),
+                                       mane={"tips": H("#a02800", "#d85000", "#ff8a10", "#ffc23a", "#fff0a0", "#ffffff")})),
+        # night-sky body; the mane is blue fire that goes white-hot at the tips
+        "frost": ("Midnight Blaze", dict(body={"fade": H("#4a52b8", "#2e3488", "#1c205a", "#10123a")}, paws=H("#06061a", "#10102c"),
+                                         mane={"tips": H("#0a1a7a", "#1640d0", "#2a7aff", "#6ac0ff", "#c8eeff", "#ffffff")})),
+        # pale ghost; violet at the roots of the mane turning to ghostly green fire
+        "toxic": ("Spirit Flame", dict(body={"fade": H("#f4f0ff", "#d4cef0", "#aea6d6", "#8a80bc")}, paws=H("#3e2e70", "#5a4a90"),
+                                       mane={"tips": H("#3a1a6a", "#2c5a96", "#18a08a", "#3ae69a", "#b4ffd6", "#ffffff")})),
     },
     "baboom": {
         "golden": ("Golden Sage", dict(fur=H("#8a5a00", "#c48a10", "#e0aa30"), skin=H("#e0b070", "#ffd8a0"), robe=H("#c8a050", "#f6e0a0"), staff=H("#7a4a00", "#e0a020"), gold=H("#c83a10", "#e04a1a", "#ff6a3a"))),
