@@ -1054,7 +1054,6 @@ img.px-ico.huge { height: 4.5rem !important; }
 /* the read: how far each of your diggers can get (inner = clean, outer = a dive) */
 .reach-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .reach-out, .reach-in { position: absolute; transform: translate(-50%, -50%); transition: left 0.38s ease-in-out, top 0.38s ease-in-out; }
-.reach-out { --rc: #bfeaff88; --rf: #4fa3ff12; }
-.reach-in { --rc: #bfeaff00; --rf: #4fa3ff26; }
-.reach.rcv .reach-out { --rc: #8fffb088; --rf: #3ad86a14; }
-.reach.rcv .reach-in { --rf: #3ad86a2a; }
+/* just a faint outline of how far each digger can dive: no fills, no inner ring */
+.reach-out { --rc: #ffffff40; --rf: transparent; }
+.reach-in { display: none; }
