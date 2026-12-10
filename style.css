@@ -216,6 +216,9 @@ select { background: var(--panel-2); color: var(--text); border: 1px solid #ffff
 .crt.winded img { filter: saturate(0.35) brightness(0.8); }
 .crt.poisoned img { filter: sepia(0.3) hue-rotate(60deg) saturate(0.9); }
 .crt.stampede .shadow { background: radial-gradient(#a0703acc, #0000 70%); }
+.crt.bombard-charge .shadow { background: radial-gradient(#ff5030aa, #0000 70%); animation: bombardPulse 0.9s ease-in-out infinite; }
+.crt.bombard-ready .shadow { background: radial-gradient(#ff3020ee, #ffb02055 45%, #0000 72%); animation: bombardPulse 0.4s ease-in-out infinite; }
+@keyframes bombardPulse { 50% { opacity: 0.45; } }
 
 .crt .tag {
   position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 3px;

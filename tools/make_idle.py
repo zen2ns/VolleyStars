@@ -74,6 +74,7 @@ RIGS = {
     "hamflap":     dict(kind="float", A=0.045, S=0.015),  # flapping along
     "glacirus":    dict(kind="breathe", A=0.025, S=0.012, glow="bolt"),  # ice patches pulse
     "squirk":      dict(kind="breathe", A=0.03, S=0.02),
+    "turtillery":  dict(kind="breathe", A=0.02, S=0.012, glow="cannonred"),  # heavy, slow breathing; the cannon's lamps glow
     "divot":       dict(kind="breathe", A=0.025, S=0.015, glow="visor"),  # slow diver's breathing; the porthole glass glints
     "zappelope":   dict(kind="breathe", A=0.03, S=0.02, glow="spark"),
     "finnip":      dict(kind="breathe", A=0.04, S=0.03),
@@ -190,6 +191,8 @@ def colour_mask(img, rule):
         return a & (s > 0.55) & (v > 0.45) & ((h < 0.07) | (h > 0.95))
     if rule == "bolt":
         return a & (s > 0.45) & (v > 0.5) & (h > 0.5) & (h < 0.7)
+    if rule == "cannonred": # Turtillery's red cannon lamps
+        return a & (s > 0.5) & (v > 0.6) & ((h < 0.04) | (h > 0.96))
     if rule == "visor":     # Divot's porthole glass (cyan)
         return a & (s > 0.4) & (v > 0.75) & (h > 0.48) & (h < 0.56)
     if rule == "manemid":   # Cindroar's middle mane red

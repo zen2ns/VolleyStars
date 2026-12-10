@@ -228,6 +228,11 @@ PARTS = {
         "staff": [(147, 4, 0), (232, 8, 1)],
         "gold":  [(211, 124, 0), (227, 124, 0), (255, 165, 0)],
     },
+    "turtillery": {
+        "body":   [(1, 58, 49), (0, 77, 64), (0, 105, 92)],
+        "metal":  [(18, 18, 18), (33, 33, 33), (66, 66, 66), (97, 97, 97), (117, 117, 117), (158, 158, 158), (189, 189, 189)],
+        "lights": [(176, 18, 10), (208, 23, 22), (229, 28, 35), (232, 78, 64), (243, 108, 96)],
+    },
     "divot": {
         "shirt":  [(0, 77, 64), (0, 105, 92)],
         "pants":  [(161, 45, 9), (191, 54, 12)],
@@ -523,6 +528,17 @@ SKINS = {
         "golden": ("Golden Sage", dict(fur=H("#8a5a00", "#c48a10", "#e0aa30"), skin=H("#e0b070", "#ffd8a0"), robe=H("#c8a050", "#f6e0a0"), staff=H("#7a4a00", "#e0a020"), gold=H("#c83a10", "#e04a1a", "#ff6a3a"))),
         "shadow": ("Shadow Monk", dict(fur=H("#1e1e26", "#34343e", "#4a4a56"), skin=H("#8a7a8a", "#b0a0b0"), robe=H("#2a2034", "#4a3a5a"), staff=H("#4a107a", "#9a3ae0"), gold=H("#6a6a7a", "#8a8a9a", "#b0b0c0"))),
         "jade": ("Jade Staff", dict(fur=H("#5a3a1a", "#7a5428", "#94683a"), skin=H("#dba571", "#f6bf89"), robe=H("#3a7a5a", "#7ac49a"), staff=H("#0a6a4a", "#2ad08a"), gold=H("#8a9a3a", "#aabc4a", "#d0e070"))),
+    },
+    "turtillery": {
+        # an old bronze field cannon on an olive shell, with amber lamps
+        "bronze": ("Bronze Battery", dict(body=H("#2e3a10", "#46561a", "#627a26"), metal=H("#140c04", "#24160a", "#4a2c10", "#7a4a1a", "#94601e", "#c08a34", "#e8b860"),
+                                          lights=H("#a04a00", "#d06a00", "#ff9a10", "#ffb84a", "#ffd890"))),
+        # snow camo: white cannon, slate-blue shell, ice-blue lamps
+        "arctic": ("Arctic Artillery", dict(body=H("#1e3448", "#2e4c66", "#46708e"), metal=H("#2a3440", "#3e4c5a", "#6a7a8a", "#a0b0bc", "#bccad4", "#dfe8ee", "#ffffff"),
+                                            lights=H("#0a6aa0", "#1a8ad0", "#3ab8ff", "#7ad4ff", "#c0eeff"))),
+        # matte black cannon, dark camo shell, neon green lamps
+        "stealth": ("Stealth Ops", dict(body=H("#1a2014", "#262e1c", "#36402a"), metal=H("#060606", "#0e0e10", "#1a1a1e", "#26262c", "#303038", "#44444e", "#5a5a66"),
+                                        lights=H("#108a20", "#20b030", "#3aff4a", "#7aff80", "#c0ffc0"))),
     },
     "divot": {
         # the classic old diving suit: brass helmet, navy knit sweater, canvas trousers, green porthole glass

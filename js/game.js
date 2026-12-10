@@ -432,7 +432,12 @@ function feet(side, pos) {
 }
 // How tall the creature's drawing is on court (in % of court height); bigger creatures hold the ball higher
 function headH(side, pos) { const c = M && teamOf(side).at[pos]; return c && c._headH ? c._headH : HEAD - 2.5; }
-function headPt(side, pos) { const f = feet(side, pos); return { x: f.x, y: f.y - headH(side, pos) - 2.5, gy: f.y }; }
+function headPt(side, pos) {
+  const f = feet(side, pos), c = M && teamOf(side).at[pos];
+  // holdX: the ball sits off-center (Turtillery: in the cannon's mouth), on the side the Star faces
+  const dx = c && c._holdDx ? c._holdDx * (side === "player" ? 1 : -1) : 0;
+  return { x: f.x + dx, y: f.y - headH(side, pos) - 2.5, gy: f.y };
+}
 // Creatures show bigger when their drawing is bigger; S and A ranks get a minimum boost.
 function sizeOf(c) {
   const dim = SPRITE_DIM[c.img];
@@ -596,6 +601,7 @@ function buildCourt() {
       const dim = SPRITE_DIM[c.img] || { w: 1, h: 1 };
       c._headH = 2 * 7.5 * size * Math.min(0.9, dim.h / dim.w); // drawing height as % of court height
       if (c.holdAt) c._headH *= c.holdAt; // the ball rests this far up the drawing instead of on top
+      c._holdDx = (c.holdX || 0) * 7.5 * size; // (court-width %) sideways from the middle of the drawing
       const bob = el.querySelector(".bob");
       // sink: drawings whose lowest point is a dangling tail sit this much lower, so the body touches the floor
       if (c.sink) { bob.style.translate = `0 ${c.sink * 100}%`; c._headH *= 1 - c.sink; }
@@ -743,6 +749,8 @@ function updateStatus() {
       el.classList.toggle("hornwall", c.active.id === "hornWall" && mine);
       el.classList.toggle("roots", c.active.id === "thornWall" && mine);
       el.classList.toggle("stampede", !!T.buffs.stampede);
+      el.classList.toggle("bombard-charge", c.active.id === "bombard" && T.buffs.bombard === "charging"); // Turtillery charging
+      el.classList.toggle("bombard-ready", c.active.id === "bombard" && T.buffs.bombard === "ready");
       el.classList.toggle("poisoned", c.poison > 0);
       // statuses show on the Star itself: a tint plus their own particles (see statusFxTick)
       el.classList.toggle("st-burn", c.burn > 0);
@@ -1433,6 +1441,13 @@ function abilityFx(side, team, pos) {
       Rules.FRONT.forEach((q, i) => setTimeout(() => { if (!M) return; const g = feet(foe, q); playSprite("puff_fire", g.x, g.y - 8); pop(foe, q, "Burned!", "ability"); updateStatus(); }, 150 + i * 110));
       break;
     }
+    case "bombard": { // Turtillery: charging up, or letting it rip
+      const T = teamOf(side);
+      if (T.buffs.bombard === "charging") { ripple(h.x, h.y, "#ff5030", 12); streaks(h.x, h.y, "#ff8040", 6, 4); pop(side, pos, "Charging...", "ability"); Sound.play("ability"); }
+      else { playSprite("boom_fire", h.x, h.y, { scale: fxScale() + 1 }); streaks(h.x, h.y, "#ff3020", 14, 8); courtShake("s"); }
+      updateStatus();
+      break;
+    }
     case "airHose": { // a stream of bubbles from Divot to the teammate who needed air
       const T = teamOf(side), t = T.airHoseTo;
       ripple(h.x, h.y, "#8fe3ff", 10); Sound.play("water");
@@ -1832,7 +1847,7 @@ function ultFx(side, u) {
 // ---------- abilities (player) ----------
 const ARMABLE = ["setterDump", "blazeSet", "sageAdvice", "airHose", "fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "tidalSet", "lanternSet", "sneakySeed", "joltSet", "thunderSet", "headbutt",
   "frostfireSet", "undertowSet", "groundPound", "blitzKick", "haymaker", "updraftSet", "crystalLash", "shardStorm", "tubeBounce", "tripleLantern", "lanceCharge"];
-const SPIKE_ABILITIES = ["fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "groundPound", "blitzKick", "haymaker", "crystalLash", "shardStorm", "tubeBounce", "lanceCharge"];
+const SPIKE_ABILITIES = ["fireball", "shadowStrike", "venomSpike", "eruption", "magmaSpit", "groundPound", "blitzKick", "haymaker", "crystalLash", "shardStorm", "tubeBounce", "lanceCharge", "bombard"];
 const SET_ABILITIES = ["tidalSet", "lanternSet", "joltSet", "thunderSet", "frostfireSet", "undertowSet", "updraftSet", "tripleLantern", "blazeSet"];
 
 function abilityCtx() {
@@ -1852,7 +1867,7 @@ function renderAbilityButtons() {
     if (!armed && !boost && !Rules.abilityReady(M.player, pos, ctx)) return;
     const btn = document.createElement("button");
     btn.className = "abil-btn" + (armed ? " armed" : "") + (boost ? " boost" : "");
-    btn.textContent = c.active.name; // armed: the box just turns yellow
+    btn.textContent = c.active.id === "bombard" && M.player.buffs.bombard === "ready" ? "FIRE!" : c.active.name; // armed: the box just turns yellow
     btn.title = c.active.text;
     btn.addEventListener("click", (e) => { e.stopPropagation(); onAbilityClick(c); });
     // sits beside the creature (on the side away from the net), on a layer above every creature
@@ -1886,7 +1901,7 @@ function onAbilityClick(c) {
     return;
   }
   if (!Rules.abilityReady(M.player, pos, ctx)) return;
-  if (ARMABLE.includes(c.active.id)) {
+  if (ARMABLE.includes(c.active.id) || (c.active.id === "bombard" && M.player.buffs.bombard === "ready")) {
     M.armed = { c, id: c.active.id };
   } else {
     Rules.useAbility(M.player, pos);
@@ -2711,7 +2726,7 @@ async function matchLoop(token) {
   }
 }
 
-const FX_OF = { blazeSet: "fire", tripleLantern: "lantern", updraftSet: "fire", shardStorm: "shadow", fireball: "fire", shadowStrike: "shadow", tidalSet: "tidal", sneakySeed: "seed", venomSpike: "toxic", lanternSet: "lantern", eruption: "fire", magmaSpit: "fire", joltSet: "volt", thunderSet: "volt", frostfireSet: "fire", undertowSet: "tidal" };
+const FX_OF = { blazeSet: "fire", tripleLantern: "lantern", updraftSet: "fire", shardStorm: "shadow", bombard: "fire", fireball: "fire", shadowStrike: "shadow", tidalSet: "tidal", sneakySeed: "seed", venomSpike: "toxic", lanternSet: "lantern", eruption: "fire", magmaSpit: "fire", joltSet: "volt", thunderSet: "volt", frostfireSet: "fire", undertowSet: "tidal" };
 
 // Plays one rally. Returns { winner, reason }.
 async function playRally() {
@@ -2919,7 +2934,12 @@ async function playRally() {
       // CPU fires Combo Star at the start of a possession
       if (side === "cpu" && !M.online && Rules.ultReady(T) && Rules.ANYTIME_ULTS.includes(T.ult) && T.ult !== "fortress" && Math.random() < 0.7) { Rules.useUlt(T); ultFx("cpu", T.ult); }
       const rc = T.at[incoming.pos];
+      const wasCharging = T.buffs.bombard === "charging";
       const r = Rules.receive(T, incoming.pos, incoming.power, incoming.kind, incoming.aim, incoming.attacker || null, !!(pk && pk.noReach));
+      if (wasCharging && T.buffs.bombard === "ready" && !r.error) { // Turtillery's Bombard is good to go
+        const tp = Rules.POSITIONS.find((q) => T.at[q].active.id === "bombard");
+        if (tp != null) { pop(side, tp, "Fully charged!", "big"); Sound.play("ability"); updateStatus(); }
+      }
       T.buffs.allBack = false;
       // a spike is still in the air: it either meets the receiver or smashes into the floor
       if (incoming.flight) await landSpike(side, incoming.pos, incoming.flight, r.error);
@@ -3174,6 +3194,8 @@ async function playRally() {
           await wait(450);
         }
       }
+      const bmb = AI.bombardCharge(T, M.smart); // Turtillery starts charging his Bombard
+      if (bmb != null) { Rules.useAbility(T, bmb); abilityFx(side, T, bmb); await wait(450); }
       action = AI.decide(T, O, holder, touch, isSet, q, levelFor(side), M.smart);
       if (action.type === "spike") action.timing = AI.timing(M.timingSkill);
       // a clumsy coach (story battle option: clumsy) fumbles: the pass or set flops straight over, or the spike is mistimed
@@ -3203,7 +3225,7 @@ async function playRally() {
     }
     if (action.special) {
       Rules.useAbility(T, holder);
-      Sound.play({ fireball: "fire", eruption: "fire", magmaSpit: "fire", tidalSet: "water", venomSpike: "poison", lanternSet: "spook", tripleLantern: "spook", hornWall: "shield", blitzKick: "whoosh", haymaker: "block", updraftSet: "fire", crystalLash: "whoosh", shardStorm: "whoosh", tubeBounce: "whoosh", lanceCharge: "whoosh" }[action.special] || "ability");
+      Sound.play({ fireball: "fire", eruption: "fire", magmaSpit: "fire", tidalSet: "water", venomSpike: "poison", lanternSet: "spook", tripleLantern: "spook", hornWall: "shield", blitzKick: "whoosh", haymaker: "block", updraftSet: "fire", crystalLash: "whoosh", shardStorm: "whoosh", tubeBounce: "whoosh", lanceCharge: "whoosh", bombard: "block" }[action.special] || "ability");
       abilityFx(side, T, holder);
       setBallFx([...M.fx, FX_OF[action.special]]);
       if (action.special !== "sneakySeed") swing(side, 1, holder);

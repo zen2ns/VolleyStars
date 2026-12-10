@@ -350,6 +350,17 @@ const CREATURES = [
     active: { id: "risingVoltage", name: "Rising Voltage", text: "Charges your court for the rally: your spikes can Shock whoever digs them, and your blockers Shock any spiker they stop." },
   },
   {
+    id: "turtillery", name: "Turtillery", looks: ["assets/creatures/turtillery.png"],
+    recolors: [{ id: "bronze", name: "Bronze Battery", img: "assets/creatures/recolors/turtillery_bronze.png" }, { id: "arctic", name: "Arctic Artillery", img: "assets/creatures/recolors/turtillery_arctic.png" }, { id: "stealth", name: "Stealth Ops", img: "assets/creatures/recolors/turtillery_stealth.png" }],
+    faces: "right", size: 1.3, holdAt: 0.78, holdX: 0.25, // the ball sits in the cannon's mouth
+    classes: ["spiker"],
+    rank: "A",
+    tags: ["water"],
+    str: 93, ctrl: 70, def: 66, per: 58,
+    passive: { id: "heavyShell", name: "Heavy Shell", text: "The shell takes the hit: blocks against his spikes are much weaker." },
+    active: { id: "bombard", name: "Bombard", text: "Starts charging the cannon. Once the ball comes back to your side in the same rally, he can FIRE: a huge spike that can't be blocked. If the rally ends first, the charge is lost." },
+  },
+  {
     id: "divot", name: "Divot", looks: ["assets/creatures/divot.png"],
     recolors: [{ id: "brass", name: "Brass Bell", img: "assets/creatures/recolors/divot_brass.png" }, { id: "abyss", name: "Abyss Walker", img: "assets/creatures/recolors/divot_abyss.png" }, { id: "reef", name: "Reef Diver", img: "assets/creatures/recolors/divot_reef.png" }], faces: "right", // drawn facing right
     classes: ["receiver"],

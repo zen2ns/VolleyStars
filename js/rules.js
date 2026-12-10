@@ -18,7 +18,9 @@ const CONFIG = {
 
   classBonus: 1.15,         // doing your class's job
   classPenalty: 0.82,       // receiving / setting without that class
-  backdraft: 0.9,           // Cindroar's Backdraft hit: between a setter's spike (0.82) and a full spike
+  backdraft: 0.9,
+  heavyShell: 0.6,          // Turtillery: blocks against him are this much weaker
+  bombard: 1.5,             // Turtillery's charged Bombard shot: this much stronger, and unblockable           // Cindroar's Backdraft hit: between a setter's spike (0.82) and a full spike
   backRowSpikeMult: 0.75,   // spiking from the back row is weaker (but harder to block)
   backRowSetAdjust: -6,     // setting from the back row is a bit worse
   windedMult: 0.8,          // a spiker who spiked recently hits weaker
@@ -284,8 +286,10 @@ Rules.endRally = (team) => {
 // When an active can be pressed. ctx = { holderPos, touch, canSpike, serve }
 Rules.abilityReady = (team, pos, ctx) => {
   const c = team.at[pos];
-  if (c.cooldown > 0 || c.shock > 0) return false;
   const holding = ctx.holderPos === pos && !ctx.serve;
+  // Turtillery's Bombard: charge it any time in a rally; once the ball has come back to your side, fire it
+  if (c.active.id === "bombard" && team.buffs.bombard) return team.buffs.bombard === "ready" && c.shock <= 0 && holding && !!ctx.canSpike;
+  if (c.cooldown > 0 || c.shock > 0) return false;
   switch (c.active.id) {
     case "fireball":
     case "eruption":
@@ -299,6 +303,7 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "shardStorm":
     case "tubeBounce":
     case "shadowStrike": return holding && ctx.canSpike;
+    case "bombard":      return !ctx.serve; // start charging
     case "lanternSet":
     case "tripleLantern":
     case "joltSet":
@@ -416,6 +421,11 @@ Rules.airHoseTarget = (team) => {
 Rules.airHose = (c) => { c.winded = 0; c.burn = 0; c.poison = 0; c.chill = 0; c.shock = 0; };
 Rules.useAbility = (team, pos, target = null) => {
   const c = team.at[pos];
+  if (c.active.id === "bombard") { // Turtillery: the first use charges (and starts the cooldown), the second fires
+    if (team.buffs.bombard === "ready") { team.buffs.bombard = null; team.bombardFired = true; return; }
+    team.bombardFired = false;
+    team.buffs.bombard = "charging";
+  }
   c.cooldown = Rules.cooldownFor(team, c);
   if (Rules.PERSONAL_BUFFS.includes(c.active.id)) c.buffOn = true;
   else if (Rules.BUFF_ABILITIES.includes(c.active.id)) { team.buffs[c.active.id] = true; (team.buffBy = team.buffBy || {})[c.active.id] = pos; }
@@ -497,6 +507,7 @@ function receiveBall(team, pos, power, kind, aimMult, miss = false) {
     c.buffOn = false;
     return { quality: 92, ability: "Bubble Pass!", passives };
   }
+  if (team.buffs.bombard === "charging") team.buffs.bombard = "ready"; // Turtillery: the ball came back to his side
   if (!miss && kind === "tip" && c.passive.id === "anchored") return { quality: 80, ability: "Anchored!", passives }; // Divot never lets a tip drop
   const r = receiveSkill(team, pos, kind);
   if (kind === "spike") c.read = Math.min(3, c.read + 1); // reads the next one better
@@ -657,6 +668,7 @@ Rules.spikeBasePower = (atk, fromPos, inQ, combo, special) => {
   if (special === "crystalLash") power *= CONFIG.crystalLash.power;
   if (special === "shardStorm") power *= CONFIG.shardStorm;
   if (special === "lanceCharge") power *= CONFIG.lanceCharge;
+  if (special === "bombard") power *= CONFIG.bombard;
   if (special === "tubeBounce") power *= CONFIG.tubeBounce.power;
   if (special === "haymaker") power *= CONFIG.haymaker.power; // Skippet: a little stronger, and harder to dig (CONFIG.blitzDig)
   if (atk.buffs.slipBoost) power *= 1.25; // Aquivern's Slipstream
@@ -728,6 +740,7 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power, geo = null) => {
     if (def.buffs.thornWall) chance *= CONFIG.thornWall.block; // Bramblet's vines back up whoever blocks
     if (spiker.passive.id === "menacing") chance *= 0.65;
     if (spiker.passive.id === "longNeck") chance *= CONFIG.longNeck;
+    if (spiker.passive.id === "heavyShell") chance *= CONFIG.heavyShell; // Turtillery: the shell takes the hit
     if (!Rules.isFront(fromPos)) chance *= geo && geo.grid ? CONFIG.gridBlock.backRow : 0.8; // a back-row attack comes in deeper and higher
     chance *= Rules.rgMul(def, b, "block", { pos: bp, foe: spiker }) * Rules.rgMul(atk, spiker, "blockVs", { pos: fromPos });
     if (b.shock > 0) chance *= 0.5; // Shocked: can't get the hands up in time
@@ -808,13 +821,14 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0, ge
   if (special === "blitzKick") { a.aimMult *= CONFIG.blitzDig; passives.push("Blitz Kick!"); }
   if (c.passive.id === "razorEdge") a.aimMult *= CONFIG.razorEdge;
   if (special === "shardStorm") passives.push("Shard Storm!");
+  if (special === "bombard") passives.push("BOMBARD!");
   if (special === "tubeBounce") { a.aimMult *= CONFIG.tubeBounce.dig; passives.push("Tube Bounce!"); }
   // a PERFECT on the timing bar never goes out
   if (geo ? geo.out : timing !== "perfect" && Rules.random() < Rules.spikeOutChance(atk, fromPos, inQ, a.risk, timing) * (atk.nuke ? 0.5 : 1)) {
     return { out: true, power, aimMult: a.aimMult, passives };
   }
   const spooked = !!atk.buffs.spooked;
-  if (special !== "shadowStrike" && special !== "shardStorm") { // these can't be blocked
+  if (special !== "shadowStrike" && special !== "shardStorm" && special !== "bombard") { // these can't be blocked
     atk._timing = timing;
     const blocks = Rules.blockChances(atk, fromPos, def, targetPos, power, geo);
     atk._timing = null;
@@ -851,7 +865,7 @@ Rules.killChance = (atk, fromPos, inQ, def, targetPos, combo, special) => {
   if (special === "tubeBounce") a.aimMult *= CONFIG.tubeBounce.dig;
   a.aimMult *= Rules.rgMul(atk, atk.at[fromPos], "pierce", { pos: fromPos });
   const out = Rules.spikeOutChance(atk, fromPos, inQ, a.risk, "good");
-  const blocks = special === "shadowStrike" || special === "shardStorm" ? [] : Rules.blockChances(atk, fromPos, def, targetPos, power);
+  const blocks = special === "shadowStrike" || special === "shardStorm" || special === "bombard" ? [] : Rules.blockChances(atk, fromPos, def, targetPos, power);
   if (special === "haymaker") blocks.forEach((b) => { b.chance = Math.min(0.95, b.chance * CONFIG.haymaker.block); });
   if (special === "crystalLash") blocks.forEach((b) => { b.chance *= CONFIG.crystalLash.block; });
   const notBlocked = blocks.reduce((s, b) => s * (1 - b.chance), 1);
@@ -1212,6 +1226,12 @@ AI.preRally = (team, receivingServe, smart) => {
   return used;
 };
 
+// Should the CPU start charging Turtillery's Bombard now? Returns his position or null.
+AI.bombardCharge = (team, smart) => {
+  const p = Rules.POSITIONS.find((q) => team.at[q].active.id === "bombard" && !team.at[q].recovering);
+  if (p == null || !Rules.abilityReady(team, p, { holderPos: null }) || Math.random() > smart * 0.6) return null;
+  return p;
+};
 // What does the CPU creature holding the ball do?
 // Returns { type: "bump" | "set" | "spike" | "sneaky" | "free", target, special, timing }
 AI.decide = (team, opp, holder, touch, inIsSet, inQ, combo, smart) => {
@@ -1226,7 +1246,7 @@ AI.decide = (team, opp, holder, touch, inIsSet, inQ, combo, smart) => {
   if (touch === 3 || ctx.canSpike) {
     if (ctx.canSpike) {
       let special = null;
-      if (Rules.abilityReady(team, holder, ctx) && Math.random() < smart * 0.8) special = c.active.id;
+      if (Rules.abilityReady(team, holder, ctx) && (team.buffs.bombard === "ready" || (c.active.id !== "bombard" && Math.random() < smart * 0.8))) special = c.active.id;
       return { type: "spike", target: AI.spikeTarget(team, holder, inQ, opp, smart, combo, special), special, timing: AI.timing(smart) };
     }
     return { type: "free", target: AI.easyTarget(opp, smart, 40) };
@@ -1281,7 +1301,7 @@ AI.decide = (team, opp, holder, touch, inIsSet, inQ, combo, smart) => {
       const m = team.at[p];
       // a block already waiting in that row (it went up while we were passing) makes that hitter a bad set
       const blk = Rules.blockersOf(opp).reduce((a, b) => a + (Rules.lane(opp.side, b) === Rules.lane(team.side, p) ? 30 : Math.abs(Rules.lane(opp.side, b) - Rules.lane(team.side, p)) === 1 ? 6 : 0), 0);
-      const sc = m.str + m.ctrl * 0.5 + (Rules.isFront(p) ? 12 : 0) - (m.winded > 0 ? 25 : 0)
+      const sc = m.str + m.ctrl * 0.5 + (Rules.isFront(p) ? 12 : 0) - (m.winded > 0 ? 25 : 0) + (m.active.id === "bombard" && team.buffs.bombard === "ready" ? 60 : 0)
         - Rules.dist(team.side, holder, p) * 5 - blk + AI.rand(-4, 4);
       if (sc > bestScore) { bestScore = sc; best = p; }
     });
@@ -1304,7 +1324,7 @@ AI.evalAim = (atk, fromPos, inQ, def, aim, kind, combo, special) => {
   pts.forEach((pt) => {
     if (!Rules.landsIn(def.side, pt)) { out++; return; }
     let pb = 0;
-    if (kind !== "tip" && special !== "shadowStrike" && special !== "shardStorm") {
+    if (kind !== "tip" && special !== "shadowStrike" && special !== "shardStorm" && special !== "bombard") {
       const g = Rules.geoSpike(atk.side, fromPos, def.side, pt);
       pb = 1 - Rules.blockChances(atk, fromPos, def, g.cross, power, g).reduce((m, b) => m * (1 - b.chance), 1);
     }
