@@ -749,8 +749,8 @@ function updateStatus() {
       el.classList.toggle("hornwall", c.active.id === "hornWall" && mine);
       el.classList.toggle("roots", c.active.id === "thornWall" && mine);
       el.classList.toggle("stampede", !!T.buffs.stampede);
-      el.classList.toggle("bombard-charge", c.active.id === "bombard" && T.buffs.bombard === "charging"); // Turtillery charging
-      el.classList.toggle("bombard-ready", c.active.id === "bombard" && T.buffs.bombard === "ready");
+      el.classList.toggle("bombard-charge", c.bombard === "charging"); // Turtillery charging
+      el.classList.toggle("bombard-ready", c.bombard === "ready");
       el.classList.toggle("poisoned", c.poison > 0);
       // statuses show on the Star itself: a tint plus their own particles (see statusFxTick)
       el.classList.toggle("st-burn", c.burn > 0);
@@ -1442,8 +1442,7 @@ function abilityFx(side, team, pos) {
       break;
     }
     case "bombard": { // Turtillery: charging up, or letting it rip
-      const T = teamOf(side);
-      if (T.buffs.bombard === "charging") { ripple(h.x, h.y, "#ff5030", 12); streaks(h.x, h.y, "#ff8040", 6, 4); pop(side, pos, "Charging...", "ability"); Sound.play("ability"); }
+      if (c.bombard === "charging") { ripple(h.x, h.y, "#ff5030", 12); streaks(h.x, h.y, "#ff8040", 6, 4); pop(side, pos, "Charging...", "ability"); Sound.play("ability"); }
       else { playSprite("boom_fire", h.x, h.y, { scale: fxScale() + 1 }); streaks(h.x, h.y, "#ff3020", 14, 8); courtShake("s"); }
       updateStatus();
       break;
@@ -1867,7 +1866,7 @@ function renderAbilityButtons() {
     if (!armed && !boost && !Rules.abilityReady(M.player, pos, ctx)) return;
     const btn = document.createElement("button");
     btn.className = "abil-btn" + (armed ? " armed" : "") + (boost ? " boost" : "");
-    btn.textContent = c.active.id === "bombard" && M.player.buffs.bombard === "ready" ? "FIRE!" : c.active.name; // armed: the box just turns yellow
+    btn.textContent = c.bombard === "ready" ? "FIRE!" : c.active.name; // armed: the box just turns yellow
     btn.title = c.active.text;
     btn.addEventListener("click", (e) => { e.stopPropagation(); onAbilityClick(c); });
     // sits beside the creature (on the side away from the net), on a layer above every creature
@@ -1901,7 +1900,7 @@ function onAbilityClick(c) {
     return;
   }
   if (!Rules.abilityReady(M.player, pos, ctx)) return;
-  if (ARMABLE.includes(c.active.id) || (c.active.id === "bombard" && M.player.buffs.bombard === "ready")) {
+  if (ARMABLE.includes(c.active.id) || c.bombard === "ready") {
     M.armed = { c, id: c.active.id };
   } else {
     Rules.useAbility(M.player, pos);
@@ -2756,7 +2755,9 @@ async function playRally() {
   if (sHit) sHit.style.left = parseFloat(sHit.style.left) + hitShift + "%";
   setHolder(offSide, 1);
   setStep(offSide, 0, "serve");
-  await flyBall({ x: XS[offSide].serve, y: LANE_Y[lane] - HEAD, gy: LANE_Y[lane] }, 650, 8);
+  // Stars with a set hold spot (Turtillery: the cannon's mouth) keep the ball there to serve; the rest hold it overhead
+  const holdSpot = server.holdX ? { x: XS[offSide].serve + server._holdDx * (offSide === "player" ? 1 : -1), y: LANE_Y[lane] - server._headH - 2.5, gy: LANE_Y[lane] } : null;
+  await flyBall(holdSpot || { x: XS[offSide].serve, y: LANE_Y[lane] - HEAD, gy: LANE_Y[lane] }, 650, 8);
 
   let target, serveType, timing = "ok", aimPt = null, serveLean = null;
   if (M.aim && defSide === "player") {
@@ -2795,7 +2796,8 @@ async function playRally() {
   const allowed = Rules.serveTargets(serveType);
   if (!M.aim && !allowed.includes(target)) target = allowed.reduce((b, p) => (Rules.dist(defSide, p, target) < Rules.dist(defSide, b, target) ? p : b), allowed[0]);
   // toss and hit
-  await flyBall({ x: XS[offSide].serve, y: LANE_Y[lane] - HEAD - 14, gy: LANE_Y[lane] }, 350, 0);
+  if (holdSpot) await wait(200); // fired straight out of the cannon, no toss
+  else await flyBall({ x: XS[offSide].serve, y: LANE_Y[lane] - HEAD - 14, gy: LANE_Y[lane] }, 350, 0);
   anim(server, "jump");
   if (serveType === "hard") pop(offSide, 1, CONFIG.timing[timing].label, timing === "perfect" ? "big" : timing === "poor" || timing === "miss" ? "bad" : "good");
   else pop(offSide, 1, "Float serve", "passive");
@@ -2934,11 +2936,11 @@ async function playRally() {
       // CPU fires Combo Star at the start of a possession
       if (side === "cpu" && !M.online && Rules.ultReady(T) && Rules.ANYTIME_ULTS.includes(T.ult) && T.ult !== "fortress" && Math.random() < 0.7) { Rules.useUlt(T); ultFx("cpu", T.ult); }
       const rc = T.at[incoming.pos];
-      const wasCharging = T.buffs.bombard === "charging";
+      const charging = Rules.POSITIONS.filter((q) => T.at[q].bombard === "charging");
       const r = Rules.receive(T, incoming.pos, incoming.power, incoming.kind, incoming.aim, incoming.attacker || null, !!(pk && pk.noReach));
-      if (wasCharging && T.buffs.bombard === "ready" && !r.error) { // Turtillery's Bombard is good to go
-        const tp = Rules.POSITIONS.find((q) => T.at[q].active.id === "bombard");
-        if (tp != null) { pop(side, tp, "Fully charged!", "big"); Sound.play("ability"); updateStatus(); }
+      if (charging.length && !r.error) { // each Turtillery that was charging is good to go
+        charging.forEach((tp) => pop(side, tp, "Fully charged!", "big"));
+        Sound.play("ability"); updateStatus();
       }
       T.buffs.allBack = false;
       // a spike is still in the air: it either meets the receiver or smashes into the floor

@@ -265,6 +265,7 @@ Rules.endRally = (team) => {
   team.swaps = [];
   Rules.POSITIONS.forEach((p) => {
     const c = team.at[p];
+    c.bombard = null; // Turtillery's charge is lost when the rally ends
     if (c.cooldown > 0 && !(c.shock > 0)) c.cooldown--; // Shocked: the ability doesn't recharge
     if (c.winded > 0) c.winded--;
     if (c.read > 0) c.read--;
@@ -288,7 +289,7 @@ Rules.abilityReady = (team, pos, ctx) => {
   const c = team.at[pos];
   const holding = ctx.holderPos === pos && !ctx.serve;
   // Turtillery's Bombard: charge it any time in a rally; once the ball has come back to your side, fire it
-  if (c.active.id === "bombard" && team.buffs.bombard) return team.buffs.bombard === "ready" && c.shock <= 0 && holding && !!ctx.canSpike;
+  if (c.active.id === "bombard" && c.bombard) return c.bombard === "ready" && c.shock <= 0 && holding && !!ctx.canSpike;
   if (c.cooldown > 0 || c.shock > 0) return false;
   switch (c.active.id) {
     case "fireball":
@@ -422,9 +423,8 @@ Rules.airHose = (c) => { c.winded = 0; c.burn = 0; c.poison = 0; c.chill = 0; c.
 Rules.useAbility = (team, pos, target = null) => {
   const c = team.at[pos];
   if (c.active.id === "bombard") { // Turtillery: the first use charges (and starts the cooldown), the second fires
-    if (team.buffs.bombard === "ready") { team.buffs.bombard = null; team.bombardFired = true; return; }
-    team.bombardFired = false;
-    team.buffs.bombard = "charging";
+    if (c.bombard === "ready") { c.bombard = null; return; } // each Turtillery keeps his own charge
+    c.bombard = "charging";
   }
   c.cooldown = Rules.cooldownFor(team, c);
   if (Rules.PERSONAL_BUFFS.includes(c.active.id)) c.buffOn = true;
@@ -507,7 +507,7 @@ function receiveBall(team, pos, power, kind, aimMult, miss = false) {
     c.buffOn = false;
     return { quality: 92, ability: "Bubble Pass!", passives };
   }
-  if (team.buffs.bombard === "charging") team.buffs.bombard = "ready"; // Turtillery: the ball came back to his side
+  Rules.POSITIONS.forEach((p) => { if (team.at[p].bombard === "charging") team.at[p].bombard = "ready"; }); // Turtillery: the ball came back to his side
   if (!miss && kind === "tip" && c.passive.id === "anchored") return { quality: 80, ability: "Anchored!", passives }; // Divot never lets a tip drop
   const r = receiveSkill(team, pos, kind);
   if (kind === "spike") c.read = Math.min(3, c.read + 1); // reads the next one better
@@ -1228,8 +1228,8 @@ AI.preRally = (team, receivingServe, smart) => {
 
 // Should the CPU start charging Turtillery's Bombard now? Returns his position or null.
 AI.bombardCharge = (team, smart) => {
-  const p = Rules.POSITIONS.find((q) => team.at[q].active.id === "bombard" && !team.at[q].recovering);
-  if (p == null || !Rules.abilityReady(team, p, { holderPos: null }) || Math.random() > smart * 0.6) return null;
+  const p = Rules.POSITIONS.find((q) => team.at[q].active.id === "bombard" && !team.at[q].bombard && Rules.abilityReady(team, q, { holderPos: null }));
+  if (p == null || Math.random() > smart * 0.6) return null;
   return p;
 };
 // What does the CPU creature holding the ball do?
@@ -1246,7 +1246,7 @@ AI.decide = (team, opp, holder, touch, inIsSet, inQ, combo, smart) => {
   if (touch === 3 || ctx.canSpike) {
     if (ctx.canSpike) {
       let special = null;
-      if (Rules.abilityReady(team, holder, ctx) && (team.buffs.bombard === "ready" || (c.active.id !== "bombard" && Math.random() < smart * 0.8))) special = c.active.id;
+      if (Rules.abilityReady(team, holder, ctx) && (c.bombard === "ready" || (c.active.id !== "bombard" && Math.random() < smart * 0.8))) special = c.active.id;
       return { type: "spike", target: AI.spikeTarget(team, holder, inQ, opp, smart, combo, special), special, timing: AI.timing(smart) };
     }
     return { type: "free", target: AI.easyTarget(opp, smart, 40) };
@@ -1301,7 +1301,7 @@ AI.decide = (team, opp, holder, touch, inIsSet, inQ, combo, smart) => {
       const m = team.at[p];
       // a block already waiting in that row (it went up while we were passing) makes that hitter a bad set
       const blk = Rules.blockersOf(opp).reduce((a, b) => a + (Rules.lane(opp.side, b) === Rules.lane(team.side, p) ? 30 : Math.abs(Rules.lane(opp.side, b) - Rules.lane(team.side, p)) === 1 ? 6 : 0), 0);
-      const sc = m.str + m.ctrl * 0.5 + (Rules.isFront(p) ? 12 : 0) - (m.winded > 0 ? 25 : 0) + (m.active.id === "bombard" && team.buffs.bombard === "ready" ? 60 : 0)
+      const sc = m.str + m.ctrl * 0.5 + (Rules.isFront(p) ? 12 : 0) - (m.winded > 0 ? 25 : 0) + (m.bombard === "ready" ? 60 : 0)
         - Rules.dist(team.side, holder, p) * 5 - blk + AI.rand(-4, 4);
       if (sc > bestScore) { bestScore = sc; best = p; }
     });
