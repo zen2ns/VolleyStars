@@ -43,6 +43,12 @@ const CONFIG = {
   lanceCharge: 1.12,        // Squirk's Lance Charge: power (and nobody can cover it)
   risingVoltage: 0.5,       // Zappelope: chance your spike Shocks whoever digs it (blocks always Shock the spiker)
   littleSpark: 1.2,         // Finnip: power when he attacks on the 2nd touch
+  gridBlock: {              // grid play (offline): blocks vs timing and back-row attacks
+    mult: 0.55,             // an ordinary correct block (raw ~0.6) stops ~33% of ok swings
+    strongFrom: 0.6, strongSlope: 0.75, strongSpan: 0.35, strongKeep: 0.8, // stronger than that: blocks more, and good timing helps less
+    timing: { perfect: 0.3, good: 0.6, ok: 1, poor: 1.2, miss: 1.4 },
+    backRow: 0.5,
+  },
   quickHooves: { r0: 5, rmax: 10, cover: 0.12 }, // Zappelope: extra range diving for balls (aimed play) / cover chance (classic)
   wind: { hardCombo: 2, hardPower: 85, bigCombo: 4, bigPower: 110 }, // what counts as a tiring spike
 
@@ -695,7 +701,7 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power, geo = null) => {
       const dy = Math.abs(geo.crossY - by);
       weight = dy <= GEO.blockFull ? 1 : Math.max(0, 1 - (dy - GEO.blockFull) / GEO.blockFade);
       if (wall) weight = 1; else if (leap) weight = Math.max(weight, CONFIG.leapRow); else if (rgN) weight = Math.max(weight, Math.min(0.8, rgN));
-      weight *= geo.grid ? GEO.gridBlockMult : GEO.blockMult;
+      if (!geo.grid) weight *= GEO.blockMult; // (grid play scales the chance itself, below)
     } else weight = gap === 0 || wall ? 1 : leap ? CONFIG.leapRow : gap === 1 ? Math.min(0.8, CONFIG.blockNeighborRow + rgN) : 0;
     if (!weight) return;
     // blocking: Defense matters most, then Perception (reading the hitter), a little Strength
@@ -709,7 +715,7 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power, geo = null) => {
     if (def.buffs.thornWall) chance *= CONFIG.thornWall.block; // Bramblet's vines back up whoever blocks
     if (spiker.passive.id === "menacing") chance *= 0.65;
     if (spiker.passive.id === "longNeck") chance *= CONFIG.longNeck;
-    if (!Rules.isFront(fromPos)) chance *= 0.8;
+    if (!Rules.isFront(fromPos)) chance *= geo && geo.grid ? CONFIG.gridBlock.backRow : 0.8; // a back-row attack comes in deeper and higher
     chance *= Rules.rgMul(def, b, "block", { pos: bp, foe: spiker }) * Rules.rgMul(atk, spiker, "blockVs", { pos: fromPos });
     if (b.shock > 0) chance *= 0.5; // Shocked: can't get the hands up in time
     chance *= (geo ? geo.front : Rules.isFront(targetPos)) ? 1.1 : 0.9;
@@ -718,6 +724,15 @@ Rules.blockChances = (atk, fromPos, def, targetPos, power, geo = null) => {
     if (atk.nuke) chance *= 0.5;
     if (atk.buffs.undertow) chance *= 0.5; // Lochlo's Undertow Set
     if (atk.buffs.hypnoticWings) chance *= CONFIG.hypnoticWings; // Papillon: blockers mesmerized
+    // grid play: a well-timed swing hits through the block... unless it's a monster block (those still mostly hold)
+    if (geo && geo.grid) {
+      const G = CONFIG.gridBlock, raw = chance;
+      // an ordinary block stops about a third of ok swings; a monster block (Fortress, buffed walls) a lot more
+      const base = raw <= G.strongFrom ? raw * G.mult : G.strongFrom * G.mult + (raw - G.strongFrom) * G.strongSlope;
+      const strong = Rules.clamp((raw - G.strongFrom) / G.strongSpan, 0, 1);
+      const tm = G.timing[atk._timing || "ok"] ?? 1;
+      chance = base * (tm < 1 ? tm + (1 - tm) * strong * G.strongKeep : tm);
+    }
     out.push({ pos: bp, chance: Math.min(fortress ? 0.9 : CONFIG.blockCap, chance * weight), leap });
   });
   return out;
@@ -787,7 +802,9 @@ Rules.spike = (atk, fromPos, inQ, def, targetPos, timing, special, combo = 0, ge
   }
   const spooked = !!atk.buffs.spooked;
   if (special !== "shadowStrike" && special !== "shardStorm") { // these can't be blocked
+    atk._timing = timing;
     const blocks = Rules.blockChances(atk, fromPos, def, targetPos, power, geo);
+    atk._timing = null;
     if (special === "haymaker") blocks.forEach((b) => { b.chance = Math.min(0.95, b.chance * CONFIG.haymaker.block); });
     if (special === "crystalLash") { blocks.forEach((b) => { b.chance *= CONFIG.crystalLash.block; }); passives.push("Crystal Lash!"); }
     atk.buffs.spooked = false;
@@ -864,7 +881,7 @@ const GEO = {
   tipReach: 12,              // a tip floats: everyone gets this much more range for it
   spikeDig: 0.81,            // spikes are hard to dig wherever they land
   blockMult: 0.75,           // aimed play: blocks a bit less sure (you can aim around them)
-  gridBlockMult: 0.85,       // grid play
+  gridBlockMult: 1,          // (grid play: see CONFIG.gridBlock)
   groupShift: 13,            // grid play: how far (y %) extra blockers slide toward the hitter
 };
 Rules.GEO = GEO;
