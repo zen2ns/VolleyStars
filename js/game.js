@@ -750,6 +750,7 @@ function updateStatus() {
       el.classList.toggle("roots", c.active.id === "thornWall" && mine);
       el.classList.toggle("stampede", !!T.buffs.stampede);
       el.classList.toggle("benighted", !!T.buffs.nightfall); // Batrix's Nightfall
+      $(side === "player" ? "nightL" : "nightR").classList.toggle("on", !!T.buffs.nightfall);
       el.classList.toggle("bombard-charge", c.bombard === "charging"); // Turtillery charging
       el.classList.toggle("bombard-ready", c.bombard === "ready");
       el.classList.toggle("poisoned", c.poison > 0);
