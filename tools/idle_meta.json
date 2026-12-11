@@ -242,6 +242,15 @@
 "sheet": "assets/anim/creatures/moofle_female.png?v=951bdc58",
 "w": 102
 },
+"assets/creatures/nibbat.png": {
+"cols": 12,
+"h": 48,
+"ms": 33.333,
+"n": 72,
+"pad": 7.25,
+"sheet": "assets/anim/creatures/nibbat.png?v=655535df",
+"w": 46
+},
 "assets/creatures/obsiblade.png": {
 "cols": 12,
 "h": 109,
@@ -1006,6 +1015,33 @@
 "pad": 15.333333333333334,
 "sheet": "assets/anim/creatures/recolors/moofle_moonmoo.png?v=77826e05",
 "w": 102
+},
+"assets/creatures/recolors/nibbat_bloodmoon.png": {
+"cols": 12,
+"h": 48,
+"ms": 33.333,
+"n": 72,
+"pad": 7.25,
+"sheet": "assets/anim/creatures/recolors/nibbat_bloodmoon.png?v=c1fbf578",
+"w": 46
+},
+"assets/creatures/recolors/nibbat_fruit.png": {
+"cols": 12,
+"h": 48,
+"ms": 33.333,
+"n": 72,
+"pad": 7.25,
+"sheet": "assets/anim/creatures/recolors/nibbat_fruit.png?v=e92ee576",
+"w": 46
+},
+"assets/creatures/recolors/nibbat_moonlit.png": {
+"cols": 12,
+"h": 48,
+"ms": 33.333,
+"n": 72,
+"pad": 7.25,
+"sheet": "assets/anim/creatures/recolors/nibbat_moonlit.png?v=99845337",
+"w": 46
 },
 "assets/creatures/recolors/obsiblade_molten.png": {
 "cols": 12,

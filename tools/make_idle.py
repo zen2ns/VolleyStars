@@ -75,6 +75,7 @@ RIGS = {
     "glacirus":    dict(kind="breathe", A=0.025, S=0.012, glow="bolt"),  # ice patches pulse
     "squirk":      dict(kind="breathe", A=0.03, S=0.02),
     "vampyrix":    dict(kind="float", A=0.035, S=0.012, glow="vampink"),  # hovering; the pink markings pulse
+    "nibbat":      dict(kind="float", A=0.045, S=0.015),  # a little bat bobbing in the air
     "batrix":      dict(kind="float", A=0.04, S=0.012),  # hovering on his wings
     "turtillery":  dict(kind="breathe", A=0.02, S=0.012, glow="cannonred"),  # heavy, slow breathing; the cannon's lamps glow
     "divot":       dict(kind="breathe", A=0.025, S=0.015, glow="visor"),  # slow diver's breathing; the porthole glass glints

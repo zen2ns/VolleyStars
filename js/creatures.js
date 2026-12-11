@@ -361,6 +361,17 @@ const CREATURES = [
     active: { id: "blackout", name: "Blackout", text: "The other half goes pitch black for the rally: their serve and spike timing gets much worse, and every pass and set they make in the dark is worse too." },
   },
   {
+    id: "nibbat", name: "Nibbat", looks: ["assets/creatures/nibbat.png"],
+    recolors: [{ id: "bloodmoon", name: "Blood Moon", img: "assets/creatures/recolors/nibbat_bloodmoon.png" }, { id: "moonlit", name: "Moonlit", img: "assets/creatures/recolors/nibbat_moonlit.png" }, { id: "fruit", name: "Fruit Bat", img: "assets/creatures/recolors/nibbat_fruit.png" }],
+    faces: "right", size: 0.8, // the baby of the family
+    classes: ["setter"],
+    rank: "D",
+    tags: ["shadow", "spooky"],
+    str: 36, ctrl: 64, def: 44, per: 56,
+    passive: { id: "dimSight", name: "Dim Sight", text: "Sees a little in the dark: bad passes hurt sets only half as much." },
+    active: { id: "twilight", name: "Twilight", text: "Dims the other team's half for the rally: their serve and spike timing gets somewhat worse." },
+  },
+  {
     id: "batrix", name: "Batrix", looks: ["assets/creatures/batrix.png"],
     recolors: [{ id: "bloodmoon", name: "Blood Moon", img: "assets/creatures/recolors/batrix_bloodmoon.png" }, { id: "moonlit", name: "Moonlit", img: "assets/creatures/recolors/batrix_moonlit.png" }, { id: "fruit", name: "Fruit Bat", img: "assets/creatures/recolors/batrix_fruit.png" }],
     faces: "right", size: 1.3,

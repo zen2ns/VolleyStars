@@ -228,6 +228,12 @@ PARTS = {
         "staff": [(147, 4, 0), (232, 8, 1)],
         "gold":  [(211, 124, 0), (227, 124, 0), (255, 165, 0)],
     },
+    "nibbat": {
+        "wings": [(72, 6, 41), (106, 7, 60)],
+        "body":  [(22, 22, 22), (33, 33, 33)],
+        "tail":  [(66, 66, 66), (97, 97, 97)],
+        "mask":  [(224, 224, 224), (238, 238, 238)],
+    },
     "vampyrix": {
         "wings":  [(72, 6, 41), (106, 7, 60)],
         "body":   [(22, 22, 22), (33, 33, 33)],
@@ -541,6 +547,15 @@ SKINS = {
         "golden": ("Golden Sage", dict(fur=H("#8a5a00", "#c48a10", "#e0aa30"), skin=H("#e0b070", "#ffd8a0"), robe=H("#c8a050", "#f6e0a0"), staff=H("#7a4a00", "#e0a020"), gold=H("#c83a10", "#e04a1a", "#ff6a3a"))),
         "shadow": ("Shadow Monk", dict(fur=H("#1e1e26", "#34343e", "#4a4a56"), skin=H("#8a7a8a", "#b0a0b0"), robe=H("#2a2034", "#4a3a5a"), staff=H("#4a107a", "#9a3ae0"), gold=H("#6a6a7a", "#8a8a9a", "#b0b0c0"))),
         "jade": ("Jade Staff", dict(fur=H("#5a3a1a", "#7a5428", "#94683a"), skin=H("#dba571", "#f6bf89"), robe=H("#3a7a5a", "#7ac49a"), staff=H("#0a6a4a", "#2ad08a"), gold=H("#8a9a3a", "#aabc4a", "#d0e070"))),
+    },
+    "nibbat": {
+        # the same three looks as Batrix, so the family matches when it grows up
+        "bloodmoon": ("Blood Moon", dict(body=H("#180406", "#26080c"), tail={"fade": H("#4a1418", "#2a080c")},
+                                         wings={"tips": H("#5a000e", "#c0101a", "#ff9a30")}, mask=H("#d8c8a8", "#f6ecd4"))),
+        "moonlit": ("Moonlit", dict(body=H("#101632", "#1a244a"), tail={"fade": H("#3a4a7a", "#1a244a")},
+                                    wings={"tips": H("#24247a", "#5a84e0", "#e8f2ff")}, mask=H("#b8c6e0", "#f0f6ff"))),
+        "fruit": ("Fruit Bat", dict(body=H("#3e2414", "#56341e"), tail={"fade": H("#8a5a32", "#4a2c16")},
+                                    wings={"tips": H("#a02a4a", "#ffa02a", "#fff6a0")}, mask=H("#e6d0a0", "#fff2cc"))),
     },
     "vampyrix": {
         # an old vampire lord: black body, wings bleeding from black to crimson at the tips, gold accents, bone mask

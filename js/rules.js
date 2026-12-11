@@ -21,6 +21,7 @@ const CONFIG = {
   backdraft: 0.9,
   nightVision: 75,          // Batrix: his sets treat any pass worse than this as this good
   nightfall: 0.55,
+  twilight: 0.78,           // Nibbat's Twilight: half of Nightfall's effect
   blackout: 15,             // Vampyrix's Blackout: passes and sets in the dark lose this much quality
   bloodsucker: 2,
   bloodsuckerMom: 2,        // Vampyrix: extra momentum per perfect set           // Vampyrix: ultimate charge drained from the other team per perfect set          // Batrix's Nightfall: the timing bar's green zone shrinks to this (CPU: timing skill x this)
@@ -312,6 +313,7 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "bombard":      return !ctx.serve; // start charging
     case "nightfall":    return !!team.opp && !team.opp.buffs.nightfall; // Batrix: any time, once a rally
     case "blackout":     return !!team.opp && !team.opp.buffs.blackout;  // Vampyrix
+    case "twilight":     return !!team.opp && !team.opp.buffs.twilight && !team.opp.buffs.nightfall; // Nibbat
     case "lanternSet":
     case "tripleLantern":
     case "joltSet":
@@ -437,6 +439,7 @@ Rules.useAbility = (team, pos, target = null) => {
   if (Rules.PERSONAL_BUFFS.includes(c.active.id)) c.buffOn = true;
   else if (Rules.BUFF_ABILITIES.includes(c.active.id)) { team.buffs[c.active.id] = true; (team.buffBy = team.buffBy || {})[c.active.id] = pos; }
   if (c.active.id === "slipstream") team.buffs.slipBoost = true; // Aquivern: the next spike rides the current too
+  if (c.active.id === "twilight" && team.opp) team.opp.buffs.twilight = true; // Nibbat: their half dims a little
   if (c.active.id === "nightfall" && team.opp) team.opp.buffs.nightfall = true; // Batrix: their half goes dark this rally
   if (c.active.id === "blackout" && team.opp) { team.opp.buffs.nightfall = true; team.opp.buffs.blackout = true; } // Vampyrix: pitch black
   if (c.active.id === "airHose") { const t = target != null && Rules.airNeed(team.at[target]) > 0 ? target : Rules.airHoseTarget(team); team.airHoseTo = t; if (t !== null) Rules.airHose(team.at[t]); } // Divot
@@ -612,6 +615,7 @@ Rules.set = (team, from, to, inQ, tidal = false, lantern = false, special = null
   if (c.passive.id === "longBody" && Rules.dist(team.side, from, to) > 1) passives.push("Long Body");
   const coils = c.passive.id === "hauntedCoils";
   const cls = Rules.has(c, "setter") ? CONFIG.classBonus : CONFIG.classPenalty;
+  if (c.passive.id === "dimSight" && inQ < CONFIG.nightVision) { inQ += (CONFIG.nightVision - inQ) / 2; passives.push("Dim Sight"); } // Nibbat: bad passes hurt half as much
   if (c.passive.id === "nightVision" && inQ < CONFIG.nightVision) { inQ = CONFIG.nightVision; passives.push("Night Vision"); } // Batrix: bad passes don't hurt his sets
   let q = (inQ * 0.4 + Rules.eff(team, c, "ctrl") * 0.6) * cls - farPenalty(team, c, from, to);
   if (coils) q += CONFIG.hauntedCoils;
@@ -1230,6 +1234,7 @@ AI.preRally = (team, receivingServe, smart) => {
     if (id === "airHose" && Math.random() < smart * 0.8) used.push(p);
     if (id === "nightfall" && Math.random() < smart * 0.5) used.push(p);
     if (id === "blackout" && Math.random() < smart * 0.55) used.push(p);
+    if (id === "twilight" && Math.random() < smart * 0.5) used.push(p);
     if (id === "sageAdvice" && team.opp && Math.random() < smart * 0.5) { // Baboom: mess up their formation
       const pair = AI.sageSwap(team.opp);
       if (pair) { Rules.useAbility(team, p); Rules.sageSwap(team.opp, pair[0], pair[1]); used.push(p); }
@@ -1438,6 +1443,8 @@ AI.blockersGrid = (def, atk, setterPos, smart, hist = []) => {
 // where a tip into a front-row tile lands: just over the net in that row
 Rules.tipSpot = (side, pos) => { const h = Rules.homeFeet(side, pos); return { x: side === "cpu" ? 55 : 45, y: h.y }; };
 // Divot's Anchored: a tip into his lane is always dug (if he isn't up blocking). Returns his position or null.
+// Batrix's Nightfall / Nibbat's Twilight: how much a darkened team's timing shrinks
+Rules.darkMult = (team) => (team.buffs.nightfall ? CONFIG.nightfall : team.buffs.twilight ? CONFIG.twilight : 1);
 Rules.anchorFor = (def, tipPos, exclude = []) => Rules.POSITIONS.find((p) => def.at[p].passive.id === "anchored" && !exclude.includes(p) && Rules.lane(def.side, p) === Rules.lane(def.side, tipPos)) ?? null;
 // Grid play: tip instead of spiking? Only into a spot nobody can reach (or nearly), mostly against big blocks.
 AI.tipGrid = (atk, def, smart) => {
