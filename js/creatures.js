@@ -314,8 +314,8 @@ const CREATURES = [
     rank: "D",
     tags: ["fire", "beast"],
     str: 58, ctrl: 52, def: 40, per: 44,
-    passive: { id: "littleSpark", name: "Little Spark", text: "Hits much harder when he attacks on the 2nd touch instead of setting." },
-    active: { id: "setterDump", name: "Setter Dump", text: "On the 2nd touch, dumps the ball over himself as a surprise attack before they can block." },
+    passive: { id: "littleSpark", name: "Little Spark", text: "Hits much harder when attacking on the 2nd touch instead of setting." },
+    active: { id: "setterDump", name: "Setter Dump", text: "On the 2nd touch, dumps the ball straight over as a surprise attack before they can block." },
   },
   {
     id: "cindroar", name: "Cindroar", looks: ["assets/creatures/cindroar.png"],
@@ -325,7 +325,7 @@ const CREATURES = [
     rank: "A",
     tags: ["fire", "beast"],
     str: 86, ctrl: 88, def: 62, per: 68,
-    passive: { id: "backdraft", name: "Backdraft", text: "Can attack his own touch: on the 2nd touch, click an opponent to spike instead of setting (90% power)." },
+    passive: { id: "backdraft", name: "Backdraft", text: "Can attack on the 2nd touch: click an opponent to spike instead of setting (90% power)." },
     active: { id: "blazeHowl", name: "Blaze Howl", text: "A roar of fire: Burns the other team's whole front row." },
   },
   {
@@ -357,7 +357,7 @@ const CREATURES = [
     rank: "S",
     tags: ["shadow", "spooky"],
     str: 82, ctrl: 100, def: 88, per: 100,
-    passive: { id: "bloodsucker", name: "Bloodsucker", text: "Every perfect set he makes drains the other team's ultimate meter." },
+    passive: { id: "bloodsucker", name: "Bloodsucker", text: "Every perfect set drains the other team's ultimate meter." },
     active: { id: "blackout", name: "Blackout", text: "The other half goes pitch black for the rally: their serve and spike timing gets much worse, and every pass and set they make in the dark is worse too." },
   },
   {
@@ -368,7 +368,7 @@ const CREATURES = [
     rank: "B",
     tags: ["shadow", "spooky"],
     str: 58, ctrl: 82, def: 56, per: 74,
-    passive: { id: "nightVision", name: "Night Vision", text: "Sees fine in the dark: bad passes don't hurt his sets (he sets them like a decent pass)." },
+    passive: { id: "nightVision", name: "Night Vision", text: "Sees fine in the dark: bad passes don't hurt sets (they're set like a decent pass)." },
     active: { id: "nightfall", name: "Nightfall", text: "Darkens the other team's half for the rally: their serve and spike timing gets much worse." },
   },
   {
@@ -379,8 +379,8 @@ const CREATURES = [
     rank: "A",
     tags: ["water"],
     str: 93, ctrl: 70, def: 66, per: 58,
-    passive: { id: "heavyShell", name: "Heavy Shell", text: "The shell takes the hit: blocks against his spikes are much weaker." },
-    active: { id: "bombard", name: "Bombard", text: "Starts charging the cannon. Once the ball comes back to your side in the same rally, he can FIRE: a huge spike that can't be blocked. If the rally ends first, the charge is lost." },
+    passive: { id: "heavyShell", name: "Heavy Shell", text: "The shell takes the hit: blocks against these spikes are much weaker." },
+    active: { id: "bombard", name: "Bombard", text: "Starts charging the cannon. Once the ball comes back to your side in the same rally, click again to FIRE: a huge spike that can't be blocked. If the rally ends first, the charge is lost." },
   },
   {
     id: "divot", name: "Divot", looks: ["assets/creatures/divot.png"],
@@ -389,7 +389,7 @@ const CREATURES = [
     rank: "C",
     tags: ["water"],
     str: 44, ctrl: 62, def: 76, per: 70,
-    passive: { id: "anchored", name: "Anchored", text: "Planted on the sea floor: any tip into his lane is always dug (unless he's up blocking)." },
+    passive: { id: "anchored", name: "Anchored", text: "Planted on the sea floor: any tip into this lane is always dug (unless blocking)." },
     active: { id: "airHose", name: "Air Hose", text: "Pumps fresh air to a teammate you pick: clears Winded and every status (Burned, Poisoned, Chilled, Shocked)." },
   },
   {
