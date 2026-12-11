@@ -3278,7 +3278,7 @@ async function playRally() {
       if (asSet && hc.passive.id === "bloodsucker") {
         setBallFx([...M.fx, "shadow"]); // Vampyrix: every set goes up wrapped in darkness
         if (p.quality >= 80) { // perfect set: drain their ultimate and swing the momentum
-          if (O.ult && O.ultCharge > 0) { O.ultCharge = Math.max(0, O.ultCharge - CONFIG.bloodsucker); updateUltHUD(); log(`${who(side, hc)} drained ${sideWord(other(side)).toLowerCase()} ultimate.`); }
+          if (O.ult && O.ultCharge > 0) { O.ultCharge = Math.max(0, O.ultCharge - CONFIG.bloodsucker); updateUltHUD(); log(`${who(side, hc)} drained ${side === "player" ? "the CPU's" : "your"} ultimate.`); }
           swing(side, CONFIG.bloodsuckerMom, holder);
           pop(side, holder, "Bloodsucker!", "passive");
         }
