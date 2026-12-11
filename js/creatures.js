@@ -357,7 +357,7 @@ const CREATURES = [
     rank: "S",
     tags: ["shadow", "spooky"],
     str: 82, ctrl: 100, def: 88, per: 100,
-    passive: { id: "bloodsucker", name: "Bloodsucker", text: "Every perfect set drains the other team's ultimate meter." },
+    passive: { id: "bloodsucker", name: "Bloodsucker", text: "Sets are wrapped in darkness. Every perfect set drains the other team's ultimate meter and swings the momentum extra." },
     active: { id: "blackout", name: "Blackout", text: "The other half goes pitch black for the rally: their serve and spike timing gets much worse, and every pass and set they make in the dark is worse too." },
   },
   {

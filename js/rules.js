@@ -22,7 +22,8 @@ const CONFIG = {
   nightVision: 75,          // Batrix: his sets treat any pass worse than this as this good
   nightfall: 0.55,
   blackout: 15,             // Vampyrix's Blackout: passes and sets in the dark lose this much quality
-  bloodsucker: 2,           // Vampyrix: ultimate charge drained from the other team per perfect set          // Batrix's Nightfall: the timing bar's green zone shrinks to this (CPU: timing skill x this)
+  bloodsucker: 2,
+  bloodsuckerMom: 2,        // Vampyrix: extra momentum per perfect set           // Vampyrix: ultimate charge drained from the other team per perfect set          // Batrix's Nightfall: the timing bar's green zone shrinks to this (CPU: timing skill x this)
   heavyShell: 0.6,          // Turtillery: blocks against him are this much weaker
   bombard: 1.5,             // Turtillery's charged Bombard shot: this much stronger, and unblockable           // Cindroar's Backdraft hit: between a setter's spike (0.82) and a full spike
   backRowSpikeMult: 0.75,   // spiking from the back row is weaker (but harder to block)

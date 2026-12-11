@@ -3275,10 +3275,13 @@ async function playRally() {
       if (action.special === "tripleLantern") swing(side, 3, holder);
       swing(side, Rules.comboGain(asSet ? "set" : "pass", p.quality), holder, p.quality >= 80 && !action.special ? (asSet ? "Perfect set!" : "Perfect pass!") : null);
       if (!asSet && hc.passive.id === "tailwind") swing(side, 1, holder, "Tailwind");
-      if (asSet && hc.passive.id === "bloodsucker" && p.quality >= 80 && O.ult && O.ultCharge > 0) { // Vampyrix drains their ultimate
-        O.ultCharge = Math.max(0, O.ultCharge - CONFIG.bloodsucker);
-        pop(side, holder, "Bloodsucker!", "passive"); updateUltHUD();
-        log(`${who(side, hc)} drained ${sideWord(other(side)).toLowerCase()} ultimate.`);
+      if (asSet && hc.passive.id === "bloodsucker") {
+        setBallFx([...M.fx, "shadow"]); // Vampyrix: every set goes up wrapped in darkness
+        if (p.quality >= 80) { // perfect set: drain their ultimate and swing the momentum
+          if (O.ult && O.ultCharge > 0) { O.ultCharge = Math.max(0, O.ultCharge - CONFIG.bloodsucker); updateUltHUD(); log(`${who(side, hc)} drained ${sideWord(other(side)).toLowerCase()} ultimate.`); }
+          swing(side, CONFIG.bloodsuckerMom, holder);
+          pop(side, holder, "Bloodsucker!", "passive");
+        }
       }
       // Roguelike powerups that build momentum
       const rgMom = Rules.rgAdd(T, hc, asSet ? "momSet" : "momPass", { pos: holder }) + (p.quality >= 80 ? Rules.rgAdd(T, hc, "momPerfect", { pos: holder }) : 0);
