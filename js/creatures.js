@@ -350,6 +350,17 @@ const CREATURES = [
     active: { id: "risingVoltage", name: "Rising Voltage", text: "Charges your court for the rally: your spikes can Shock whoever digs them, and your blockers Shock any spiker they stop." },
   },
   {
+    id: "vampyrix", name: "Vampyrix", looks: ["assets/creatures/vampyrix.png"],
+    recolors: [{ id: "crimson", name: "Crimson Count", img: "assets/creatures/recolors/vampyrix_crimson.png" }, { id: "moonshadow", name: "Moonshadow", img: "assets/creatures/recolors/vampyrix_moonshadow.png" }, { id: "void", name: "Void Eclipse", img: "assets/creatures/recolors/vampyrix_void.png" }],
+    faces: "right", size: 1.15, // a big S-rank: Batrix grown up
+    classes: ["setter"],
+    rank: "S",
+    tags: ["shadow", "spooky"],
+    str: 74, ctrl: 100, def: 78, per: 95,
+    passive: { id: "bloodsucker", name: "Bloodsucker", text: "Every perfect set he makes drains the other team's ultimate meter." },
+    active: { id: "blackout", name: "Blackout", text: "The other half goes pitch black for the rally: their serve and spike timing gets much worse, and every pass and set they make in the dark is worse too." },
+  },
+  {
     id: "batrix", name: "Batrix", looks: ["assets/creatures/batrix.png"],
     recolors: [{ id: "bloodmoon", name: "Blood Moon", img: "assets/creatures/recolors/batrix_bloodmoon.png" }, { id: "moonlit", name: "Moonlit", img: "assets/creatures/recolors/batrix_moonlit.png" }, { id: "fruit", name: "Fruit Bat", img: "assets/creatures/recolors/batrix_fruit.png" }],
     faces: "right", size: 1.3,

@@ -219,6 +219,8 @@ select { background: var(--panel-2); color: var(--text); border: 1px solid #ffff
 .night-half { position: absolute; top: 0; bottom: 0; width: 50%; background: #1a0a2e; opacity: 0; pointer-events: none; transition: opacity 0.6s; } /* Batrix's Nightfall: their floor dims */
 .night-half.left { left: 0; } .night-half.right { right: 0; }
 .night-half.on { opacity: 0.32; }
+.night-half.on.black { opacity: 0.55; background: #12020c; } /* Vampyrix's Blackout */
+.crt.blackedout.benighted .bob img { filter: brightness(0.25) saturate(0.4) sepia(0.3) hue-rotate(280deg); }
 .crt.benighted .bob img { filter: brightness(0.42) saturate(0.55) sepia(0.25) hue-rotate(230deg); transition: filter 0.4s; } /* Batrix's Nightfall: their half goes dark */
 .crt.bombard-charge .shadow { background: radial-gradient(#ff5030aa, #0000 70%); animation: bombardPulse 0.9s ease-in-out infinite; }
 .crt.bombard-ready .shadow { background: radial-gradient(#ff3020ee, #ffb02055 45%, #0000 72%); animation: bombardPulse 0.4s ease-in-out infinite; }

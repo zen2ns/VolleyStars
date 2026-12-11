@@ -1439,6 +1439,33 @@
 "sheet": "assets/anim/creatures/recolors/turtillery_stealth.png?v=e0298973",
 "w": 119
 },
+"assets/creatures/recolors/vampyrix_crimson.png": {
+"cols": 12,
+"h": 198,
+"ms": 33.333,
+"n": 72,
+"pad": 30.0,
+"sheet": "assets/anim/creatures/recolors/vampyrix_crimson.png?v=5358f1e4",
+"w": 196
+},
+"assets/creatures/recolors/vampyrix_moonshadow.png": {
+"cols": 12,
+"h": 198,
+"ms": 33.333,
+"n": 72,
+"pad": 30.0,
+"sheet": "assets/anim/creatures/recolors/vampyrix_moonshadow.png?v=8375f802",
+"w": 196
+},
+"assets/creatures/recolors/vampyrix_void.png": {
+"cols": 12,
+"h": 198,
+"ms": 33.333,
+"n": 72,
+"pad": 30.0,
+"sheet": "assets/anim/creatures/recolors/vampyrix_void.png?v=6cf4fb55",
+"w": 196
+},
 "assets/creatures/recolors/volcobra_jade.png": {
 "cols": 12,
 "h": 173,
@@ -1654,6 +1681,15 @@
 "pad": 18.0,
 "sheet": "assets/anim/creatures/turtillery.png?v=8893c919",
 "w": 119
+},
+"assets/creatures/vampyrix.png": {
+"cols": 12,
+"h": 198,
+"ms": 33.333,
+"n": 72,
+"pad": 30.0,
+"sheet": "assets/anim/creatures/vampyrix.png?v=fd162a34",
+"w": 196
 },
 "assets/creatures/volcobra.png": {
 "cols": 12,

@@ -750,7 +750,9 @@ function updateStatus() {
       el.classList.toggle("roots", c.active.id === "thornWall" && mine);
       el.classList.toggle("stampede", !!T.buffs.stampede);
       el.classList.toggle("benighted", !!T.buffs.nightfall); // Batrix's Nightfall
+      el.classList.toggle("blackedout", !!T.buffs.blackout); // Vampyrix's Blackout: even darker
       $(side === "player" ? "nightL" : "nightR").classList.toggle("on", !!T.buffs.nightfall);
+      $(side === "player" ? "nightL" : "nightR").classList.toggle("black", !!T.buffs.blackout);
       el.classList.toggle("bombard-charge", c.bombard === "charging"); // Turtillery charging
       el.classList.toggle("bombard-ready", c.bombard === "ready");
       el.classList.toggle("poisoned", c.poison > 0);
@@ -1441,6 +1443,13 @@ function abilityFx(side, team, pos) {
       playSprite("puff_fire", h.x, h.y + 4, { scale: fxScale() + 1 }); streaks(h.x, h.y - 2, "#ff5a1a", 14, 7); Sound.play("fire"); courtShake("s");
       const foe = other(side);
       Rules.FRONT.forEach((q, i) => setTimeout(() => { if (!M) return; const g = feet(foe, q); playSprite("puff_fire", g.x, g.y - 8); pop(foe, q, "Burned!", "ability"); updateStatus(); }, 150 + i * 110));
+      break;
+    }
+    case "blackout": { // Vampyrix: the lights go out on the other half
+      const o = other(side);
+      Rules.POSITIONS.forEach((q, i) => setTimeout(() => { if (!M) return; const g = headPt(o, q); ripple(g.x, g.y, "#ff0089", 11); ripple(g.x, g.y, "#2a0418", 7); }, i * 50));
+      streaks(h.x, h.y, "#ff0089", 14, 8); courtShake("s"); Sound.play("shadow");
+      updateStatus();
       break;
     }
     case "nightfall": { // Batrix: dusk rolls over the other team's half
@@ -3266,6 +3275,11 @@ async function playRally() {
       if (action.special === "tripleLantern") swing(side, 3, holder);
       swing(side, Rules.comboGain(asSet ? "set" : "pass", p.quality), holder, p.quality >= 80 && !action.special ? (asSet ? "Perfect set!" : "Perfect pass!") : null);
       if (!asSet && hc.passive.id === "tailwind") swing(side, 1, holder, "Tailwind");
+      if (asSet && hc.passive.id === "bloodsucker" && p.quality >= 80 && O.ult && O.ultCharge > 0) { // Vampyrix drains their ultimate
+        O.ultCharge = Math.max(0, O.ultCharge - CONFIG.bloodsucker);
+        pop(side, holder, "Bloodsucker!", "passive"); updateUltHUD();
+        log(`${who(side, hc)} drained ${sideWord(other(side)).toLowerCase()} ultimate.`);
+      }
       // Roguelike powerups that build momentum
       const rgMom = Rules.rgAdd(T, hc, asSet ? "momSet" : "momPass", { pos: holder }) + (p.quality >= 80 ? Rules.rgAdd(T, hc, "momPerfect", { pos: holder }) : 0);
       if (rgMom >= 1) swing(side, Math.floor(rgMom), holder);

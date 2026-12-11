@@ -228,6 +228,13 @@ PARTS = {
         "staff": [(147, 4, 0), (232, 8, 1)],
         "gold":  [(211, 124, 0), (227, 124, 0), (255, 165, 0)],
     },
+    "vampyrix": {
+        "wings":  [(72, 6, 41), (106, 7, 60)],
+        "body":   [(22, 22, 22), (33, 33, 33)],
+        "armor":  [(66, 66, 66), (97, 97, 97), (117, 117, 117), (158, 158, 158), (189, 189, 189)],
+        "mask":   [(224, 224, 224), (238, 238, 238), (255, 255, 255)],
+        "accent": [(205, 0, 110), (255, 0, 137), (240, 98, 146), (255, 83, 141), (244, 143, 177)],
+    },
     "batrix": {
         "wings": [(78, 3, 43), (106, 7, 60)],
         "body":  [(22, 22, 22), (33, 33, 33), (52, 52, 52), (66, 66, 66)],
@@ -534,6 +541,20 @@ SKINS = {
         "golden": ("Golden Sage", dict(fur=H("#8a5a00", "#c48a10", "#e0aa30"), skin=H("#e0b070", "#ffd8a0"), robe=H("#c8a050", "#f6e0a0"), staff=H("#7a4a00", "#e0a020"), gold=H("#c83a10", "#e04a1a", "#ff6a3a"))),
         "shadow": ("Shadow Monk", dict(fur=H("#1e1e26", "#34343e", "#4a4a56"), skin=H("#8a7a8a", "#b0a0b0"), robe=H("#2a2034", "#4a3a5a"), staff=H("#4a107a", "#9a3ae0"), gold=H("#6a6a7a", "#8a8a9a", "#b0b0c0"))),
         "jade": ("Jade Staff", dict(fur=H("#5a3a1a", "#7a5428", "#94683a"), skin=H("#dba571", "#f6bf89"), robe=H("#3a7a5a", "#7ac49a"), staff=H("#0a6a4a", "#2ad08a"), gold=H("#8a9a3a", "#aabc4a", "#d0e070"))),
+    },
+    "vampyrix": {
+        # an old vampire lord: black body, wings bleeding from black to crimson at the tips, gold accents, bone mask
+        "crimson": ("Crimson Count", dict(body=H("#0a0204", "#160408"), wings={"tips": H("#140004", "#4a000c", "#8a0014", "#d0101e", "#ff4a2a")},
+                                          armor={"fade": H("#5a1a22", "#3e1016", "#2a0a0e", "#16050a")}, mask=H("#d8ccb4", "#eee4d0", "#fff8ea"),
+                                          accent={"tips": H("#c86a00", "#ffa010", "#ffd040", "#fff08a", "#ffffff")})),
+        # moonlight: midnight blue body, wings fading out to silver-white, icy cyan accents
+        "moonshadow": ("Moonshadow", dict(body=H("#060a1a", "#0e1430"), wings={"tips": H("#0a0e2e", "#1c2a6a", "#3a5ab0", "#8ab0f0", "#e8f2ff")},
+                                          armor=H("#2a3a5a", "#46587e", "#5e72a0", "#9aaed0", "#c8d6ee"), mask=H("#dfe8f6", "#f0f6ff", "#ffffff"),
+                                          accent={"tips": H("#0088c8", "#00c8ff", "#5af0ff", "#b8fcff", "#ffffff")})),
+        # the void: black on black, wings flaring violet at the tips, accents that shimmer through every colour
+        "void": ("Void Eclipse", dict(body=H("#040208", "#0a0612"), wings={"tips": H("#060210", "#1a0838", "#3a1278", "#7a2ae0", "#c08aff")},
+                                      armor=H("#140c22", "#22163a", "#2e1e4e", "#4a3a72", "#6a5a96"), mask=H("#a898d8", "#d0c4f4", "#f4eeff"),
+                                      accent="shimmer")),
     },
     "batrix": {
         # black-red body; the wings and tail tip burn from deep crimson at the body to molten gold at the tips; red eye

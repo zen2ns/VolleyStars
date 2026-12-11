@@ -74,6 +74,7 @@ RIGS = {
     "hamflap":     dict(kind="float", A=0.045, S=0.015),  # flapping along
     "glacirus":    dict(kind="breathe", A=0.025, S=0.012, glow="bolt"),  # ice patches pulse
     "squirk":      dict(kind="breathe", A=0.03, S=0.02),
+    "vampyrix":    dict(kind="float", A=0.035, S=0.012, glow="vampink"),  # hovering; the pink markings pulse
     "batrix":      dict(kind="float", A=0.04, S=0.012),  # hovering on his wings
     "turtillery":  dict(kind="breathe", A=0.02, S=0.012, glow="cannonred"),  # heavy, slow breathing; the cannon's lamps glow
     "divot":       dict(kind="breathe", A=0.025, S=0.015, glow="visor"),  # slow diver's breathing; the porthole glass glints
@@ -192,6 +193,8 @@ def colour_mask(img, rule):
         return a & (s > 0.55) & (v > 0.45) & ((h < 0.07) | (h > 0.95))
     if rule == "bolt":
         return a & (s > 0.45) & (v > 0.5) & (h > 0.5) & (h < 0.7)
+    if rule == "vampink":   # Vampyrix's hot-pink markings
+        return a & (s > 0.4) & (v > 0.75) & (h > 0.88) & (h < 0.98)
     if rule == "cannonred": # Turtillery's red cannon lamps
         return a & (s > 0.5) & (v > 0.6) & ((h < 0.04) | (h > 0.96))
     if rule == "visor":     # Divot's porthole glass (cyan)

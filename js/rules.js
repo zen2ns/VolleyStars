@@ -20,7 +20,9 @@ const CONFIG = {
   classPenalty: 0.82,       // receiving / setting without that class
   backdraft: 0.9,
   nightVision: 75,          // Batrix: his sets treat any pass worse than this as this good
-  nightfall: 0.55,          // Batrix's Nightfall: the timing bar's green zone shrinks to this (CPU: timing skill x this)
+  nightfall: 0.55,
+  blackout: 15,             // Vampyrix's Blackout: passes and sets in the dark lose this much quality
+  bloodsucker: 2,           // Vampyrix: ultimate charge drained from the other team per perfect set          // Batrix's Nightfall: the timing bar's green zone shrinks to this (CPU: timing skill x this)
   heavyShell: 0.6,          // Turtillery: blocks against him are this much weaker
   bombard: 1.5,             // Turtillery's charged Bombard shot: this much stronger, and unblockable           // Cindroar's Backdraft hit: between a setter's spike (0.82) and a full spike
   backRowSpikeMult: 0.75,   // spiking from the back row is weaker (but harder to block)
@@ -308,6 +310,7 @@ Rules.abilityReady = (team, pos, ctx) => {
     case "shadowStrike": return holding && ctx.canSpike;
     case "bombard":      return !ctx.serve; // start charging
     case "nightfall":    return !!team.opp && !team.opp.buffs.nightfall; // Batrix: any time, once a rally
+    case "blackout":     return !!team.opp && !team.opp.buffs.blackout;  // Vampyrix
     case "lanternSet":
     case "tripleLantern":
     case "joltSet":
@@ -434,6 +437,7 @@ Rules.useAbility = (team, pos, target = null) => {
   else if (Rules.BUFF_ABILITIES.includes(c.active.id)) { team.buffs[c.active.id] = true; (team.buffBy = team.buffBy || {})[c.active.id] = pos; }
   if (c.active.id === "slipstream") team.buffs.slipBoost = true; // Aquivern: the next spike rides the current too
   if (c.active.id === "nightfall" && team.opp) team.opp.buffs.nightfall = true; // Batrix: their half goes dark this rally
+  if (c.active.id === "blackout" && team.opp) { team.opp.buffs.nightfall = true; team.opp.buffs.blackout = true; } // Vampyrix: pitch black
   if (c.active.id === "airHose") { const t = target != null && Rules.airNeed(team.at[target]) > 0 ? target : Rules.airHoseTarget(team); team.airHoseTo = t; if (t !== null) Rules.airHose(team.at[t]); } // Divot
   if (c.active.id === "blazeHowl" && team.opp) Rules.FRONT.forEach((p) => Rules.afflict(team.opp.at[p], "burn", 2, team, c)); // Cindroar
 };
@@ -497,6 +501,7 @@ Rules.receive = (team, pos, power, kind, aimMult = 1, attacker = null, miss = fa
   rcvFoe = attacker;
   const r = receiveBall(team, pos, power, kind, aimMult, miss);
   rcvFoe = null;
+  if (team.buffs.blackout && !r.error && !r.ability) { r.quality = Math.max(0, r.quality - CONFIG.blackout); (r.passives = r.passives || []).push("Blackout"); } // Vampyrix: digging blind
   // digging a spike (without an ability doing it perfectly) leaves the team shaken this possession
   team.buffs.shaken = kind === "spike" && !r.error && !r.ability ? Rules.shakeLevel(power, attacker) : 0;
   r.shaken = team.buffs.shaken;
@@ -622,6 +627,7 @@ Rules.set = (team, from, to, inQ, tidal = false, lantern = false, special = null
   if (c.passive.id === "softLanding" && q < CONFIG.errorBelow) { q = CONFIG.errorBelow; passives.push("Soft Landing"); } // never botches
   const chem = q >= 80 ? Rules.rgAdd(team, c, "chem", { pos: from }) : 0; // Roguelike: Perfect Chemistry
   if (chem > 0) { team.buffs.chem = chem; passives.push("Chemistry!"); }
+  if (team.buffs.blackout) { q -= CONFIG.blackout; passives.push("Blackout"); } // Vampyrix: setting blind
   return { quality: Rules.clamp(q, 0, 100), error: q < CONFIG.errorBelow, passives };
 };
 
@@ -1222,6 +1228,7 @@ AI.preRally = (team, receivingServe, smart) => {
     if (id === "blazeHowl" && Math.random() < smart * 0.55) used.push(p);
     if (id === "airHose" && Math.random() < smart * 0.8) used.push(p);
     if (id === "nightfall" && Math.random() < smart * 0.5) used.push(p);
+    if (id === "blackout" && Math.random() < smart * 0.55) used.push(p);
     if (id === "sageAdvice" && team.opp && Math.random() < smart * 0.5) { // Baboom: mess up their formation
       const pair = AI.sageSwap(team.opp);
       if (pair) { Rules.useAbility(team, p); Rules.sageSwap(team.opp, pair[0], pair[1]); used.push(p); }
