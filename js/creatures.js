@@ -352,7 +352,7 @@ const CREATURES = [
   {
     id: "vampyrix", name: "Vampyrix", looks: ["assets/creatures/vampyrix.png"],
     recolors: [{ id: "crimson", name: "Crimson Count", img: "assets/creatures/recolors/vampyrix_crimson.png" }, { id: "moonshadow", name: "Moonshadow", img: "assets/creatures/recolors/vampyrix_moonshadow.png" }, { id: "void", name: "Void Eclipse", img: "assets/creatures/recolors/vampyrix_void.png" }],
-    faces: "right", size: 1.15, // a big S-rank: Batrix grown up
+    faces: "right", size: 1.4, sink: 0.2, // a big S-rank: Batrix grown up, sunk so his long tail hangs below his spot
     classes: ["setter"],
     rank: "S",
     tags: ["shadow", "spooky"],
