@@ -379,6 +379,9 @@ select { background: var(--panel-2); color: var(--text); border: 1px solid #ffff
 /* ---------- ultimates ---------- */
 .ult-title { margin-top: 1rem; }
 .ult-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.ult-pick.ult-drop { display: block; }
+.ult-select { width: 100%; font-size: 1rem; }
+.ult-desc { margin: 0.4rem 0 0; }
 .ult-card { font: inherit; text-align: left; color: var(--text); background: var(--panel-2); border: 2px solid #ffffff22; border-radius: 10px; padding: 0.5rem; cursor: pointer; }
 .ult-card b { display: block; color: var(--accent); }
 .ult-card span { font-size: 0.72rem; color: var(--muted); }

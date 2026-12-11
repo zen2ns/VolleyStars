@@ -73,7 +73,7 @@ try {
   if (saved) {
     Rules.POSITIONS.forEach((p) => { builder.slots[p] = saved.slots[p] && byId(saved.slots[p]) ? saved.slots[p] : null; });
     builder.looks = saved.looks || {};
-    if (saved.ult && CONFIG.ultimates[saved.ult]) builder.ult = saved.ult;
+    if (saved.ult && (CONFIG.ultimates[saved.ult] || CONFIG.rogueUltimates[saved.ult])) builder.ult = saved.ult;
     if (saved.difficulty) $("difficulty").value = saved.difficulty;
   }
 } catch (e) { /* no saved team */ }
@@ -267,6 +267,22 @@ function renderUltPick() {
       return;
     }
   }
+  if (builder.mode !== "story" && builder.mode !== "online") {
+    // free play: every ultimate in one dropdown, with the chosen one's description underneath
+    ids = [...Object.keys(CONFIG.ultimates), ...Object.keys(CONFIG.rogueUltimates)]; // the roguelike ones too
+    if (!ids.includes(builder.ult)) builder.ult = ids[0];
+    const sel = document.createElement("select");
+    sel.className = "shop-select ult-select";
+    ids.forEach((id) => { const o = document.createElement("option"); o.value = id; o.textContent = Rules.ultInfo(id).name; o.selected = id === builder.ult; sel.appendChild(o); });
+    sel.addEventListener("change", () => { builder.ult = sel.value; Sound.play("click"); renderBuilder(); });
+    const desc = document.createElement("p");
+    desc.className = "muted small ult-desc";
+    desc.textContent = Rules.ultInfo(builder.ult).text;
+    box.classList.add("ult-drop");
+    box.append(sel, desc);
+    return;
+  }
+  box.classList.remove("ult-drop");
   ids.map((id) => [id, CONFIG.ultimates[id]]).forEach(([id, u]) => {
     const b = document.createElement("button");
     b.className = "ult-card" + (builder.ult === id ? " on" : "");
