@@ -58,20 +58,20 @@ const courtThumb = (id, cls = "") => {
 
 // ---------- Music: battle tracks for Free Play, sold by Meowzart in the Shop ----------
 const TRACKS = [
-  { id: "battle",    name: "Battle Theme",       file: "battle",    price: 0,   text: "The classic. Gets the blood pumping." },
-  { id: "cheerful",  name: "Sunny Side Up",      file: "cheerful",  price: 150, text: "Bouncy and bright, like a perfect bump." },
-  { id: "menu",      name: "Main Theme",         file: "menu",      price: 150, text: "The tune from the title screen, now for the court." },
-  { id: "heartfelt", name: "Orange Town",        file: "heartfelt", price: 200, text: "Warm and a little sappy. For close matches." },
-  { id: "mystery",   name: "Something's Off",    file: "mystery",   price: 200, text: "Sneaky. Great for setter dumps." },
-  { id: "spooky",    name: "Gloom Marsh Waltz",  file: "spooky",    price: 250, text: "A silly Halloween waltz. Spike to the beat." },
-  { id: "clash",     name: "Champion Clash",     file: "clash",     price: 350, text: "The big-match anthem from Story." },
-  { id: "eclipse",   name: "Team Eclipse",       file: "eclipse",   price: 350, text: "Dark, loud and very dramatic." },
-  // brand-new themes, only from Meowzart
+  // the newest themes (only from Meowzart) and Champion Clash up top
   { id: "surf",      name: "Surf's Up Spike",    file: "assets/music/battle_surf.ogg",    price: 250, text: "Twangy surf rock. Hang ten, then hit hard." },
   { id: "neon",      name: "Neon Rally",         file: "assets/music/battle_neon.ogg",    price: 300, text: "Synthwave with a pumping beat. Very 1985." },
   { id: "thunder",   name: "Thunder Court",      file: "assets/music/battle_thunder.ogg", price: 350, text: "War drums and huge brass. Every point is a battle." },
   { id: "arcade",    name: "Arcade Smash",       file: "assets/music/battle_arcade.ogg",  price: 250, text: "Pure 8-bit bleeps. Insert coin to spike." },
   { id: "lava",      name: "Lava Riff",          file: "assets/music/battle_lava.ogg",    price: 300, text: "Crunchy guitars and double kicks. Turn it up." },
   { id: "tiki",      name: "Tiki Bump",          file: "assets/music/battle_tiki.ogg",    price: 300, text: "Steel drums and a beachy bounce. Very chill, very deadly." },
+  { id: "clash",     name: "Champion Clash",     file: "clash",     price: 350, text: "The big-match anthem from Story." },
+  { id: "battle",    name: "Battle Theme",       file: "battle",    price: 0,   text: "The classic. Gets the blood pumping." },
+  { id: "cheerful",  name: "Sunny Side Up",      file: "cheerful",  price: 150, text: "Bouncy and bright, like a perfect bump." },
+  { id: "menu",      name: "Main Theme",         file: "menu",      price: 150, text: "The tune from the title screen, now for the court." },
+  { id: "heartfelt", name: "Orange Town",        file: "heartfelt", price: 200, text: "Warm and a little sappy. For close matches." },
+  { id: "mystery",   name: "Something's Off",    file: "mystery",   price: 200, text: "Sneaky. Great for setter dumps." },
+  { id: "spooky",    name: "Gloom Marsh Waltz",  file: "spooky",    price: 250, text: "A silly Halloween waltz. Spike to the beat." },
+  { id: "eclipse",   name: "Team Eclipse",       file: "eclipse",   price: 350, text: "Dark, loud and very dramatic." },
 ];
-const trackById = (id) => TRACKS.find((t) => t.id === id) || TRACKS[0];
+const trackById = (id) => TRACKS.find((t) => t.id === id) || TRACKS.find((t) => t.id === "battle");
