@@ -128,47 +128,66 @@ $("menuOnline").addEventListener("click", () => { Sound.play("click"); showScree
 $("onlineBack").addEventListener("click", () => { Sound.play("click"); Online.leave(); });
 
 // ---------- the parade: creatures run across the bottom of the menu ----------
+// Two rows: a front row, and a smaller, slower, dimmer row further back. Stars keep their real
+// sizes relative to each other (same as on court), and some run in their recolors to show them off.
 const Parade = (() => {
-  let on = false, timer = null;
-  function runner(c, delay, y, dir, withBall) {
-    const box = $("parade");
+  let on = false;
+  const timers = {};
+  const ROWS = {
+    front: { base: 66, y: [2, 12], dur: [6, 8.5], gap: [2200, 4200], n: [2, 4], z: 3 },
+    back:  { base: 42, y: [46, 56], dur: [9, 12], gap: [1800, 3600], n: [2, 4], z: 1 },
+  };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function runner(c, img, skinName, row, delay, dir, withBall) {
+    const R = ROWS[row], box = $("parade");
     const el = document.createElement("div");
-    el.className = "runner";
-    const size = 70 + Math.random() * 30;
-    el.style.width = size + "px";
-    el.style.bottom = y + "px";
+    el.className = "runner " + row;
+    const k = Math.max(0.6, Math.min(1, innerHeight / 800)); // smaller windows, smaller Stars
+    const w = R.base * k * sizeOf({ ...c, img }); // the same size rule as on court
+    el.style.width = w + "px";
+    el.style.bottom = rnd(...R.y) * Math.max(0.6, Math.min(1, innerHeight / 800)) + "px";
+    el.style.zIndex = R.z;
     const facesRight = (c.faces || "left") === "right";
     const flip = (dir > 0) !== facesRight; // look the way it's running
-    el.innerHTML = `<div class="runner-hop" style="animation-duration:${(0.32 + Math.random() * 0.1).toFixed(2)}s">
-      <img src="${spriteSrc(skinImg(c))}" alt="" style="${flip ? "transform:scaleX(-1)" : ""}"></div>
+    const tf = [flip ? "scaleX(-1)" : "", c.sink ? `translateY(${c.sink * 100}%)` : ""].join(" ").trim();
+    el.innerHTML = `<div class="runner-tag">${escapeHtml(c.name)}${skinName ? ` · ${escapeHtml(skinName)}` : ""}</div>
+      <div class="runner-hop" style="animation-duration:${rnd(0.32, 0.42).toFixed(2)}s">
+      <img src="${spriteSrc(img)}" alt="" style="${tf ? `transform:${tf}` : ""}"></div>
       ${withBall ? '<img class="runner-ball" src="assets/volleyball.png" alt="">' : ""}`;
-    const dur = 5 + Math.random() * 3;
+    const dur = rnd(...R.dur);
     el.style.animation = `${dir > 0 ? "runRight" : "runLeft"} ${dur}s linear ${delay}s forwards`;
     el.addEventListener("click", () => {
+      el.classList.add("tagged");
       el.querySelector(".runner-hop").classList.add("big-hop");
       Sound.play("set");
-      setTimeout(() => el.querySelector(".runner-hop").classList.remove("big-hop"), 600);
+      setTimeout(() => { el.querySelector(".runner-hop").classList.remove("big-hop"); el.classList.remove("tagged"); }, 1600);
     });
     box.appendChild(el);
     setTimeout(() => el.remove(), (dur + delay) * 1000 + 200);
   }
-  function wave() {
+  function wave(row) {
     if (!on) return;
+    const R = ROWS[row];
     const dir = Math.random() < 0.5 ? 1 : -1;
-    const n = 1 + Math.floor(Math.random() * 3);
-    const ballAt = Math.random() < 0.6 ? Math.floor(Math.random() * n) : -1;
+    const n = Math.round(rnd(...R.n));
+    const ballAt = row === "front" && Math.random() < 0.6 ? Math.floor(Math.random() * n) : -1;
+    let delay = 0;
     for (let i = 0; i < n; i++) {
       const c = CREATURES[Math.floor(Math.random() * CREATURES.length)];
-      runner(c, i * (0.5 + Math.random() * 0.4), 6 + Math.random() * 18, dir, i === ballAt);
+      // about a third run in one of their recolors (owned or not: this is the showcase)
+      const skins = c.recolors || [];
+      const sk = skins.length && Math.random() < 0.35 ? skins[Math.floor(Math.random() * skins.length)] : null;
+      runner(c, sk ? sk.img : c.looks[0], sk ? sk.name : "", row, delay, dir, i === ballAt);
+      delay += rnd(0.7, 1.3);
     }
-    timer = setTimeout(wave, 3500 + Math.random() * 4000);
+    timers[row] = setTimeout(() => wave(row), rnd(...R.gap));
   }
   return {
     active(v) {
       if (v === on) return;
       on = v;
-      clearTimeout(timer);
-      if (on) timer = setTimeout(wave, 600);
+      Object.values(timers).forEach(clearTimeout);
+      if (on) { timers.front = setTimeout(() => wave("front"), 400); timers.back = setTimeout(() => wave("back"), 1400); }
       else $("parade").innerHTML = "";
     },
   };
