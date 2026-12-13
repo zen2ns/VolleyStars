@@ -395,7 +395,9 @@ select { background: var(--panel-2); color: var(--text); border: 1px solid #ffff
 .track-row.owned { border-color: #ffcc3355; }
 .track-row.playing { border-color: var(--accent); box-shadow: 0 0 10px #ffcc3355; }
 .track-info { flex: 1; display: flex; flex-direction: column; }
-.track-play { width: 2.4rem; }
+.track-play { width: 2.4rem; height: 2.4rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.ico-play { display: block; width: 0; height: 0; border-style: solid; border-width: 7px 0 7px 12px; border-color: transparent transparent transparent currentColor; margin-left: 3px; } /* optically centered */
+.ico-stop { display: block; flex: none; width: 11px; min-width: 11px; height: 11px; background: currentColor; }
 @media (max-width: 700px) { .music-shop { flex-direction: column; align-items: stretch; } .meowzart { position: static; flex-basis: auto; } .meowzart img { width: 150px; } }
 .ult-pick.ult-drop { display: block; }
 .ult-select { width: 100%; font-size: 1rem; }

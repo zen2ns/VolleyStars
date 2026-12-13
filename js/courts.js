@@ -66,5 +66,9 @@ const TRACKS = [
   { id: "spooky",    name: "Gloom Marsh Waltz",  file: "spooky",    price: 250, text: "A silly Halloween waltz. Spike to the beat." },
   { id: "clash",     name: "Champion Clash",     file: "clash",     price: 300, text: "The big-match anthem from Story." },
   { id: "eclipse",   name: "Team Eclipse",       file: "eclipse",   price: 350, text: "Dark, loud and very dramatic." },
+  // brand-new themes, only from Meowzart
+  { id: "surf",      name: "Surf's Up Spike",    file: "assets/music/battle_surf.ogg",    price: 250, text: "Twangy surf rock. Hang ten, then hit hard." },
+  { id: "neon",      name: "Neon Rally",         file: "assets/music/battle_neon.ogg",    price: 300, text: "Synthwave with a pumping beat. Very 1985." },
+  { id: "thunder",   name: "Thunder Court",      file: "assets/music/battle_thunder.ogg", price: 350, text: "War drums and huge brass. Every point is a battle." },
 ];
 const trackById = (id) => TRACKS.find((t) => t.id === id) || TRACKS[0];

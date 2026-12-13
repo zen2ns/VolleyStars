@@ -135,8 +135,8 @@ const Parade = (() => {
   let on = false;
   const timers = {};
   const ROWS = {
-    front: { base: 66, y: [2, 12], dur: [9, 12], gap: [5000, 8000], n: [1, 2], z: 3 },
-    back:  { base: 42, y: [46, 56], dur: [13, 17], gap: [6000, 9500], n: [1, 2], z: 1 },
+    front: { base: 66, y: [2, 12], dur: [9, 12], gap: [3200, 5500], n: [1, 3], z: 3 },
+    back:  { base: 42, y: [46, 56], dur: [13, 17], gap: [3800, 6500], n: [1, 3], z: 1 },
   };
   const rnd = (a, b) => a + Math.random() * (b - a);
   function runner(c, img, skinName, row, delay, dir, withBall) {

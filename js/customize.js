@@ -129,7 +129,7 @@ function renderMusicShop() {
     const have = Story.ownsTrack(t.id), afford = Story.tokens() >= t.price, picked = Story.track() === t.id;
     const row = document.createElement("div");
     row.className = "track-row" + (have ? " owned" : "") + (previewing === t.id ? " playing" : "");
-    row.innerHTML = `<button class="btn small secondary track-play" title="Preview">${previewing === t.id ? "■" : "▶"}</button>
+    row.innerHTML = `<button class="btn small secondary track-play" title="Preview"><i class="${previewing === t.id ? "ico-stop" : "ico-play"}"></i></button>
       <div class="track-info"><b>${t.name}</b><span class="muted small">${t.text}</span></div>
       <button class="btn small ${have ? "secondary" : ""} track-buy" ${(have && picked) || (!have && !afford) ? "disabled" : ""}>
         ${have ? (picked ? "Playing in Free Play ✓" : "Use in Free Play") : `<span class="token-icon">★</span> ${t.price}`}</button>`;
