@@ -362,6 +362,13 @@ function renderCourtPick() {
   sel.value = Story.court();
 }
 $("courtPick").addEventListener("change", () => { Story.setCourt($("courtPick").value); renderOpponent(); });
+// Free Play: pick any battle track you own (more from Meowzart in the Shop)
+function renderTrackPick() {
+  const sel = $("trackPick");
+  sel.innerHTML = TRACKS.filter((t) => Story.ownsTrack(t.id)).map((t) => `<option value="${t.id}">${t.name}</option>`).join("");
+  sel.value = Story.track();
+}
+$("trackPick").addEventListener("change", () => Story.setTrack($("trackPick").value));
 
 function renderBuilder() {
   renderUltPick();
@@ -372,6 +379,8 @@ function renderBuilder() {
     : online ? escapeHtml(builder.online.title) : "Free Play";
   $("diffLabel").classList.toggle("hidden", path || online);
   $("courtLabel").classList.toggle("hidden", path || online);
+  $("trackLabel").classList.toggle("hidden", builder.mode !== "free");
+  renderTrackPick();
   if (!path && !online) renderCourtPick();
   $("startMatch").textContent = path ? "Challenge!" : online ? (builder.online.ready ? "Waiting for opponent…" : "Ready!") : "Start match";
   $("randomTeam").classList.toggle("hidden", path || (online && (!!builder.online.limits || builder.online.ready)));

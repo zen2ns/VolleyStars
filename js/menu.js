@@ -27,6 +27,7 @@ function battleMusic() {
   const bt = M.mode === "story" && REGIONS[M.region] && REGIONS[M.region].battles[M.battle];
   if (bt) return bt.music || (bt.shadow ? "eclipse" : bt.champion || bt.important ? "clash" : "battle");
   if (M.mode === "rogue" && M.rogue && M.rogue.boss) return M.rogue.boss === "eclipse" ? "eclipse" : "clash";
+  if (M.mode === "free") return trackById(Story.track()).file; // your pick from Meowzart's music shop
   return "battle";
 }
 function updateMusic() {
@@ -134,8 +135,8 @@ const Parade = (() => {
   let on = false;
   const timers = {};
   const ROWS = {
-    front: { base: 66, y: [2, 12], dur: [6, 8.5], gap: [2200, 4200], n: [2, 4], z: 3 },
-    back:  { base: 42, y: [46, 56], dur: [9, 12], gap: [1800, 3600], n: [2, 4], z: 1 },
+    front: { base: 66, y: [2, 12], dur: [9, 12], gap: [5000, 8000], n: [1, 2], z: 3 },
+    back:  { base: 42, y: [46, 56], dur: [13, 17], gap: [6000, 9500], n: [1, 2], z: 1 },
   };
   const rnd = (a, b) => a + Math.random() * (b - a);
   function runner(c, img, skinName, row, delay, dir, withBall) {
@@ -151,17 +152,11 @@ const Parade = (() => {
     const flip = (dir > 0) !== facesRight; // look the way it's running
     const tf = [flip ? "scaleX(-1)" : "", c.sink ? `translateY(${c.sink * 100}%)` : ""].join(" ").trim();
     el.innerHTML = `<div class="runner-tag">${escapeHtml(c.name)}${skinName ? ` · ${escapeHtml(skinName)}` : ""}</div>
-      <div class="runner-hop" style="animation-duration:${rnd(0.32, 0.42).toFixed(2)}s">
+      <div class="runner-hop" style="animation-duration:${rnd(0.42, 0.52).toFixed(2)}s">
       <img src="${spriteSrc(img)}" alt="" style="${tf ? `transform:${tf}` : ""}"></div>
       ${withBall ? '<img class="runner-ball" src="assets/volleyball.png" alt="">' : ""}`;
     const dur = rnd(...R.dur);
     el.style.animation = `${dir > 0 ? "runRight" : "runLeft"} ${dur}s linear ${delay}s forwards`;
-    el.addEventListener("click", () => {
-      el.classList.add("tagged");
-      el.querySelector(".runner-hop").classList.add("big-hop");
-      Sound.play("set");
-      setTimeout(() => { el.querySelector(".runner-hop").classList.remove("big-hop"); el.classList.remove("tagged"); }, 1600);
-    });
     box.appendChild(el);
     setTimeout(() => el.remove(), (dur + delay) * 1000 + 200);
   }
@@ -178,7 +173,7 @@ const Parade = (() => {
       const skins = c.recolors || [];
       const sk = skins.length && Math.random() < 0.35 ? skins[Math.floor(Math.random() * skins.length)] : null;
       runner(c, sk ? sk.img : c.looks[0], sk ? sk.name : "", row, delay, dir, i === ballAt);
-      delay += rnd(0.7, 1.3);
+      delay += rnd(1.2, 2);
     }
     timers[row] = setTimeout(() => wave(row), rnd(...R.gap));
   }

@@ -108,6 +108,13 @@ const Story = (() => {
     },
     court: () => (Story.ownsCourt(s.court) ? s.court : "classic"),
     setCourt(id) { if (Story.ownsCourt(id)) { s.court = id; save(); } },
+    ownsTrack: (id) => id === "battle" || (s.tracksOwned || []).includes(id),
+    buyTrack(id, price) {
+      if ((s.tokens || 0) < price || Story.ownsTrack(id)) return false;
+      s.tokens -= price; s.tracksOwned = [...(s.tracksOwned || []), id]; s.track = id; save(); return true;
+    },
+    track: () => (Story.ownsTrack(s.track) ? s.track : "battle"),
+    setTrack(id) { if (Story.ownsTrack(id)) { s.track = id; save(); } },
     redeemed: (code) => (s.codes || []).includes(code),
     redeem(code, tokens) { s.codes = [...(s.codes || []), code]; s.tokens = (s.tokens || 0) + tokens; save(); },
     // ----- Locker Room -----

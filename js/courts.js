@@ -55,3 +55,16 @@ const courtThumb = (id, cls = "") => {
   const c = courtById(id);
   return `<span class="court-thumb ${cls} ${c.img ? "" : "classic"}" ${c.img ? `style="background-image:url(${c.img})"` : ""}></span>`;
 };
+
+// ---------- Music: battle tracks for Free Play, sold by Meowzart in the Shop ----------
+const TRACKS = [
+  { id: "battle",    name: "Battle Theme",       file: "battle",    price: 0,   text: "The classic. Gets the blood pumping." },
+  { id: "cheerful",  name: "Sunny Side Up",      file: "cheerful",  price: 150, text: "Bouncy and bright, like a perfect bump." },
+  { id: "menu",      name: "Main Theme",         file: "menu",      price: 150, text: "The tune from the title screen, now for the court." },
+  { id: "heartfelt", name: "Orange Town",        file: "heartfelt", price: 200, text: "Warm and a little sappy. For close matches." },
+  { id: "mystery",   name: "Something's Off",    file: "mystery",   price: 200, text: "Sneaky. Great for setter dumps." },
+  { id: "spooky",    name: "Gloom Marsh Waltz",  file: "spooky",    price: 250, text: "A silly Halloween waltz. Spike to the beat." },
+  { id: "clash",     name: "Champion Clash",     file: "clash",     price: 300, text: "The big-match anthem from Story." },
+  { id: "eclipse",   name: "Team Eclipse",       file: "eclipse",   price: 350, text: "Dark, loud and very dramatic." },
+];
+const trackById = (id) => TRACKS.find((t) => t.id === id) || TRACKS[0];

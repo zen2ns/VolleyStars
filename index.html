@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VolleyStars</title>
   <link rel="icon" href="assets/volleyball.png">
-  <link rel="stylesheet" href="style.css?v=202612131645">
-  <link rel="stylesheet" href="pixel.css?v=202612131645">
+  <link rel="stylesheet" href="style.css?v=202612131650">
+  <link rel="stylesheet" href="pixel.css?v=202612131650">
 </head>
 <body>
   <!-- ================= MAIN MENU ================= -->
@@ -28,7 +28,6 @@
         <button id="menuCustomize" class="menu-btn"><b>Customize</b><span>Shop for recolors, set up your team</span></button>
         <button id="menuSettings" class="menu-btn"><b>Settings</b><span>Sound and game options</span></button>
       </div>
-      <p class="menu-hint">Tip: click a Star running by!</p>
     </div>
   </section>
 
@@ -157,7 +156,7 @@
       <span class="tokens-here"></span>
     </div>
     <div class="cust-hub">
-      <button id="goShop" class="cust-card"><span class="cust-icon"><img class="px-ico big" src="assets/ui/icons/cart.png" alt=""></span><b>Shop</b><span>Spend Star Tokens on recolors for your Stars</span></button>
+      <button id="goShop" class="cust-card"><span class="cust-icon"><img class="px-ico big" src="assets/ui/icons/cart.png" alt=""></span><b>Shop</b><span>Spend Star Tokens on recolors, courts and music</span></button>
       <button id="goLocker" class="cust-card"><span id="custTeamPreview" class="cust-team"></span><b>Locker Room</b><span>Pick skins, and your Story team's name, logo and color</span></button>
     </div>
     <p class="muted center small">Earn Star Tokens by winning Story fights. First wins pay the most; Champions pay triple.</p>
@@ -172,6 +171,7 @@
     <div class="shop-tabs">
       <button id="shopTabSkins" class="btn toggle on">Recolors</button>
       <button id="shopTabCourts" class="btn toggle">Courts</button>
+      <button id="shopTabMusic" class="btn toggle">Music</button>
     </div>
     <div class="shop-tools">
       <input id="shopSearch" class="text-input" placeholder="Search Stars or skins…" autocomplete="off" spellcheck="false">
@@ -188,6 +188,14 @@
     </div>
     <div id="shopGrid" class="shop-grid"></div>
     <div id="courtGrid" class="court-grid hidden"></div>
+    <div id="musicShop" class="music-shop hidden">
+      <div class="meowzart">
+        <div id="catBubble" class="cat-bubble">Welcome to Meowzart's! Every track, hand-played. With paws.</div>
+        <img id="musicCat" src="assets/ui/shop/music_cat.png" alt="Meowzart the cat at his keyboard">
+        <b>Meowzart</b>
+      </div>
+      <div id="trackList" class="track-list"></div>
+    </div>
     <p id="shopNote" class="muted center small"></p>
   </section>
 
@@ -297,6 +305,9 @@
           </label>
           <label id="courtLabel">Court
             <select id="courtPick"></select>
+          </label>
+          <label id="trackLabel">Music
+            <select id="trackPick"></select>
           </label>
           <button id="randomTeam" class="btn secondary">Random team</button>
           <button id="startMatch" class="btn primary" disabled>Start match</button>
@@ -453,27 +464,27 @@
   <div id="tooltip" class="tooltip hidden"></div>
   <button id="fsBtn" class="fs-btn hidden" title="Fullscreen (F11)" aria-label="Fullscreen"></button>
 
-  <script src="js/sound.js?v=202612131645"></script>
-  <script src="js/creatures.js?v=202612131645"></script>
-  <script src="js/cast.js?v=202612131645"></script>
-  <script src="js/chapters/ch1_sunny.js?v=202612131645"></script>
-  <script src="js/chapters/ch2_thornwood.js?v=202612131645"></script>
-  <script src="js/chapters/ch3_gloom.js?v=202612131645"></script>
-  <script src="js/chapters/ch4_frostwater.js?v=202612131645"></script>
-  <script src="js/story.js?v=202612131645"></script>
-  <script src="js/courts.js?v=202612131645"></script>
-  <script src="js/rogue_data.js?v=202612131645"></script>
-  <script src="js/save.js?v=202612131645"></script>
-  <script src="js/rules.js?v=202612131645"></script>
-  <script src="js/storyteams.js?v=202612131645"></script>
-  <script src="js/dialogue.js?v=202612131645"></script>
-  <script src="js/idle.js?v=202612131645"></script>
-  <script src="js/game.js?v=202612131645"></script>
-  <script src="js/storymode.js?v=202612131645"></script>
-  <script src="js/customize.js?v=202612131645"></script>
-  <script src="js/online.js?v=202612131645"></script>
-  <script src="js/rogue.js?v=202612131645"></script>
-  <script src="js/menu.js?v=202612131645"></script>
-  <script src="js/tutorial.js?v=202612131645"></script>
+  <script src="js/sound.js?v=202612131650"></script>
+  <script src="js/creatures.js?v=202612131650"></script>
+  <script src="js/cast.js?v=202612131650"></script>
+  <script src="js/chapters/ch1_sunny.js?v=202612131650"></script>
+  <script src="js/chapters/ch2_thornwood.js?v=202612131650"></script>
+  <script src="js/chapters/ch3_gloom.js?v=202612131650"></script>
+  <script src="js/chapters/ch4_frostwater.js?v=202612131650"></script>
+  <script src="js/story.js?v=202612131650"></script>
+  <script src="js/courts.js?v=202612131650"></script>
+  <script src="js/rogue_data.js?v=202612131650"></script>
+  <script src="js/save.js?v=202612131650"></script>
+  <script src="js/rules.js?v=202612131650"></script>
+  <script src="js/storyteams.js?v=202612131650"></script>
+  <script src="js/dialogue.js?v=202612131650"></script>
+  <script src="js/idle.js?v=202612131650"></script>
+  <script src="js/game.js?v=202612131650"></script>
+  <script src="js/storymode.js?v=202612131650"></script>
+  <script src="js/customize.js?v=202612131650"></script>
+  <script src="js/online.js?v=202612131650"></script>
+  <script src="js/rogue.js?v=202612131650"></script>
+  <script src="js/menu.js?v=202612131650"></script>
+  <script src="js/tutorial.js?v=202612131650"></script>
 </body>
 </html>

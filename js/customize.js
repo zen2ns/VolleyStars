@@ -14,6 +14,7 @@ function refreshTokenBadges() { document.querySelectorAll(".tokens-here").forEac
 
 // ---------- Customize hub ----------
 function renderCustomize() {
+  previewing = null; // left the shop: any preview has stopped (the menu music is back)
   refreshTokenBadges();
   const t = Story.teamInfo();
   $("custTeamPreview").innerHTML = logoCard(t.logo, t.color, "big") + `<b>${escapeHtml(t.name)}</b>`;
@@ -25,10 +26,14 @@ function renderShop() {
   refreshTokenBadges();
   $("shopTabSkins").classList.toggle("on", shopTab === "skins");
   $("shopTabCourts").classList.toggle("on", shopTab === "courts");
+  $("shopTabMusic").classList.toggle("on", shopTab === "music");
   document.querySelector(".shop-tools").classList.toggle("hidden", shopTab !== "skins");
   $("shopGrid").classList.toggle("hidden", shopTab !== "skins");
   $("courtGrid").classList.toggle("hidden", shopTab !== "courts");
+  $("musicShop").classList.toggle("hidden", shopTab !== "music");
+  if (shopTab !== "music") stopPreview();
   if (shopTab === "courts") { renderCourtShop(); return; }
+  if (shopTab === "music") { renderMusicShop(); return; }
   const grid = $("shopGrid");
   grid.innerHTML = "";
   const owned = Story.collection();
@@ -110,6 +115,75 @@ function renderCourtShop() {
   });
   $("shopNote").textContent = "Courts are used in Free Play and when you host an Online game. Story battles have their own courts.";
 }
+// ---------- Music: Meowzart's shop (battle tracks for Free Play) ----------
+let previewing = null;
+function stopPreview() {
+  if (!previewing) return;
+  previewing = null;
+  Sound.music("menu");
+}
+function renderMusicShop() {
+  const list = $("trackList");
+  list.innerHTML = "";
+  TRACKS.forEach((t) => {
+    const have = Story.ownsTrack(t.id), afford = Story.tokens() >= t.price, picked = Story.track() === t.id;
+    const row = document.createElement("div");
+    row.className = "track-row" + (have ? " owned" : "") + (previewing === t.id ? " playing" : "");
+    row.innerHTML = `<button class="btn small secondary track-play" title="Preview">${previewing === t.id ? "■" : "▶"}</button>
+      <div class="track-info"><b>${t.name}</b><span class="muted small">${t.text}</span></div>
+      <button class="btn small ${have ? "secondary" : ""} track-buy" ${(have && picked) || (!have && !afford) ? "disabled" : ""}>
+        ${have ? (picked ? "Playing in Free Play ✓" : "Use in Free Play") : `<span class="token-icon">★</span> ${t.price}`}</button>`;
+    row.querySelector(".track-play").addEventListener("click", () => {
+      if (previewing === t.id) stopPreview();
+      else { previewing = t.id; Sound.music(t.file, { restart: true }); }
+      renderMusicShop();
+    });
+    row.querySelector(".track-buy").addEventListener("click", () => {
+      if (have) { Story.setTrack(t.id); Sound.play("click"); catSay(`"${t.name}"? Excellent taste. I'll play it next time you're in Free Play.`); }
+      else if (Story.buyTrack(t.id, t.price)) {
+        Sound.play("ult");
+        catSay(`Ka-ching! "${t.name}" is yours. It'll play during your Free Play matches.`);
+        refreshTokenBadges();
+      }
+      renderMusicShop();
+    });
+    list.appendChild(row);
+  });
+  $("shopNote").textContent = "Tracks play during your Free Play matches. Pick one here or in Free Play's team setup.";
+}
+// click Meowzart and he'll tell you something
+const CAT_LINES = [
+  "I only know one song. It's all of them.",
+  "People ask if I can read music. I can't even read.",
+  "Spike to the beat. Bump on the off-beat. Set... whenever, honestly.",
+  "Fun fact: a keyboard has 88 keys. I have learned 6.",
+  "Don't touch the keyboard. Don't touch the cat. Mostly don't touch the cat.",
+  "Rokanock asked for a drum solo. I told him I'm a keyboard cat.",
+  "This next one's called 'I Knocked It Off The Table'. It's a ballad.",
+  "Prices are firm. Like my paws. Which are soft. Forget I said that.",
+  "I tried playing at a match once. Vampyrix drained my battery.",
+  "Every sale goes to my nap fund.",
+  "Requests? Sure. I'll ignore them, but sure.",
+  "My agent says I'm 'the cat's meow'. My agent is also a cat.",
+  "Purr-chase something. Get it? ...I'll see myself out.",
+  "Turtillery wanted a cannon remix. I said boom-tss.",
+];
+let catLast = -1, catTimer = null;
+function catSay(text) {
+  const b = $("catBubble");
+  b.textContent = text;
+  b.classList.remove("talk"); void b.offsetWidth; b.classList.add("talk");
+}
+$("musicCat").addEventListener("click", () => {
+  let i;
+  do i = Math.floor(Math.random() * CAT_LINES.length); while (i === catLast && CAT_LINES.length > 1);
+  catLast = i;
+  Sound.blip(1.4 + Math.random() * 0.8);
+  const img = $("musicCat");
+  img.classList.remove("bop"); void img.offsetWidth; img.classList.add("bop");
+  catSay(CAT_LINES[i]);
+});
+$("shopTabMusic").addEventListener("click", () => { shopTab = "music"; Sound.play("click"); renderShop(); });
 $("shopTabSkins").addEventListener("click", () => { shopTab = "skins"; Sound.play("click"); renderShop(); });
 $("shopTabCourts").addEventListener("click", () => { shopTab = "courts"; Sound.play("click"); renderShop(); });
 
