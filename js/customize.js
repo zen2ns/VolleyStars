@@ -125,7 +125,12 @@ function stopPreview() {
 function renderMusicShop() {
   const list = $("trackList");
   list.innerHTML = "";
-  TRACKS.forEach((t) => {
+  const sort = $("trackSort").value;
+  const tracks = [...TRACKS];
+  if (sort === "name") tracks.sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === "priceLow") tracks.sort((a, b) => a.price - b.price || a.name.localeCompare(b.name));
+  if (sort === "priceHigh") tracks.sort((a, b) => b.price - a.price || a.name.localeCompare(b.name));
+  tracks.forEach((t) => {
     const have = Story.ownsTrack(t.id), afford = Story.tokens() >= t.price, picked = Story.track() === t.id;
     const row = document.createElement("div");
     row.className = "track-row" + (have ? " owned" : "") + (previewing === t.id ? " playing" : "");
@@ -183,6 +188,7 @@ $("musicCat").addEventListener("click", () => {
   img.classList.remove("bop"); void img.offsetWidth; img.classList.add("bop");
   catSay(CAT_LINES[i]);
 });
+$("trackSort").addEventListener("change", renderMusicShop);
 $("shopTabMusic").addEventListener("click", () => { shopTab = "music"; Sound.play("click"); renderShop(); });
 $("shopTabSkins").addEventListener("click", () => { shopTab = "skins"; Sound.play("click"); renderShop(); });
 $("shopTabCourts").addEventListener("click", () => { shopTab = "courts"; Sound.play("click"); renderShop(); });

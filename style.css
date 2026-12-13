@@ -390,7 +390,9 @@ select { background: var(--panel-2); color: var(--text); border: 1px solid #ffff
 .cat-bubble::after { content: ""; position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); border: 10px solid transparent; border-bottom: 0; border-top-color: #fff; }
 .cat-bubble.talk { animation: bubblePop 0.25s ease-out; }
 @keyframes bubblePop { from { transform: scale(0.9); } to { transform: scale(1); } }
-.track-list { flex: 1; display: flex; flex-direction: column; gap: 0.5rem; }
+.track-col { flex: 1; display: flex; flex-direction: column; gap: 0.5rem; }
+.track-sort { align-self: flex-end; font-size: 0.85rem; }
+.track-list { display: flex; flex-direction: column; gap: 0.5rem; }
 .track-row { display: flex; align-items: center; gap: 0.7rem; background: var(--panel-2); border: 2px solid #ffffff22; border-radius: 10px; padding: 0.5rem 0.7rem; }
 .track-row.owned { border-color: #ffcc3355; }
 .track-row.playing { border-color: var(--accent); box-shadow: 0 0 10px #ffcc3355; }

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VolleyStars</title>
   <link rel="icon" href="assets/volleyball.png">
-  <link rel="stylesheet" href="style.css?v=202612131655">
-  <link rel="stylesheet" href="pixel.css?v=202612131655">
+  <link rel="stylesheet" href="style.css?v=202612131703">
+  <link rel="stylesheet" href="pixel.css?v=202612131703">
 </head>
 <body>
   <!-- ================= MAIN MENU ================= -->
@@ -194,7 +194,17 @@
         <img id="musicCat" src="assets/ui/shop/music_cat.png" alt="Meowzart the cat at his keyboard">
         <b>Meowzart</b>
       </div>
-      <div id="trackList" class="track-list"></div>
+      <div class="track-col">
+        <label class="track-sort">Sort
+          <select id="trackSort" class="shop-select">
+            <option value="shop">Shop order</option>
+            <option value="name">Name (A–Z)</option>
+            <option value="priceLow">Price (low to high)</option>
+            <option value="priceHigh">Price (high to low)</option>
+          </select>
+        </label>
+        <div id="trackList" class="track-list"></div>
+      </div>
     </div>
     <p id="shopNote" class="muted center small"></p>
   </section>
@@ -464,27 +474,27 @@
   <div id="tooltip" class="tooltip hidden"></div>
   <button id="fsBtn" class="fs-btn hidden" title="Fullscreen (F11)" aria-label="Fullscreen"></button>
 
-  <script src="js/sound.js?v=202612131655"></script>
-  <script src="js/creatures.js?v=202612131655"></script>
-  <script src="js/cast.js?v=202612131655"></script>
-  <script src="js/chapters/ch1_sunny.js?v=202612131655"></script>
-  <script src="js/chapters/ch2_thornwood.js?v=202612131655"></script>
-  <script src="js/chapters/ch3_gloom.js?v=202612131655"></script>
-  <script src="js/chapters/ch4_frostwater.js?v=202612131655"></script>
-  <script src="js/story.js?v=202612131655"></script>
-  <script src="js/courts.js?v=202612131655"></script>
-  <script src="js/rogue_data.js?v=202612131655"></script>
-  <script src="js/save.js?v=202612131655"></script>
-  <script src="js/rules.js?v=202612131655"></script>
-  <script src="js/storyteams.js?v=202612131655"></script>
-  <script src="js/dialogue.js?v=202612131655"></script>
-  <script src="js/idle.js?v=202612131655"></script>
-  <script src="js/game.js?v=202612131655"></script>
-  <script src="js/storymode.js?v=202612131655"></script>
-  <script src="js/customize.js?v=202612131655"></script>
-  <script src="js/online.js?v=202612131655"></script>
-  <script src="js/rogue.js?v=202612131655"></script>
-  <script src="js/menu.js?v=202612131655"></script>
-  <script src="js/tutorial.js?v=202612131655"></script>
+  <script src="js/sound.js?v=202612131703"></script>
+  <script src="js/creatures.js?v=202612131703"></script>
+  <script src="js/cast.js?v=202612131703"></script>
+  <script src="js/chapters/ch1_sunny.js?v=202612131703"></script>
+  <script src="js/chapters/ch2_thornwood.js?v=202612131703"></script>
+  <script src="js/chapters/ch3_gloom.js?v=202612131703"></script>
+  <script src="js/chapters/ch4_frostwater.js?v=202612131703"></script>
+  <script src="js/story.js?v=202612131703"></script>
+  <script src="js/courts.js?v=202612131703"></script>
+  <script src="js/rogue_data.js?v=202612131703"></script>
+  <script src="js/save.js?v=202612131703"></script>
+  <script src="js/rules.js?v=202612131703"></script>
+  <script src="js/storyteams.js?v=202612131703"></script>
+  <script src="js/dialogue.js?v=202612131703"></script>
+  <script src="js/idle.js?v=202612131703"></script>
+  <script src="js/game.js?v=202612131703"></script>
+  <script src="js/storymode.js?v=202612131703"></script>
+  <script src="js/customize.js?v=202612131703"></script>
+  <script src="js/online.js?v=202612131703"></script>
+  <script src="js/rogue.js?v=202612131703"></script>
+  <script src="js/menu.js?v=202612131703"></script>
+  <script src="js/tutorial.js?v=202612131703"></script>
 </body>
 </html>

@@ -2,6 +2,9 @@
   surf     -> assets/music/battle_surf.ogg     "Surf's Up Spike": surf rock, E major, 172 bpm
   neon     -> assets/music/battle_neon.ogg     "Neon Rally": synthwave, A minor, 118 bpm
   thunder  -> assets/music/battle_thunder.ogg  "Thunder Court": epic drums and brass, D minor, 136 bpm
+  arcade   -> assets/music/battle_arcade.ogg   "Arcade Smash": 8-bit chiptune, C major, 160 bpm
+  lava     -> assets/music/battle_lava.ogg     "Lava Riff": heavy rock, E minor, 150 bpm
+  tiki     -> assets/music/battle_tiki.ogg     "Tiki Bump": tropical steel drums, F major, 104 bpm
 Each is three 8-bar sections, rendered twice and the second pass kept, so it loops seamlessly.
 Run: python3 tools/make_battle_themes.py [surf] [neon] [thunder]"""
 import sys, subprocess, tempfile, wave
@@ -220,8 +223,203 @@ def thunder():
     return mx.finish(LOOP, verb_secs=2.6, verb_tau=0.65, wet=0.85, drive=1.6), LOOP
 
 
+# ---------------------------------------------------------------- extra instruments
+def pulse(m, dur, vel, duty=0.25, slide=0.0):
+    """NES-style pulse wave (band-limited), with an optional little pitch slide into the note"""
+    n = int((dur + 0.02) * SR); t = np.arange(n) / SR; f = hz(m) * (1 - slide * np.exp(-t / 0.03))
+    ph = 2 * np.pi * np.cumsum(f) / SR; x = np.zeros(n)
+    for h in range(1, int(9000 / hz(m))):
+        x += np.sin(np.pi * h * duty) / h * np.cos(h * ph)
+    x *= 1.2
+    e = np.ones(n); off = int(dur * SR); e[off:] = 0; e[:int(0.002 * SR)] = np.linspace(0, 1, int(0.002 * SR))
+    return x * e * vel
+
+
+def tri(m, dur, vel):
+    """NES triangle bass"""
+    n = int(dur * SR); t = np.arange(n) / SR; f = hz(m)
+    x = 2 * np.abs(2 * ((f * t) % 1) - 1) - 1
+    x = np.round(x * 8) / 8                                      # the 4-bit staircase
+    e = np.ones(n); e[-int(0.004 * SR):] = np.linspace(1, 0, int(0.004 * SR))
+    return x * e * vel
+
+
+def nes_noise(vel, length=0.08, bright=True):
+    n = int(length * SR); t = np.arange(n) / SR
+    x = np.sign(rng.standard_normal(n // 8 + 1)).repeat(8)[:n]   # chunky lo-fi noise
+    if not bright: x = lowpass(x, 2500)
+    return x * np.exp(-t / (length / 3)) * vel
+
+
+def guitar(notes, dur, vel, mute=False):
+    """distorted power-chord guitar (two detuned layers, hard-clipped, then darkened)"""
+    n = int((dur + (0.05 if mute else 0.25)) * SR); x = np.zeros(n)
+    for m in notes:
+        for d in (-7, 6): x += saw(hz(m), n, d)
+    x = np.tanh(6 * x / len(notes))
+    x = lowpass(x, 1400 if mute else 3200)
+    t = np.arange(n) / SR
+    e = env(n, 0.003, 0.08 if mute else 0.6, 0.1 if mute else 0.75, dur, 0.04)
+    return x * e * vel
+
+
+def steel(m, dur, vel):
+    """steel drum: FM with an inharmonic ring"""
+    n = int((dur + 0.6) * SR); t = np.arange(n) / SR; f = hz(m)
+    x = np.sin(2 * np.pi * f * t + 1.4 * np.exp(-t / 0.12) * np.sin(2 * np.pi * f * 2.03 * t))
+    x += 0.3 * np.sin(2 * np.pi * f * 3.98 * t) * np.exp(-t / 0.09)
+    return x * env(n, 0.002, 0.45, 0.0) * vel
+
+
+def conga(vel, high=True):
+    n = int(0.3 * SR); t = np.arange(n) / SR; f = (330 if high else 220) * (1 + 0.25 * np.exp(-t / 0.01))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.09) * vel
+
+
+# ================================================================ Arcade Smash (C major, 160 bpm)
+def arcade():
+    BPM = 160; B = 60 / BPM
+    CH = {"C": ([60, 64, 67], 36), "G": ([59, 62, 67], 43), "Am": ([60, 64, 69], 45), "F": ([60, 65, 69], 41),
+          "Em": ([59, 64, 67], 40), "D": ([62, 66, 69], 38), "Dm": ([62, 65, 69], 38)}
+    PROG = ["C", "G", "Am", "F", "C", "G", "F", "G",
+            "Am", "Em", "F", "C", "Dm", "G", "C", "C",
+            "F", "G", "Em", "Am", "F", "G", "D", "G"]
+    L1 = [[(0, 79, .5), (.5, 79, .5), (1, 76, .5), (1.5, 79, .5), (2, 84, 1), (3, 79, 1)], [(0, 83, 1), (1, 81, .5), (1.5, 79, .5), (2, 74, 2)],
+          [(0, 76, .5), (.5, 76, .5), (1, 72, .5), (1.5, 76, .5), (2, 81, 1), (3, 76, 1)], [(0, 77, 1), (1, 76, .5), (1.5, 74, .5), (2, 72, 2)],
+          [(0, 79, .5), (.5, 79, .5), (1, 76, .5), (1.5, 79, .5), (2, 84, 1), (3, 88, 1)], [(0, 86, 1), (1, 83, 1), (2, 79, 2)],
+          [(0, 81, .5), (.5, 84, .5), (1, 81, .5), (1.5, 77, .5), (2, 76, .5), (2.5, 77, .5), (3, 79, 1)], [(0, 74, .5), (.5, 79, .5), (1, 83, .5), (1.5, 86, .5), (2, 91, 2)]]
+    L2 = [[(0, 76, 1.5), (1.5, 72, .5), (2, 69, 1), (3, 72, 1)], [(0, 71, 2), (2, 67, 2)],
+          [(0, 72, 1.5), (1.5, 69, .5), (2, 65, 1), (3, 69, 1)], [(0, 67, 3), (3, 64, 1)],
+          [(0, 74, 1.5), (1.5, 77, .5), (2, 81, 1), (3, 77, 1)], [(0, 79, 1), (1, 77, 1), (2, 74, 1), (3, 71, 1)],
+          [(0, 72, .5), (.5, 76, .5), (1, 79, .5), (1.5, 84, .5), (2, 88, 1.5), (3.5, 86, .5)], [(0, 84, 4)]]
+    L3 = [[(0, 81, .25), (.25, 84, .25), (.5, 89, .5), (1, 88, .5), (1.5, 84, .5), (2, 81, 1), (3, 84, 1)], [(0, 83, .25), (.25, 86, .25), (.5, 91, .5), (1, 89, .5), (1.5, 86, .5), (2, 83, 2)],
+          [(0, 79, .5), (.5, 83, .5), (1, 88, 1), (2, 86, 1), (3, 83, 1)], [(0, 81, 1), (1, 84, 1), (2, 88, 2)],
+          [(0, 81, .25), (.25, 84, .25), (.5, 89, .5), (1, 88, .5), (1.5, 84, .5), (2, 81, 1), (3, 84, 1)], [(0, 83, .25), (.25, 86, .25), (.5, 91, .5), (1, 89, .5), (1.5, 86, .5), (2, 83, 2)],
+          [(0, 86, .5), (.5, 85, .5), (1, 86, .5), (1.5, 90, .5), (2, 93, 2)], [(0, 91, .5), (.5, 86, .5), (1, 83, .5), (1.5, 79, .5), (2, 74, .5), (2.5, 79, .5), (3, 83, .5), (3.5, 86, .5)]]
+    bars = len(PROG); LOOP = bars * 4 * B
+    mx = Mix(2 * LOOP)
+    for rep in range(2):
+        for bar, name in enumerate(PROG):
+            t0 = (rep * bars + bar) * 4 * B; sec, inbar = divmod(bar, 8)
+            notes, root = CH[name]
+            # triangle bass: root / octave bounce
+            for k in range(8):
+                mx.add(tri(root + (12 if k % 2 else 0), 0.45 * B, 0.42), t0 + k / 2 * B, rev=0.0)
+            # second pulse: fast arpeggiated chords (the classic chiptune trick)
+            for k in range(16):
+                mx.add(pulse(notes[k % 3] + 12, 0.24 * B, 0.07, duty=0.125), t0 + k / 4 * B, pan=-0.3, rev=0.05)
+            # lead pulse with a little slide on the long notes
+            for b, m, ln in (L1, L2, L3)[sec][inbar]:
+                mx.add(pulse(m, ln * B * 0.88, 0.14, duty=0.5 if sec == 1 else 0.25, slide=0.03 if ln >= 1 else 0), t0 + b * B, pan=0.15, rev=0.12)
+                if sec == 2: mx.add(pulse(m, ln * B * 0.88, 0.05, duty=0.25), t0 + (b + 0.25) * B, pan=-0.4, rev=0.12)  # echo
+            # noise-channel drums
+            for b in (0, 1.5, 2, 2.5): mx.add(tri(28, 0.12, 0.6), t0 + b * B)                  # kick blip
+            for b in (1, 3): mx.add(nes_noise(0.45, 0.14, bright=False), t0 + b * B, rev=0.1)  # snare
+            for k in range(8): mx.add(nes_noise(0.12 if k % 2 else 0.18, 0.04), t0 + k / 2 * B, pan=0.3)
+            if inbar == 7:
+                for k in range(4): mx.add(nes_noise(0.3, 0.06, bright=False), t0 + (3 + k / 4) * B)
+    return mx.finish(LOOP, verb_secs=0.8, verb_tau=0.2, wet=0.3, drive=1.2), LOOP
+
+
+# ================================================================ Lava Riff (E minor, 150 bpm)
+def lava():
+    BPM = 150; B = 60 / BPM
+    PC = lambda r: [r, r + 7, r + 12]                    # power chord
+    CH = {"E": 40, "G": 43, "A": 45, "C": 48, "D": 50, "B": 47}
+    PROG = ["E", "E", "G", "A", "E", "E", "C", "B",
+            "E", "D", "C", "B", "E", "D", "C", "B",
+            "A", "C", "D", "E", "A", "C", "D", "B"]
+    # the main riff (palm mutes on the low E, chord stabs on top)
+    RIFF = [(0, 0, .5, 1), (.5, 0, .5, 1), (1, 0, .5, 1), (1.5, 3, .5, 0), (2, 0, .5, 1), (2.5, 0, .5, 1), (3, 5, .5, 0), (3.5, 6, .5, 0)]
+    LB = [[(0, 76, 1.5), (1.5, 79, .5), (2, 83, 2)], [(0, 81, 1), (1, 79, 1), (2, 76, 2)],
+          [(0, 79, 1.5), (1.5, 81, .5), (2, 83, 1), (3, 86, 1)], [(0, 83, 3), (3, 78, 1)],
+          [(0, 76, 1.5), (1.5, 79, .5), (2, 83, 2)], [(0, 86, 1), (1, 83, 1), (2, 81, 2)],
+          [(0, 79, 1), (1, 81, 1), (2, 83, 1), (3, 88, 1)], [(0, 87, 4)]]
+    LC = [[(0, 88, .5), (.5, 86, .5), (1, 83, .5), (1.5, 81, .5), (2, 83, 1), (3, 86, 1)], [(0, 84, 2), (2, 88, 2)],
+          [(0, 86, .5), (.5, 84, .5), (1, 81, .5), (1.5, 79, .5), (2, 81, 1), (3, 84, 1)], [(0, 83, 2), (2, 88, 2)],
+          [(0, 88, .5), (.5, 86, .5), (1, 83, .5), (1.5, 81, .5), (2, 83, 1), (3, 86, 1)], [(0, 84, 2), (2, 91, 2)],
+          [(0, 90, 1), (1, 88, 1), (2, 86, 1), (3, 90, 1)], [(0, 87, 2), (2, 83, 1), (3, 86, 1)]]
+    bars = len(PROG); LOOP = bars * 4 * B
+    mx = Mix(2 * LOOP)
+    for rep in range(2):
+        for bar, name in enumerate(PROG):
+            t0 = (rep * bars + bar) * 4 * B; sec, inbar = divmod(bar, 8)
+            r = CH[name]
+            if sec == 0:
+                for b, off, ln, mute in RIFF:
+                    if mute: mx.add(guitar(PC(r), ln * B * 0.6, 0.5, mute=True), t0 + b * B, pan=-0.45, rev=0.05)
+                    else: mx.add(guitar(PC(r + off), ln * B * 0.9, 0.45), t0 + b * B, pan=-0.45, rev=0.1)
+            else:  # big ringing chords, double-tracked left and right
+                for b, ln in ((0, 1.5), (1.5, 1), (2.5, 1.5)):
+                    mx.add(guitar(PC(r), ln * B * 0.95, 0.4), t0 + b * B, pan=-0.6, rev=0.15)
+                    mx.add(guitar(PC(r), ln * B * 0.95, 0.4), t0 + (b + 0.01) * B, pan=0.6, rev=0.15)
+                for b, m, ln in (LB if sec == 1 else LC)[inbar]:
+                    mx.add(lead(m, ln * B * 0.95, 0.3), t0 + b * B, pan=0.1, rev=0.4)
+            for k in range(8): mx.add(bass(r - 12 + 12 * (sec == 0 and k % 4 == 3), 0.45 * B, 0.5), t0 + k / 2 * B, rev=0.02)
+            # rock drums: double kicks in the chorus
+            kicks = (0, 2, 2.5) if sec == 0 else (0, .5, 1.5, 2, 2.5, 3.5)
+            for b in kicks: mx.add(kick(0.85), t0 + b * B, rev=0.03)
+            for b in (1, 3):
+                if not (inbar == 7 and b == 3): mx.add(snare(0.6), t0 + b * B, rev=0.35)
+            for k in range(8): mx.add(hat(0.1 if k % 2 else 0.14, open_=(sec > 0 and k % 2 == 0)), t0 + k / 2 * B, pan=0.35, rev=0.1)
+            if inbar in (0, 4) and sec > 0: mx.add(crash(0.24), t0, pan=-0.3, rev=0.3)
+            if inbar == 7:
+                for i, m in enumerate((57, 55, 52, 50, 47, 45, 43, 40)): mx.add(tom(m, 0.6), t0 + (2 + i / 4) * B, pan=-0.45 + 0.12 * i, rev=0.25)
+    return mx.finish(LOOP, verb_secs=1.5, verb_tau=0.35, wet=0.5, drive=1.25), LOOP
+
+
+# ================================================================ Tiki Bump (F major, 104 bpm)
+def tiki():
+    BPM = 104; B = 60 / BPM
+    CH = {"F": ([65, 69, 72], 41), "Bb": ([65, 70, 74], 46), "C": ([64, 67, 72], 36), "Dm": ([62, 65, 69], 38),
+          "Gm": ([62, 67, 70], 43), "Am": ([64, 69, 72], 45)}
+    PROG = ["F", "F", "Bb", "C", "F", "Dm", "Bb", "C",
+            "Dm", "Am", "Bb", "F", "Gm", "C", "F", "C",
+            "Bb", "C", "Am", "Dm", "Bb", "C", "F", "F"]
+    LA = [[(0, 77, .75), (.75, 81, .75), (1.5, 84, .5), (2, 81, 1), (3, 79, 1)], [(0, 77, 2), (2, 72, 2)],
+          [(0, 74, .75), (.75, 77, .75), (1.5, 82, .5), (2, 81, 1), (3, 79, 1)], [(0, 79, 3), (3, 76, 1)],
+          [(0, 77, .75), (.75, 81, .75), (1.5, 84, .5), (2, 86, 1), (3, 84, 1)], [(0, 81, 2), (2, 77, 2)],
+          [(0, 82, .75), (.75, 81, .75), (1.5, 79, .5), (2, 77, 1), (3, 74, 1)], [(0, 76, 2), (2, 79, 2)]]
+    LB = [[(0, 81, 1), (1, 77, .5), (1.5, 74, .5), (2, 77, 2)], [(0, 76, 1), (1, 72, .5), (1.5, 76, .5), (2, 79, 2)],
+          [(0, 82, 1), (1, 77, .5), (1.5, 74, .5), (2, 77, 1), (3, 81, 1)], [(0, 84, 4)],
+          [(0, 82, 1), (1, 79, .5), (1.5, 74, .5), (2, 79, 2)], [(0, 79, 1), (1, 76, .5), (1.5, 72, .5), (2, 76, 2)],
+          [(0, 77, .75), (.75, 81, .75), (1.5, 84, 1.5), (3, 89, 1)], [(0, 88, 4)]]
+    LC = [[(0, 86, .5), (.5, 84, .5), (1, 82, .5), (1.5, 84, .5), (2, 86, 1), (3, 89, 1)], [(0, 88, 2), (2, 84, 2)],
+          [(0, 84, .5), (.5, 81, .5), (1, 76, .5), (1.5, 81, .5), (2, 84, 2)], [(0, 86, 2), (2, 81, 2)],
+          [(0, 86, .5), (.5, 84, .5), (1, 82, .5), (1.5, 84, .5), (2, 86, 1), (3, 89, 1)], [(0, 88, 2), (2, 91, 2)],
+          [(0, 89, .75), (.75, 88, .75), (1.5, 84, .5), (2, 81, 1), (3, 79, 1)], [(0, 77, 4)]]
+    bars = len(PROG); LOOP = bars * 4 * B
+    mx = Mix(2 * LOOP)
+    for rep in range(2):
+        for bar, name in enumerate(PROG):
+            t0 = (rep * bars + bar) * 4 * B; sec, inbar = divmod(bar, 8)
+            notes, root = CH[name]
+            # bouncy island bass: 3-3-2 groove
+            for b, off in ((0, 0), (0.75, 0), (1.5, 7), (2, 12), (2.75, 7), (3.5, 0)):
+                mx.add(bass(root + off, 0.4 * B, 0.5), t0 + b * B, rev=0.03)
+            # off-beat strums on the steel drum chords
+            for b in (0.5, 1.5, 2.5, 3.5):
+                for i, m in enumerate(notes): mx.add(steel(m, 0.3 * B, 0.1), t0 + (b + i * 0.02) * B, pan=-0.35, rev=0.3)
+            if sec > 0: mx.add(pad([n - 12 for n in notes], 4 * B, 0.05), t0, rev=0.5)
+            # the steel drum melody, doubled an octave up in the last section
+            for b, m, ln in (LA, LB, LC)[sec][inbar]:
+                mx.add(steel(m, ln * B, 0.3), t0 + b * B, pan=0.15, rev=0.4)
+                if sec == 2: mx.add(steel(m + 12, ln * B, 0.09), t0 + b * B, pan=0.45, rev=0.4)
+            # dembow-ish beat: kick on every beat, snare/clap on the 3-3-2 pushes
+            for b in range(4): mx.add(kick(0.8), t0 + b * B, rev=0.02)
+            for b in (0.75, 1.5, 2.75, 3.5): mx.add(clap(0.25), t0 + b * B, pan=0.1, rev=0.3)
+            for b in (1, 3): mx.add(snare(0.3), t0 + b * B, rev=0.3)
+            for k in range(16): mx.add(shaker(0.1 if k % 2 else 0.15), t0 + k / 4 * B, pan=0.4, rev=0.05)
+            for b, hi in ((0.5, True), (1, False), (2.5, True), (3, True), (3.25, False)): mx.add(conga(0.25, hi), t0 + b * B, pan=-0.2, rev=0.2)
+            if inbar == 0: mx.add(crash(0.15), t0, rev=0.3)
+            if inbar == 7:
+                for k in range(6): mx.add(conga(0.25, k % 2 == 0), t0 + (2.5 + k / 4) * B, pan=-0.4 + 0.15 * k, rev=0.2)
+    return mx.finish(LOOP, verb_secs=1.8, verb_tau=0.45, wet=0.7, drive=1.4), LOOP
+
+
 THEMES = {"surf": (surf, "assets/music/battle_surf.ogg"), "neon": (neon, "assets/music/battle_neon.ogg"),
-          "thunder": (thunder, "assets/music/battle_thunder.ogg")}
+          "thunder": (thunder, "assets/music/battle_thunder.ogg"), "arcade": (arcade, "assets/music/battle_arcade.ogg"),
+          "lava": (lava, "assets/music/battle_lava.ogg"), "tiki": (tiki, "assets/music/battle_tiki.ogg")}
 
 if __name__ == "__main__":
     for name in (sys.argv[1:] or list(THEMES)):
